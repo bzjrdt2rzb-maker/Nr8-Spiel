@@ -104,7 +104,8 @@
     eisblock: { name: 'Eisblock', desc: 'Ein eiskalter Block. Darin ist ein Schlüssel eingefroren!' },
     schluessel: { name: 'Türschlüssel', desc: 'Ein großer Schlüssel aus Messing, noch etwas nass.' },
     spiegel: { name: 'Spiegel', desc: 'Ein kleiner, drehbarer Spiegel auf einem Fuß.' },
-    aufzieh: { name: 'Aufziehschlüssel', desc: 'Ein Schlüssel mit Flügelgriff – zum Aufziehen großer Uhren.' }
+    aufzieh: { name: 'Aufziehschlüssel', desc: 'Ein Schlüssel mit Flügelgriff – zum Aufziehen großer Uhren.' },
+    lupe: { name: 'Lupe', desc: 'Eine Lupe mit Messingrand. Damit lassen sich winzige Zahlen lesen.' }
   };
   var ITEM_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
     '<linearGradient id="it-bat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d2430"/><stop offset=".4" stop-color="#4b5566"/><stop offset="1" stop-color="#151a22"/></linearGradient>' +
@@ -165,6 +166,10 @@
     } else if (id === 'spiegel') {
       s += '<ellipse cx="32" cy="56" rx="16" ry="5" fill="#3b4350"/><path d="M32 40v15" stroke="#c8891f" stroke-width="5" stroke-linecap="round"/>' +
         '<circle cx="32" cy="24" r="18" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="2"/><circle cx="32" cy="24" r="13" fill="url(#it-glass)"/><path d="M24 20a9 9 0 0 1 7-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+    } else if (id === 'lupe') {
+      s += '<path d="M38 38 56 56" stroke="#3a200d" stroke-width="11" stroke-linecap="round"/><path d="M38 38 56 56" stroke="#8a5a32" stroke-width="7" stroke-linecap="round"/>' +
+        '<circle cx="26" cy="26" r="18" fill="url(#it-glass)" stroke="#6b3d08" stroke-width="7"/><circle cx="26" cy="26" r="18" fill="none" stroke="url(#it-brass)" stroke-width="4.5"/>' +
+        '<path d="M16 21a11 11 0 0 1 8-7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
     } else if (id === 'aufzieh') {
       s += '<path d="M32 30v26" stroke="url(#it-brass)" stroke-width="7" stroke-linecap="round"/><rect x="27" y="50" width="10" height="10" rx="2" fill="#6b3d08"/>' +
         '<path d="M32 30C20 34 8 26 10 14s16-8 22 8C38 6 52 6 54 14s-10 20-22 16Z" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="2" stroke-linejoin="round"/>' +
@@ -185,18 +190,26 @@
     gewuerz: { t: 'Gewürzregal', x: 'Gläser mit Nummern auf dem Deckel: 1 = K · 2 = A · 3 = L · 4 = T' },
     rezept: { t: 'Kochbuch', x: 'Herdknöpfe von links nach rechts: 3 · aus · 2 · 1' },
     kabel: { t: 'Kabelplan', x: 'Rot → Dreieck · Gelb → Stern · Grün → Quadrat · Blau → Kreis' },
-    kuckuck: { t: 'Kuckucksuhr', x: 'Ruft 3-mal. Der große Zeiger steht auf der 9.' }
+    kuckuck: { t: 'Kuckucksuhr', x: 'Ruft 3-mal. Der große Zeiger steht auf der 9.' },
+    tinte: { t: 'Skizze auf dem Schreibtisch', x: '„Geheimtinte! Nur im Dunkeln mit UV-Licht zu sehen.“ Daneben eine Lampe mit Strahlen.' }
   };
 
   /* ================= Spielstand ================= */
   var S = null;
-  function fresh() { return { v: 2, room: 0, inv: [], f: {}, p: {}, notes: [], t: 0, h: 0, roomStart: 0, hk: '', hl: 0, done: false }; }
+  function fresh() { return { v: 3, room: 0, view: null, inv: [], f: {}, p: {}, notes: [], t: 0, h: 0, roomStart: 0, hk: '', hl: 0, done: false }; }
   var KEY_UNLOCK = 'erfinderhaus-unlock-v1';
   function save() { if (S && !S.practice) store.set(KEY_SAVE, S); }
   function migrate(x) {
     if (!x) return x;
     if (x.v === 1) { if (x.room === 2) x.room = 5; x.v = 2; }
-    x.p = x.p || {}; x.notes = x.notes || [];
+    x.p = x.p || {}; x.notes = x.notes || []; x.f = x.f || {};
+    if (x.v === 2) { // Nahansichten: frühere Fortschritte übernehmen
+      if (x.f.melted) x.f.keyTaken = true;
+      if (x.f.drawer || x.notes.indexOf('buecher') >= 0) x.f.lupe = true;
+      if (x.f.power) x.p.plugs = WIRE_SOL.slice();
+      x.v = 3;
+    }
+    x.view = null;
     return x;
   }
   function unlocked() { return Math.max(0, Math.min(5, +(store.get(KEY_UNLOCK) || 0))); }
@@ -335,12 +348,13 @@
       '<rect x="410" y="452" width="112" height="150" fill="url(#r1-woodV)"/><rect x="420" y="462" width="92" height="60" rx="3" fill="none" stroke="#24130a" stroke-width="3"/><rect x="420" y="532" width="92" height="60" rx="3" fill="none" stroke="#24130a" stroke-width="3"/>' +
       '<circle cx="466" cy="492" r="5" fill="url(#r1-gold)"/><circle cx="466" cy="562" r="5" fill="url(#r1-gold)"/>' +
       '<rect x="522" y="452" width="138" height="46" fill="#4a2a14"/><rect x="744" y="452" width="26" height="150" fill="url(#r1-woodV)"/><rect x="660" y="452" width="96" height="18" fill="#4a2a14"/></g>' +
-      // Lampe, Globus, Papiere
-      '<ellipse cx="470" cy="420" rx="110" ry="30" fill="url(#r1-warm)" pointer-events="none"/>' +
+      // Lampe, Globus, Papiere (Schreibtisch – Nahansicht)
+      hs('tisch', 'Schreibtisch – von oben ansehen', '<rect x="400" y="360" width="380" height="72" fill="#000" opacity="0"/>' +
+      '<ellipse cx="470" cy="420" rx="110" ry="30" fill="url(#r1-warm)" pointer-events="none" data-if="!deskOff"/>' +
       '<ellipse cx="470" cy="428" rx="30" ry="6" fill="#2a1a0a"/><rect x="466" y="372" width="8" height="56" fill="url(#r1-gold)"/><path d="M430 376a40 22 0 0 1 80 0Z" fill="url(#r1-shade)" stroke="#0f3a22" stroke-width="2"/><path d="M436 376h68" stroke="#ffe8a8" stroke-width="4" class="flicker"/>' +
       '<g transform="rotate(-6 560 424)"><rect x="530" y="414" width="64" height="14" fill="#f3ead2"/><rect x="534" y="410" width="60" height="14" fill="#fbf3df"/><path d="M540 416h44M540 420h30" stroke="#6b5537" stroke-width="1"/></g>' +
       '<rect x="612" y="414" width="18" height="16" rx="3" fill="#1d2430"/><path d="M624 414 650 380" stroke="#efe6d2" stroke-width="3" stroke-linecap="round"/><path d="M646 384c6-8 12-10 14-8" stroke="#efe6d2" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M710 430h28l-6-8h-16Z" fill="url(#r1-gold)"/><path d="M724 422v-10" stroke="#b9761f" stroke-width="3"/><circle cx="724" cy="386" r="26" fill="url(#r1-globe)"/><path d="M710 370c8 6 6 14 14 16s10 10 4 18M732 364c-4 6 2 10 8 10" stroke="#3fa65c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M696 386a28 28 0 0 0 56 0" stroke="#c8891f" stroke-width="2.5" fill="none"/>' +
+      '<path d="M710 430h28l-6-8h-16Z" fill="url(#r1-gold)"/><path d="M724 422v-10" stroke="#b9761f" stroke-width="3"/><circle cx="724" cy="386" r="26" fill="url(#r1-globe)"/><path d="M710 370c8 6 6 14 14 16s10 10 4 18M732 364c-4 6 2 10 8 10" stroke="#3fa65c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M696 386a28 28 0 0 0 56 0" stroke="#c8891f" stroke-width="2.5" fill="none"/>') +
       // Schublade
       hs('schublade', 'Schublade mit Zahlenschloss',
         '<g data-if="!drawer"><rect x="530" y="458" width="122" height="34" rx="3" fill="url(#r1-woodV)" stroke="#24130a" stroke-width="2"/><rect x="570" y="466" width="42" height="18" rx="3" fill="url(#r1-gold)" stroke="#5a3408" stroke-width="1.5"/>' +
@@ -575,14 +589,6 @@
     return '<circle cx="' + cx + '" cy="' + (cy + 2) + '" r="' + r + '" fill="#000" opacity=".3"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#rk-knob)" stroke="#1b2028" stroke-width="2"/>' +
       '<path d="M' + cx + ' ' + cy + 'L' + (cx + (r - 3) * Math.sin(a)).toFixed(1) + ' ' + (cy - (r - 3) * Math.cos(a)).toFixed(1) + '" stroke="#c8323c" stroke-width="3.5" stroke-linecap="round"/>';
   }
-  function knobFace(v) {
-    var s = '<svg viewBox="-30 -30 60 74" style="width:60px;height:74px" aria-hidden="true">';
-    for (var k = 0; k < 4; k++) { var a = k * Math.PI / 3; s += '<circle cx="' + (27 * Math.sin(a)).toFixed(1) + '" cy="' + (-27 * Math.cos(a)).toFixed(1) + '" r="' + (k === v ? 3.2 : 2) + '" fill="' + (k === v ? '#c8323c' : '#6b4a20') + '"/>'; }
-    var a2 = v * Math.PI / 3;
-    s += '<circle r="20" fill="#f6f1e6" stroke="#6b4a20" stroke-width="2"/><path d="M0 0L' + (17 * Math.sin(a2)).toFixed(1) + ' ' + (-17 * Math.cos(a2)).toFixed(1) + '" stroke="#c8323c" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="#6b4a20"/>' +
-      '<text y="41" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#2b1806">' + KNOB_LBL[v] + '</text></svg>';
-    return s;
-  }
   function jar(x, bottom, j) {
     var y = bottom - 46;
     return '<rect x="' + (x - 16) + '" y="' + (y + 16) + '" width="32" height="30" rx="5" fill="' + j[1] + '" opacity=".9"/>' +
@@ -723,11 +729,6 @@
   var MIRRORS = [{ r: 1, c: 2 }, { r: 3, c: 2 }, { r: 3, c: 4 }, { r: 0, c: 1 }, { r: 2, c: 3 }];
   var MIRROR_START = [0, 0, 1, 1, 0];
   var LASER_MISSING = 2;
-  function wireFace(v) {
-    var w = WIRES[v];
-    return '<svg viewBox="0 0 50 74" style="width:50px;height:74px" aria-hidden="true"><path d="M25 0v22" stroke="' + w.c + '" stroke-width="9" stroke-linecap="round"/><rect x="12" y="20" width="26" height="26" rx="6" fill="' + w.c + '" stroke="#2b1806" stroke-width="2"/><path d="M19 46v8M31 46v8" stroke="#c9d1dc" stroke-width="4" stroke-linecap="round"/><rect x="15" y="24" width="5" height="18" rx="2.5" fill="#fff" opacity=".45"/>' +
-      '<text x="25" y="72" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#2b1806">' + w.n + '</text></svg>';
-  }
   function traceLaser(st, placed) {
     var r = 1, c = 0, dr = 0, dc = 1, pts = [[-0.6, 1]], g = 0;
     while (g++ < 40 && r >= 0 && r < 4 && c >= 0 && c < 5) {
@@ -826,27 +827,6 @@
       '<rect width="1200" height="800" fill="url(#rw-vig)" pointer-events="none"/>' +
       '</svg>';
   }
-  function laserSvg(st, placed, power) {
-    var tr = traceLaser(st, placed);
-    var s = '<svg class="closeup laser-board" viewBox="-80 -80 660 560" role="group" aria-label="Laserfeld">' +
-      '<defs><filter id="lz-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-      '<radialGradient id="lz-m" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe0ff"/><stop offset="1" stop-color="#5a7aa0"/></radialGradient></defs>' +
-      '<rect x="-80" y="-80" width="660" height="560" fill="#0d111a"/><rect x="0" y="0" width="500" height="400" rx="8" fill="#1b2230" stroke="#6b7587" stroke-width="3"/>';
-    for (var c = 1; c < 5; c++) s += '<path d="M' + c * 100 + ' 0v400" stroke="#2b3548" stroke-width="2"/>';
-    for (var r = 1; r < 4; r++) s += '<path d="M0 ' + r * 100 + 'h500" stroke="#2b3548" stroke-width="2"/>';
-    s += '<rect x="-66" y="128" width="58" height="44" rx="8" fill="#3b4350" stroke="#9aa6bb" stroke-width="2"/><circle cx="-10" cy="150" r="7" fill="' + (power ? '#ff4d5e' : '#5a1a22') + '"/>' +
-      '<rect x="428" y="-66" width="44" height="58" rx="8" fill="#3b4350" stroke="#9aa6bb" stroke-width="2"/><circle cx="450" cy="-10" r="9" fill="' + (tr.hit && power ? '#4dff9a' : '#2b313b') + '" stroke="#9aa6bb" stroke-width="2"/>' +
-      '<text x="418" y="-30" text-anchor="end" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#c9d1dc">Sensor</text>';
-    if (power) s += '<polyline points="' + tr.pts.map(function (q) { return (q[0] * 100 + 50) + ',' + (q[1] * 100 + 50); }).join(' ') + '" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" filter="url(#lz-glow)"/>';
-    MIRRORS.forEach(function (m, i) {
-      var cx = m.c * 100 + 50, cy = m.r * 100 + 50;
-      if (i === LASER_MISSING && !placed) { s += '<circle cx="' + cx + '" cy="' + cy + '" r="20" fill="none" stroke="#6b7587" stroke-width="3" stroke-dasharray="6 6"/>'; return; }
-      var d = st[i] === 0 ? 'M' + (cx - 34) + ' ' + (cy + 34) + 'L' + (cx + 34) + ' ' + (cy - 34) : 'M' + (cx - 34) + ' ' + (cy - 34) + 'L' + (cx + 34) + ' ' + (cy + 34);
-      s += '<g class="mir" data-m="' + i + '" tabindex="0" role="button" aria-label="Spiegel ' + (i + 1) + ' drehen, steht ' + (st[i] === 0 ? 'wie /' : 'wie \\') + '"><circle cx="' + cx + '" cy="' + cy + '" r="46" fill="#ffffff" fill-opacity=".04"/><circle cx="' + cx + '" cy="' + cy + '" r="10" fill="#3b4350"/><path d="' + d + '" stroke="#2b313b" stroke-width="14" stroke-linecap="round"/><path d="' + d + '" stroke="url(#lz-m)" stroke-width="9" stroke-linecap="round"/></g>';
-    });
-    return { svg: s + '</svg>', hit: tr.hit };
-  }
-
   /* ---------- Raum: Uhrenkammer ---------- */
   var SLIDE_START = (function () {
     var pos = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = rng(42), last = -1, e = 8;
@@ -971,7 +951,7 @@
   }
 
   /* ================= Nahansichten (SVG) ================= */
-  function closeBooks() {
+  function closeBooks(tiny) {
     var r = rng(21), cols = ['#5b3a29', '#3f4a3a', '#6b5537', '#4a3a5c', '#7a5a3a', '#33414f', '#5e2f2f'];
     var out = '<svg class="closeup" viewBox="0 0 600 280"><defs><linearGradient id="cb-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0f08"/><stop offset="1" stop-color="#2e1a0c"/></linearGradient></defs><rect width="600" height="280" fill="url(#cb-w)"/>';
     var specials = { 3: ['#33b864', 9], 8: ['#e0433f', 7], 12: ['#3b78e7', 3] };
@@ -981,7 +961,8 @@
       var y = 250 - h;
       out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + c + '"/><rect x="' + (x + w * 0.72) + '" y="' + y + '" width="' + (w * 0.28) + '" height="' + h + '" fill="#000" opacity=".25"/><rect x="' + (x + 2) + '" y="' + y + '" width="3" height="' + h + '" fill="#fff" opacity=".15"/>' +
         '<path d="M' + x + ' ' + (y + 16) + 'h' + w + 'M' + x + ' ' + (y + 22) + 'h' + w + 'M' + x + ' ' + (230) + 'h' + w + '" stroke="#e9c46a" stroke-width="2" opacity="' + (sp ? 0.9 : 0.35) + '"/>';
-      if (sp) out += '<circle cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" r="15" fill="#fff4d6" stroke="#6b3d08" stroke-width="2"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 8) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="22" fill="#3b2a1a">' + sp[1] + '</text>';
+      if (sp && tiny) out += '<circle cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" r="5" fill="#fff4d6" stroke="#6b3d08" stroke-width="1"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 1.5) + '" text-anchor="middle" font-size="4" fill="#3b2a1a">' + sp[1] + '</text>';
+      else if (sp) out += '<circle cx="' + (x + w / 2) + '" cy="' + (y + h / 2) + '" r="15" fill="#fff4d6" stroke="#6b3d08" stroke-width="2"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 8) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="22" fill="#3b2a1a">' + sp[1] + '</text>';
       else out += '<rect x="' + (x + w / 2 - 6) + '" y="' + (y + h / 2 - 16) + '" width="12" height="32" rx="2" fill="#000" opacity=".2"/>';
       x += w + 3;
     }
@@ -1016,46 +997,460 @@
     });
     return s + '</svg>';
   }
-  function closeHimmel() {
-    var r = rng(9), s = '<svg class="closeup" viewBox="0 0 600 340"><defs><radialGradient id="ch-sky" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#1b1f5a"/><stop offset="1" stop-color="#050716"/></radialGradient><clipPath id="ch-c"><circle cx="300" cy="170" r="160"/></clipPath></defs><rect width="600" height="340" fill="#000"/><g clip-path="url(#ch-c)"><rect width="600" height="340" fill="url(#ch-sky)"/>';
-    for (var i = 0; i < 120; i++) s += '<circle cx="' + (r() * 600).toFixed(0) + '" cy="' + (r() * 340).toFixed(0) + '" r="' + (0.5 + r() * 1.4).toFixed(1) + '" fill="#fff" opacity="' + (0.3 + r() * 0.6).toFixed(2) + '"/>';
-    var pts = [[200, 110, 'komet'], [330, 80, 'planet'], [410, 190, 'mond'], [270, 250, 'stern']];
-    s += '<path d="M' + pts.map(function (p) { return p[0] + ' ' + p[1]; }).join('L') + '" fill="none" stroke="#ffe3a1" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/>';
-    pts.forEach(function (p, i) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="26" fill="#ffe3a1" opacity=".12"/>' + sym(p[2], p[0], p[1], 1.9, '#ffe3a1', 1.6) + '<text x="' + (p[0] + 24) + '" y="' + (p[1] - 18) + '" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="18" fill="#c9bfd9">' + ['I', 'II', 'III', 'IV'][i] + '</text>'; });
-    return s + '</g><circle cx="300" cy="170" r="160" fill="none" stroke="#3b4350" stroke-width="10"/><path d="M300 10v20M300 310v20M140 170h20M440 170h20" stroke="#9aa6bb" stroke-width="2"/></svg>';
+  /* ================= Nahansichten zum Anfassen (Perspektivwechsel) ================= */
+  function vOpen(label, defs) {
+    return '<svg class="scene view" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="' + label + '"><defs>' + (defs || '') + filters('v-') + vig('v-') +
+      '<clipPath id="v-clip"><rect width="1200" height="800" rx="22"/></clipPath></defs><g clip-path="url(#v-clip)">';
+  }
+  function vClose() { return '<rect width="1200" height="800" fill="url(#v-vig)" pointer-events="none"/></g></svg>'; }
+  function hsx(id, label, inner, cls, extra) {
+    return '<g class="hs' + (cls ? ' ' + cls : '') + '" data-hs="' + id + '" tabindex="0" role="button" aria-label="' + label + '"' + (extra || '') + '>' + inner + '</g>';
+  }
+  function rotTo(node, deg) {
+    if (!node) return;
+    var cur = +(node.getAttribute('data-a') || 0), d = ((deg - cur) % 360 + 540) % 360 - 180, nv = cur + d;
+    node.setAttribute('data-a', nv); node.style.transform = 'rotate(' + nv + 'deg)';
+  }
+  function rotAttr(deg) { return ' data-a="' + deg + '" style="transform:rotate(' + deg + 'deg)"'; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function woodGrain(seed, w, h, col) {
+    var r = rng(seed), s = '<g stroke="' + col + '" fill="none" opacity=".35" pointer-events="none">';
+    for (var i = 0; i < 26; i++) { var y = r() * h, a = 6 + r() * 14; s += '<path d="M0 ' + y.toFixed(0) + 'C' + (w * 0.3).toFixed(0) + ' ' + (y - a).toFixed(0) + ' ' + (w * 0.6).toFixed(0) + ' ' + (y + a).toFixed(0) + ' ' + w + ' ' + (y - a / 2).toFixed(0) + '" stroke-width="' + (1 + r() * 2.5).toFixed(1) + '"/>'; }
+    return s + '</g>';
+  }
+
+  /* ---------- Raum 1: Schreibtisch von oben ---------- */
+  var PAPERS = [
+    { x: 500, y: 480, w: 250, h: 310, r: -7, aside: [-340, 150], label: 'Brief' },
+    { x: 750, y: 490, w: 240, h: 300, r: 6, aside: [330, 140], label: 'Rechenblatt' },
+    { x: 620, y: 310, w: 330, h: 210, r: -2, aside: [0, -200], label: 'Bauplan' }
+  ];
+  function paperOff(i) { var p = S.p.papers || (S.p.papers = [[0, 0], [0, 0], [0, 0]]); return p[i]; }
+  function covered(i) { var o = paperOff(i); return Math.hypot(o[0], o[1]) < 150; }
+  function paperArt(i) {
+    var P = PAPERS[i], x = P.x - P.w / 2, y = P.y - P.h / 2, s = '';
+    if (i === 2) {
+      s += '<rect x="' + x + '" y="' + y + '" width="' + P.w + '" height="' + P.h + '" rx="3" fill="#1f4f8f"/><rect x="' + (x + 8) + '" y="' + (y + 8) + '" width="' + (P.w - 16) + '" height="' + (P.h - 16) + '" fill="none" stroke="#cfe4ff" stroke-width="2" opacity=".7"/>' +
+        '<g stroke="#cfe4ff" fill="none" stroke-width="2.5" opacity=".85"><circle cx="' + (x + 100) + '" cy="' + (y + 110) + '" r="52"/><path d="' + gearD(x + 100, y + 110, 40, 32, 12) + '"/><rect x="' + (x + 170) + '" y="' + (y + 60) + '" width="120" height="90" rx="6"/><path d="M' + (x + 152) + ' ' + (y + 110) + 'h18M' + (x + 190) + ' ' + (y + 80) + 'h80M' + (x + 190) + ' ' + (y + 100) + 'h60M' + (x + 190) + ' ' + (y + 120) + 'h70"/></g>' +
+        '<text x="' + (x + 24) + '" y="' + (y + 194) + '" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="16" fill="#cfe4ff">Zeitmaschine, Entwurf 7</text>';
+    } else if (i === 0) {
+      s += '<rect x="' + x + '" y="' + y + '" width="' + P.w + '" height="' + P.h + '" rx="3" fill="#fbf3df"/>';
+      for (var k = 0; k < 11; k++) s += '<path d="M' + (x + 24) + ' ' + (y + 50 + k * 22) + 'c40 -4 80 4 ' + (120 + (k * 37) % 70) + ' 0" stroke="#4a3a6a" stroke-width="2" fill="none" opacity=".75"/>';
+      s += '<text x="' + (x + 24) + '" y="' + (y + 34) + '" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="17" fill="#3b2a5a">Liebe Ida,</text>';
+    } else {
+      s += '<rect x="' + x + '" y="' + y + '" width="' + P.w + '" height="' + P.h + '" rx="3" fill="#f4f6ee"/>';
+      for (var g = 12; g < P.w; g += 16) s += '<path d="M' + (x + g) + ' ' + y + 'v' + P.h + '" stroke="#9fc3c9" stroke-width="1" opacity=".6"/>';
+      for (var h = 12; h < P.h; h += 16) s += '<path d="M' + x + ' ' + (y + h) + 'h' + P.w + '" stroke="#9fc3c9" stroke-width="1" opacity=".6"/>';
+      s += '<g font-family="Fraunces, Georgia, serif" font-size="18" fill="#2a3a4a"><text x="' + (x + 22) + '" y="' + (y + 50) + '">E = m · c²  ?</text><text x="' + (x + 22) + '" y="' + (y + 90) + '">17 × 4 = 68</text><text x="' + (x + 22) + '" y="' + (y + 130) + '">√2 ≈ 1,414</text></g>' +
+        '<path d="M' + (x + 30) + ' ' + (y + 240) + 'q40 -80 80 -20t80 -40" stroke="#c8323c" stroke-width="3" fill="none"/>';
+    }
+    return '<g transform="rotate(' + P.r + ' ' + P.x + ' ' + P.y + ')" filter="url(#v-sh)">' + s + '</g>';
+  }
+  function viewDesk() {
+    var f = S.f;
+    var defs = '<linearGradient id="vd-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e4122"/><stop offset=".5" stop-color="#5a3319"/><stop offset="1" stop-color="#3e220f"/></linearGradient>' +
+      '<linearGradient id="vd-felt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f5a3e"/><stop offset="1" stop-color="#123826"/></linearGradient>' +
+      '<radialGradient id="vd-light" cx=".2" cy=".22" r=".75"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset=".6" stop-color="#ffcf7a" stop-opacity=".1"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="vd-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset=".5" stop-color="#c8891f"/><stop offset="1" stop-color="#6b3d08"/></linearGradient>' +
+      '<radialGradient id="vd-globe" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9fd8ff"/><stop offset="1" stop-color="#1f5a8a"/></radialGradient>' +
+      '<radialGradient id="vd-glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".4" stop-color="#cdeeff" stop-opacity=".45"/><stop offset="1" stop-color="#5a9ac0" stop-opacity=".5"/></radialGradient>' +
+      '<radialGradient id="vd-shade" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#5fe09a"/><stop offset="1" stop-color="#145a36"/></radialGradient>';
+    var s = vOpen('Schreibtisch von oben', defs) +
+      hsx('deskTop', 'Schreibtischplatte', '<rect width="1200" height="800" fill="url(#vd-wood)"/>' + woodGrain(31, 1200, 800, '#2a160a'), 'bg') +
+      '<rect x="290" y="200" width="620" height="510" rx="18" fill="url(#vd-felt)" stroke="#0c2418" stroke-width="4" pointer-events="none"/><rect x="304" y="214" width="592" height="482" rx="12" fill="none" stroke="#d9b45a" stroke-width="2" stroke-dasharray="2 8" opacity=".6" pointer-events="none"/>' +
+      // Tischlampe (von oben: runder Schirm)
+      hsx('tischlampe', 'Schreibtischlampe',
+        '<circle cx="176" cy="186" r="96" fill="#000" opacity=".3" filter="url(#v-soft)"/><circle cx="170" cy="180" r="86" fill="url(#vd-shade)" stroke="#0f3a22" stroke-width="4"/>' +
+        '<circle cx="170" cy="180" r="62" fill="none" stroke="#0f3a22" stroke-width="2" opacity=".5"/><circle cx="170" cy="180" r="20" fill="url(#vd-gold)" stroke="#6b3d08" stroke-width="3"/>' +
+        '<g data-if="!deskOff"><circle cx="170" cy="180" r="12" fill="#fff6d6" class="flicker"/></g><path d="M118 132a70 70 0 0 1 60-28" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>' +
+        '<path d="M250 230q40 40 20 90" stroke="#1a120a" stroke-width="5" fill="none"/><rect x="258" y="314" width="26" height="14" rx="4" fill="#c9a24a"/>') +
+      // Tasse
+      hsx('tasse', 'Teetasse',
+        '<ellipse cx="160" cy="444" rx="74" ry="70" fill="#000" opacity=".28" filter="url(#v-soft)"/><circle cx="150" cy="434" r="66" fill="#efe9dd" stroke="#b9ad96" stroke-width="3"/><circle cx="150" cy="434" r="48" fill="#f7f2ea" stroke="#d8cfbf" stroke-width="2"/>' +
+        '<circle cx="150" cy="434" r="40" fill="#7a3f1c"/><circle cx="150" cy="434" r="40" fill="url(#vd-glass)" opacity=".25"/><path d="M216 430h26a12 12 0 0 1 0 24h-26" fill="none" stroke="#efe9dd" stroke-width="10"/><path d="M128 418a22 22 0 0 1 16-8" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>') +
+      // Globus (von oben)
+      hsx('globus', 'Globus',
+        '<circle cx="1036" cy="178" r="104" fill="#000" opacity=".3" filter="url(#v-soft)"/><circle cx="1030" cy="170" r="98" fill="none" stroke="url(#vd-gold)" stroke-width="10"/>' +
+        '<g class="globe-spin" style="transform-origin:1030px 170px"><circle cx="1030" cy="170" r="84" fill="url(#vd-globe)"/>' +
+        '<path d="M980 130c20 10 16 30 36 34s24 26 10 44M1040 100c-10 14 6 24 20 22s30 20 14 40M990 210c16-6 30 4 34 20" stroke="#3fa65c" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' +
+        '<circle cx="1030" cy="170" r="84" fill="none" stroke="#0c2a44" stroke-width="3"/><path d="M984 116a62 62 0 0 1 40-24" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/><circle cx="1030" cy="74" r="7" fill="url(#vd-gold)"/>') +
+      // Tintenfass mit Feder
+      hsx('tinte', 'Tintenfass mit Feder',
+        '<circle cx="1066" cy="438" r="56" fill="#000" opacity=".3" filter="url(#v-soft)"/><rect x="1010" y="378" width="108" height="108" rx="20" fill="#1d2430" stroke="#0b0e14" stroke-width="3"/><circle cx="1064" cy="432" r="26" fill="#0b0e24" stroke="url(#vd-gold)" stroke-width="6"/>' +
+        '<path d="M1062 430 1150 300" stroke="#efe6d2" stroke-width="4" stroke-linecap="round"/><path d="M1150 300c10-30 30-50 46-52-6 24-24 44-46 52Z" fill="#f4efe6" stroke="#b9ad96" stroke-width="2"/><path d="M1024 392h70" stroke="#fff" stroke-width="4" opacity=".2"/>') +
+      // Lupe und Skizze (unter den Papieren)
+      '<g data-if="!lupe">' + hsx('lupe', 'Lupe',
+        '<ellipse cx="506" cy="488" rx="78" ry="70" fill="#000" opacity=".3" filter="url(#v-soft)"/><path d="M540 520 610 600" stroke="#5a3319" stroke-width="22" stroke-linecap="round"/><path d="M540 520 610 600" stroke="#8a5a32" stroke-width="12" stroke-linecap="round"/>' +
+        '<circle cx="500" cy="476" r="62" fill="url(#vd-glass)" stroke="url(#vd-gold)" stroke-width="12"/><path d="M466 448a40 40 0 0 1 28-16" stroke="#fff" stroke-width="7" stroke-linecap="round"/>') + '</g>' +
+      hsx('skizze', 'Skizze mit Notiz',
+        '<g transform="rotate(8 760 520)" filter="url(#v-sh)"><rect x="680" y="456" width="170" height="130" rx="3" fill="#f1e3c2"/>' +
+        '<path d="M700 560h60l-30-60Z" fill="none" stroke="#3b2a1a" stroke-width="2.5"/><circle cx="790" cy="510" r="18" fill="none" stroke="#7a3fc0" stroke-width="3"/><path d="M790 492v-12M808 510h12M790 528v12M772 510h-12" stroke="#7a3fc0" stroke-width="3"/>' +
+        '<text x="700" y="478" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="800" font-size="15" fill="#7a3fc0">Geheimtinte!</text></g>') +
+      // Papiere
+      '<g class="papers">' + [0, 1, 2].map(function (i) {
+        var o = paperOff(i);
+        return hsx('papier-' + i, PAPERS[i].label + ' – zur Seite schieben', paperArt(i), 'paper', ' data-drag="paper" style="transform:translate(' + o[0] + 'px,' + o[1] + 'px)"');
+      }).join('') + '</g>' +
+      '<rect width="1200" height="800" fill="url(#vd-light)" pointer-events="none" data-if="!deskOff"/>' +
+      '<g data-if="deskOff" pointer-events="none"><rect width="1200" height="800" fill="#05040b" opacity=".45"/></g>' +
+      '<g data-if="lightOff&deskOff" pointer-events="none"><rect width="1200" height="800" fill="#05040b" opacity=".4"/></g>';
+    return s + vClose();
+  }
+
+  /* ---------- Raum 2: Spüle von oben ---------- */
+  var sinkT = [0, 0];
+  function sinkTick() {
+    var f = S.f, on = f.waterK || f.waterW;
+    clearTimeout(sinkT[0]); clearTimeout(sinkT[1]);
+    if (on && f.kanneIn && !f.kanneFull) sinkT[0] = setTimeout(function () { f.kanneFull = true; save(); update(); sfx.ok(); say('Die Gießkanne ist randvoll! Tippe sie an, um sie zu nehmen.'); }, 1700);
+    if (on && f.plug && !f.basinFull) sinkT[1] = setTimeout(function () { f.basinFull = true; save(); update(); say('Das Becken ist voll Wasser.' + (f.duckIn ? ' Die Ente schwimmt!' : '')); }, 2600);
+  }
+  function viewSink() {
+    var defs = '<pattern id="vs-tile" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#cfe0da"/><rect x="2" y="2" width="76" height="76" rx="4" fill="#e7f1ed"/><path d="M8 8h40" stroke="#fff" stroke-width="3" opacity=".7"/></pattern>' +
+      '<linearGradient id="vs-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6ebf2"/><stop offset=".5" stop-color="#a7b2c2"/><stop offset="1" stop-color="#6b7587"/></linearGradient>' +
+      '<radialGradient id="vs-basin" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#c3ccd8"/><stop offset=".8" stop-color="#7d8796"/><stop offset="1" stop-color="#4b5566"/></radialGradient>' +
+      '<linearGradient id="vs-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset=".5" stop-color="#c8891f"/><stop offset="1" stop-color="#6b3d08"/></linearGradient>' +
+      '<radialGradient id="vs-water" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#bff0ff" stop-opacity=".75"/><stop offset="1" stop-color="#3aa0d8" stop-opacity=".55"/></radialGradient>' +
+      '<linearGradient id="vs-tin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd3b5"/><stop offset=".5" stop-color="#2e7d6b"/><stop offset="1" stop-color="#1f5a4c"/></linearGradient>' +
+      '<clipPath id="vs-bclip"><rect x="332" y="262" width="536" height="346" rx="48"/></clipPath><clipPath id="vs-kclip"><circle cx="600" cy="372" r="72"/></clipPath>';
+    var handle = function (id, label, x, col, flag) {
+      return hsx(id, label,
+        '<circle cx="' + (x + 4) + '" cy="178" r="56" fill="#000" opacity=".25" filter="url(#v-soft)"/><circle cx="' + x + '" cy="170" r="44" fill="url(#vs-brass)" stroke="#6b3d08" stroke-width="3"/>' +
+        '<g transform="translate(' + x + ' 170)"><g class="tap-rot"' + rotAttr(S.f[flag] ? 90 : 0) + '><path d="M-50 0h100M0 -50v100" stroke="#6b3d08" stroke-width="20" stroke-linecap="round"/><path d="M-50 0h100M0 -50v100" stroke="url(#vs-brass)" stroke-width="13" stroke-linecap="round"/></g>' +
+        '<circle r="18" fill="' + col + '" stroke="#fff" stroke-width="3"/></g>');
+    };
+    var s = vOpen('Spüle von oben', defs) +
+      hsx('spuelTop', 'Arbeitsplatte', '<rect width="1200" height="800" fill="url(#vs-tile)"/><rect y="0" width="1200" height="110" fill="#0e2322" opacity=".3"/>', 'bg') +
+      '<rect x="250" y="190" width="700" height="500" rx="70" fill="url(#vs-steel)" stroke="#4b5566" stroke-width="4" filter="url(#v-sh)" pointer-events="none"/>' +
+      // Becken
+      hsx('becken', 'Spülbecken',
+        '<rect x="320" y="250" width="560" height="370" rx="56" fill="#4b5566"/><rect x="332" y="262" width="536" height="346" rx="48" fill="url(#vs-basin)"/>' +
+        '<path d="M360 300c80-30 300-30 480 0" stroke="#fff" stroke-width="5" opacity=".35" fill="none"/>' +
+        '<circle cx="600" cy="530" r="30" fill="#3b4350" stroke="#c9d1dc" stroke-width="5"/><path d="M584 530h32M600 514v32M589 519l22 22M611 519l-22 22" stroke="#1b2028" stroke-width="3"/>' +
+        '<g data-if="basinFull" clip-path="url(#vs-bclip)"><rect x="332" y="262" width="536" height="346" fill="url(#vs-water)" class="water-in"/><path d="M360 330c60-14 120 14 180 0s120-14 180 0 100 14 140 0M360 420c60-14 120 14 180 0s120-14 180 0 100 14 140 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45" class="sway"/></g>' +
+        '<g data-if="!plug&!basinFull"><g data-if="waterK"><path class="swirl" d="M600 530m-22 0a22 22 0 1 1 44 0" stroke="#bff0ff" stroke-width="4" fill="none" opacity=".8"/></g><g data-if="waterW"><path class="swirl" d="M600 530m-22 0a22 22 0 1 1 44 0" stroke="#bff0ff" stroke-width="4" fill="none" opacity=".8"/></g></g>') +
+      // Stöpsel
+      hsx('stopfen', 'Stöpsel an der Kette',
+        '<path d="M600 530C660 560 690 590 720 600" stroke="#c9d1dc" stroke-width="4" stroke-dasharray="5 4" fill="none" data-if="!plug"/>' +
+        '<g data-if="!plug"><circle cx="724" cy="600" r="30" fill="#1d2430" stroke="#0b0e14" stroke-width="3"/><circle cx="724" cy="600" r="10" fill="#c9d1dc"/><path d="M712 588a16 16 0 0 1 12-6" stroke="#fff" stroke-width="3" opacity=".4"/></g>' +
+        '<g data-if="plug"><circle cx="600" cy="530" r="36" fill="#1d2430" stroke="#0b0e14" stroke-width="3"/><circle cx="600" cy="530" r="10" fill="#c9d1dc"/><path d="M600 530C640 560 660 590 680 610" stroke="#c9d1dc" stroke-width="4" stroke-dasharray="5 4" fill="none"/></g>') +
+      // Gießkanne im Becken
+      '<g data-if="kanneIn">' + hsx('kanneB', 'Gießkanne im Becken',
+        '<ellipse cx="606" cy="384" rx="92" ry="86" fill="#000" opacity=".3" filter="url(#v-soft)"/><path d="M660 330 790 250" stroke="#1f5a4c" stroke-width="26" stroke-linecap="round"/><path d="M660 330 790 250" stroke="url(#vs-tin)" stroke-width="18" stroke-linecap="round"/><circle cx="796" cy="246" r="20" fill="#4cae94" stroke="#123a31" stroke-width="3"/>' +
+        '<circle cx="600" cy="372" r="86" fill="url(#vs-tin)" stroke="#123a31" stroke-width="4"/><circle cx="600" cy="372" r="72" fill="#0f2a24"/>' +
+        '<g clip-path="url(#vs-kclip)"><g data-if="!kanneFull"><g data-if="waterK"><circle cx="600" cy="372" r="72" fill="#7fd6ff" class="fill-up"/></g><g data-if="!waterK"><g data-if="waterW"><circle cx="600" cy="372" r="72" fill="#7fd6ff" class="fill-up"/></g></g></g>' +
+        '<g data-if="kanneFull"><circle cx="600" cy="372" r="72" fill="#7fd6ff"/><circle cx="600" cy="372" r="50" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/></g></g>' +
+        '<path d="M548 318a70 70 0 0 1 40-24" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".4"/>') + '</g>' +
+      // Ente
+      '<g data-if="!duckIn">' + hsx('ente', 'Quietscheente', duck(1030, 590)) + '</g>' +
+      '<g data-if="duckIn&!basinFull">' + hsx('ente', 'Quietscheente im Becken', duck(450, 450)) + '</g>' +
+      '<g data-if="duckIn&basinFull">' + hsx('ente', 'Schwimmende Quietscheente', '<g class="bob">' + duck(450, 420) + '</g>') + '</g>' +
+      // Seife
+      hsx('seife', 'Seife',
+        '<ellipse cx="170" cy="600" rx="96" ry="58" fill="#000" opacity=".2" filter="url(#v-soft)"/><ellipse cx="166" cy="594" rx="90" ry="54" fill="#cfd6dd" stroke="#8a95a6" stroke-width="3"/>' +
+        '<rect x="110" y="562" width="112" height="64" rx="30" fill="#f6c6e0" stroke="#c97aa5" stroke-width="3"/><path d="M130 578h50" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>' +
+        '<g fill="#fff" opacity=".7"><circle cx="236" cy="560" r="8"/><circle cx="250" cy="580" r="5"/><circle cx="96" cy="556" r="6"/></g>') +
+      // Wasserhahn
+      '<rect x="420" y="130" width="360" height="80" rx="40" fill="url(#vs-steel)" stroke="#4b5566" stroke-width="3" pointer-events="none"/>' +
+      handle('hahnKalt', 'Kaltwasserhahn', 440, '#3b8cff', 'waterK') + handle('hahnWarm', 'Warmwasserhahn', 760, '#ef4b4b', 'waterW') +
+      '<g pointer-events="none"><path d="M600 170v124" stroke="#6b3d08" stroke-width="44" stroke-linecap="round"/><path d="M600 170v124" stroke="url(#vs-brass)" stroke-width="34" stroke-linecap="round"/><circle cx="600" cy="170" r="30" fill="url(#vs-brass)" stroke="#6b3d08" stroke-width="3"/>' +
+      '<circle cx="600" cy="298" r="14" fill="#3b2a1a"/><path d="M590 190v70" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".4"/></g>' +
+      // Wasserstrahl
+      '<g pointer-events="none"><g data-if="waterK">' + stream() + '</g><g data-if="!waterK"><g data-if="waterW">' + stream() + '</g></g></g>';
+    return s + vClose();
+  }
+  function stream() {
+    return '<circle cx="600" cy="300" r="13" fill="#d9f6ff"/><g class="ripple"><ellipse cx="600" cy="340" rx="30" ry="22" fill="none" stroke="#e6faff" stroke-width="4"/></g><g class="ripple d1"><ellipse cx="600" cy="340" rx="30" ry="22" fill="none" stroke="#e6faff" stroke-width="3"/></g>' +
+      '<g fill="#e6faff"><circle cx="570" cy="326" r="4" class="bubble"/><circle cx="634" cy="332" r="3" class="bubble d1"/><circle cx="604" cy="360" r="3.5" class="bubble d2"/></g>';
+  }
+  function duck(x, y) {
+    return '<ellipse cx="' + (x + 6) + '" cy="' + (y + 10) + '" rx="58" ry="44" fill="#000" opacity=".25" filter="url(#v-soft)"/><ellipse cx="' + x + '" cy="' + y + '" rx="56" ry="40" fill="#ffd23e" stroke="#c48a00" stroke-width="3"/>' +
+      '<path d="M' + (x + 40) + ' ' + (y - 10) + 'q26 -4 22 16" fill="#ffd23e" stroke="#c48a00" stroke-width="3"/><circle cx="' + (x - 30) + '" cy="' + (y - 4) + '" r="28" fill="#ffdc5a" stroke="#c48a00" stroke-width="3"/>' +
+      '<path d="M' + (x - 56) + ' ' + (y - 8) + 'l-22 6 22 8Z" fill="#ff8a2a" stroke="#b9561f" stroke-width="2"/><circle cx="' + (x - 34) + '" cy="' + (y - 16) + '" r="4.5" fill="#1a120a"/><circle cx="' + (x - 34) + '" cy="' + (y + 8) + '" r="4.5" fill="#1a120a"/>' +
+      '<path d="M' + (x - 10) + ' ' + (y - 26) + 'a30 22 0 0 1 30 -6" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5" fill="none"/>';
+  }
+
+  /* ---------- Küche: Herd von oben ---------- */
+  var BURNERS = [[420, 220], [780, 220], [420, 450], [780, 450]];
+  function flameRing(cx, cy, lvl, rr) {
+    if (!lvl) return '';
+    var s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rr + 26) + '" fill="url(#vk-fire)" class="flicker"/>', n = 16, r0 = rr - 6;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, len = 10 + lvl * 9, x1 = cx + r0 * Math.cos(a), y1 = cy + r0 * Math.sin(a), x2 = cx + (r0 + len) * Math.cos(a), y2 = cy + (r0 + len) * Math.sin(a);
+      s += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + '" stroke="#6ab8ff" stroke-width="' + (7 + lvl) + '" stroke-linecap="round" class="flame f' + (i % 3) + '"/>';
+    }
+    return s;
+  }
+  function viewStove() {
+    var pos = S.p.stove || (S.p.stove = [0, 0, 0, 0]);
+    var defs = '<linearGradient id="vk-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#4a2a14"/></linearGradient>' +
+      '<linearGradient id="vk-enamel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf7ee"/><stop offset="1" stop-color="#cfc6b2"/></linearGradient>' +
+      '<radialGradient id="vk-grate" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#3b3b40"/><stop offset="1" stop-color="#1a1a1e"/></radialGradient>' +
+      '<radialGradient id="vk-fire" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#ff8a3a" stop-opacity=".0"/><stop offset=".75" stop-color="#ff8a3a" stop-opacity=".45"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="vk-pot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f7"/><stop offset=".5" stop-color="#8f99a8"/><stop offset="1" stop-color="#3b4350"/></linearGradient>' +
+      '<radialGradient id="vk-knob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa3b0"/></radialGradient>' +
+      '<radialGradient id="vk-btn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a8a"/><stop offset="1" stop-color="#9b1c22"/></radialGradient>' +
+      '<linearGradient id="vk-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset=".5" stop-color="#c8891f"/><stop offset="1" stop-color="#6b3d08"/></linearGradient>';
+    var s = vOpen('Herd von oben', defs) +
+      hsx('herdplatte', 'Herd', '<rect width="1200" height="800" fill="url(#vk-wood)"/>' + woodGrain(17, 1200, 800, '#2a160a') +
+        '<rect x="240" y="70" width="720" height="700" rx="30" fill="url(#vk-enamel)" stroke="#8a8272" stroke-width="4" filter="url(#v-sh)"/><rect x="240" y="604" width="720" height="166" rx="0" fill="#2b2b2e"/><rect x="240" y="604" width="720" height="4" fill="#5a5a60"/>', 'bg') +
+      BURNERS.map(function (b, i) {
+        var lvl = STOVE_SOL[i];
+        return '<g pointer-events="none"><circle cx="' + b[0] + '" cy="' + b[1] + '" r="100" fill="url(#vk-grate)"/><circle cx="' + b[0] + '" cy="' + b[1] + '" r="44" fill="#141416" stroke="#555" stroke-width="3"/>' +
+          '<path d="M' + (b[0] - 100) + ' ' + b[1] + 'h200M' + b[0] + ' ' + (b[1] - 100) + 'v200" stroke="#0d0d10" stroke-width="10" stroke-linecap="round"/>' +
+          '<g data-if="stove">' + flameRing(b[0], b[1], lvl, 44) + '</g></g>';
+      }).join('') +
+      // Topf auf Platte 1
+      hsx('topf', 'Topf',
+        '<circle cx="430" cy="232" r="128" fill="#000" opacity=".35" filter="url(#v-soft)"/><path d="M290 220h-40M550 220h40" stroke="#1d2430" stroke-width="22" stroke-linecap="round"/>' +
+        '<circle cx="420" cy="220" r="126" fill="url(#vk-pot)" stroke="#2b313b" stroke-width="4"/><circle cx="420" cy="220" r="108" fill="#5a6270"/><circle cx="420" cy="220" r="108" fill="none" stroke="#1d2430" stroke-width="3"/>' +
+        '<g data-if="iceInPot&!melted"><path d="M372 196 420 168 468 196 420 224Z" fill="#e9f8ff" stroke="#6fb6d9" stroke-width="3"/><path d="M372 196v40l48 28v-40ZM468 196v40l-48 28v-40Z" fill="#9fd8f5" stroke="#6fb6d9" stroke-width="3"/><g opacity=".7"><circle cx="408" cy="232" r="9" fill="none" stroke="#c8891f" stroke-width="4"/><path d="M417 232h30" stroke="#c8891f" stroke-width="4"/></g><g data-if="stove"><circle cx="420" cy="220" r="100" fill="#7fd6ff" opacity=".35" class="glow-pulse"/></g></g>' +
+        '<g data-if="melted"><circle cx="420" cy="220" r="104" fill="#7fd6ff" opacity=".55"/><g data-if="stove" fill="#e6faff"><circle cx="380" cy="190" r="7" class="bubble"/><circle cx="452" cy="244" r="6" class="bubble d1"/><circle cx="430" cy="180" r="5" class="bubble d2"/><circle cx="396" cy="258" r="6" class="bubble d1"/></g>' +
+        '<g data-if="!keyTaken" transform="rotate(-20 420 220)"><circle cx="384" cy="220" r="20" fill="none" stroke="#6b3d08" stroke-width="12"/><circle cx="384" cy="220" r="20" fill="none" stroke="url(#vk-gold)" stroke-width="8"/><rect x="402" y="214" width="76" height="12" rx="6" fill="url(#vk-gold)" stroke="#6b3d08" stroke-width="2"/><path d="M462 226v16h10v-16M446 226v12h10v-12" fill="url(#vk-gold)" stroke="#6b3d08" stroke-width="2"/></g></g>' +
+        '<path d="M330 140a120 120 0 0 1 60-36" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".5"/>' +
+        '<g data-if="stove&melted" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".35"><path class="steam" d="M380 150c-14-20 14-30 0-50"/><path class="steam d1" d="M430 140c-14-20 14-30 0-50"/><path class="steam d2" d="M470 160c-14-20 14-30 0-50"/></g>') +
+      // Kessel auf Platte 4
+      hsx('kessel', 'Wasserkessel',
+        '<circle cx="788" cy="460" r="96" fill="#000" opacity=".3" filter="url(#v-soft)"/><circle cx="780" cy="450" r="92" fill="#c8323c" stroke="#5a1a22" stroke-width="4"/><circle cx="780" cy="450" r="60" fill="#e0484f"/><circle cx="780" cy="450" r="22" fill="#1d2430"/>' +
+        '<path d="M700 450h-40" stroke="#5a1a22" stroke-width="20" stroke-linecap="round"/><path d="M780 360v180" stroke="#1d2430" stroke-width="14" stroke-linecap="round" opacity=".7"/><path d="M730 392a70 70 0 0 1 40-26" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/>') +
+      // Salzstreuer
+      hsx('salz', 'Salzstreuer', '<circle cx="1084" cy="306" r="44" fill="#000" opacity=".25" filter="url(#v-soft)"/><circle cx="1080" cy="300" r="40" fill="#eef2f7" stroke="#8a95a6" stroke-width="3"/><circle cx="1080" cy="300" r="28" fill="url(#vk-pot)"/>' +
+        '<g fill="#1d2430"><circle cx="1072" cy="292" r="3.5"/><circle cx="1088" cy="292" r="3.5"/><circle cx="1080" cy="306" r="3.5"/></g>') +
+      // Knöpfe
+      [0, 1, 2, 3].map(function (i) {
+        var kx = 340 + i * 140, ky = 690, marks = '';
+        for (var k = 0; k < 4; k++) {
+          var a = k * Math.PI / 3, tx = kx + 62 * Math.sin(a), ty = ky - 62 * Math.cos(a);
+          marks += '<text x="' + tx.toFixed(1) + '" y="' + (ty + 5).toFixed(1) + '" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#e8ecf2">' + KNOB_LBL[k] + '</text>';
+        }
+        return hsx('knopf-' + i, 'Herdknopf ' + (i + 1) + ', steht auf ' + KNOB_LBL[pos[i]],
+          '<g pointer-events="none">' + marks + '<g fill="#e8ecf2" opacity=".85">' + [0, 1, 2, 3].map(function (j) { return '<rect x="' + (kx - 52 + (j % 2) * 14) + '" y="' + (ky - 80 + Math.floor(j / 2) * 14) + '" width="11" height="11" rx="3" fill="' + (j === i ? '#ffd23e' : '#5a5a60') + '"/>'; }).join('') + '</g></g>' +
+          '<circle cx="' + kx + '" cy="' + (ky + 4) + '" r="44" fill="#000" opacity=".45"/>' +
+          '<g transform="translate(' + kx + ' ' + ky + ')"><g class="knob-rot"' + rotAttr(pos[i] * 60) + '><circle r="40" fill="url(#vk-knob)" stroke="#1b2028" stroke-width="3"/><rect x="-9" y="-40" width="18" height="80" rx="9" fill="#d5dbe4" stroke="#8a95a6" stroke-width="2"/><path d="M0 -10V-34" stroke="#c8323c" stroke-width="6" stroke-linecap="round"/></g></g>');
+      }).join('') +
+      hsx('zuenden', 'Zündknopf',
+        '<circle cx="886" cy="694" r="42" fill="#000" opacity=".45"/><circle cx="880" cy="690" r="40" fill="#1d2430" stroke="#0b0e14" stroke-width="3"/><circle cx="880" cy="690" r="28" fill="url(#vk-btn)" class="press"/>' +
+        '<path d="M880 676l-8 14h8l-6 14" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="940" cy="640" r="7" fill="#5a1a22"/><circle cx="940" cy="640" r="7" fill="#ff7a3a" data-if="stove" filter="url(#v-glow)"/>');
+    return s + vClose();
+  }
+
+  /* ---------- Werkstatt: Sicherungskasten offen ---------- */
+  var SOCK_X = [330, 510, 690, 870], SOCK_Y = 260, PLUG_REST = [720, 400, 880, 560];
+  var pickedPlug = -1;
+  function plugsArr() { return S.p.plugs || (S.p.plugs = [-1, -1, -1, -1]); }
+  function plugPos(w) { var pl = plugsArr(), s = pl.indexOf(w); return s >= 0 ? [SOCK_X[s], SOCK_Y + 26] : [PLUG_REST[w], 560]; }
+  function cableD(w, x, y) { var ax = PLUG_REST[w]; return 'M' + ax + ' 830C' + ax + ' 720 ' + x + ' ' + (y + 220) + ' ' + x + ' ' + (y + 66); }
+  function viewFuse() {
+    var pl = plugsArr();
+    var defs = '<linearGradient id="vf-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a6270"/><stop offset=".5" stop-color="#3b4350"/><stop offset="1" stop-color="#252b36"/></linearGradient>' +
+      '<linearGradient id="vf-plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97a2b4"/><stop offset="1" stop-color="#5a6270"/></linearGradient>' +
+      '<pattern id="vf-haz" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="40" fill="#ffc43d"/><rect x="20" width="20" height="40" fill="#1a1d24"/></pattern>' +
+      '<radialGradient id="vf-sock" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#2b313b"/><stop offset="1" stop-color="#0b0e14"/></radialGradient>';
+    var s = vOpen('Sicherungskasten, geöffnet', defs) +
+      hsx('sicherung', 'Innenseite des Sicherungskastens', '<rect width="1200" height="800" fill="#10141c"/><rect x="150" y="50" width="900" height="760" rx="24" fill="url(#vf-steel)" stroke="#0b0e14" stroke-width="5"/><rect x="150" y="50" width="900" height="34" rx="12" fill="url(#vf-haz)" opacity=".85"/>' +
+        '<g fill="#1a1d24">' + [[180, 110], [1020, 110], [180, 760], [1020, 760]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>'; }).join('') + '</g>', 'bg') +
+      '<text x="600" y="128" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="26" fill="#e8ecf2" letter-spacing="6" pointer-events="none">HAUPTSTROM</text>' +
+      '<g pointer-events="none"><circle cx="980" cy="120" r="16" fill="#5a1a22" stroke="#0b0e14" stroke-width="3"/><circle cx="980" cy="120" r="12" fill="#ff4d5e" class="glow-pulse" data-if="!power"/><circle cx="980" cy="120" r="12" fill="#4dff9a" filter="url(#v-glow)" data-if="power"/></g>' +
+      SOCK_X.map(function (x, i) {
+        return hsx('buchse-' + i, 'Buchse ' + SYM_NAME[SOCKETS[i]] + (pl[i] >= 0 ? ', belegt mit ' + WIRES[pl[i]].n : ', leer'),
+          '<rect x="' + (x - 62) + '" y="160" width="124" height="170" rx="14" fill="url(#vf-plate)" stroke="#1a1d24" stroke-width="3"/>' +
+          '<rect x="' + (x - 34) + '" y="170" width="68" height="40" rx="8" fill="#fbf3df" stroke="#1a1d24" stroke-width="2"/>' + sym(SOCKETS[i], x, 190, 1.3, '#2b1806', 2.6) +
+          '<circle cx="' + x + '" cy="' + SOCK_Y + '" r="40" fill="url(#vf-sock)" stroke="#c9d1dc" stroke-width="4"/><rect x="' + (x - 16) + '" y="' + (SOCK_Y - 10) + '" width="8" height="20" rx="3" fill="#000"/><rect x="' + (x + 8) + '" y="' + (SOCK_Y - 10) + '" width="8" height="20" rx="3" fill="#000"/>' +
+          (pickedPlug >= 0 && pl[i] < 0 ? '<circle cx="' + x + '" cy="' + SOCK_Y + '" r="50" fill="none" stroke="#ffe3a1" stroke-width="3" stroke-dasharray="6 6" class="glow-pulse"/>' : ''));
+      }).join('') +
+      '<g pointer-events="none">' + [0, 1, 2, 3].map(function (w) { var p = plugPos(w); return '<path class="cable" id="cable-' + w + '" d="' + cableD(w, p[0], p[1]) + '" stroke="' + WIRES[w].c + '" stroke-width="16" fill="none" stroke-linecap="round"/><path id="cableHi-' + w + '" d="' + cableD(w, p[0], p[1]) + '" stroke="#fff" stroke-width="3" fill="none" opacity=".3" transform="translate(-4 0)"/>'; }).join('') + '</g>' +
+      [0, 1, 2, 3].map(function (w) {
+        var p = plugPos(w), inS = pl.indexOf(w) >= 0;
+        return hsx('stecker-' + w, 'Stecker ' + WIRES[w].n + (inS ? ', eingesteckt' : ''),
+          '<path d="M-14 -40v18M14 -40v18" stroke="#c9d1dc" stroke-width="8" stroke-linecap="round"/><rect x="-30" y="-24" width="60" height="76" rx="12" fill="' + WIRES[w].c + '" stroke="#11151b" stroke-width="3"/>' +
+          '<rect x="-22" y="-16" width="8" height="58" rx="4" fill="#fff" opacity=".3"/><path d="M-30 30h60M-30 40h60" stroke="#11151b" stroke-width="2" opacity=".35"/>' +
+          '<text y="18" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#11151b">' + WIRES[w].n + '</text>',
+          'plug' + (pickedPlug === w ? ' picked' : ''), ' data-drag="plug" data-x="' + p[0] + '" data-y="' + p[1] + '" style="transform:translate(' + p[0] + 'px,' + p[1] + 'px)"');
+      }).join('') +
+      '<g data-if="power" pointer-events="none"><rect x="150" y="50" width="900" height="760" rx="24" fill="#9fffd0" opacity=".06"/></g>';
+    return s + vClose();
+  }
+  function plugInto(w, sIdx) {
+    var pl = plugsArr();
+    var cur = pl.indexOf(w); if (cur >= 0) pl[cur] = -1;
+    pl[sIdx] = w; pickedPlug = -1; save();
+    tone(160, 0.08, 'square', 0.06); tone(900, 0.04, 'square', 0.04, 0.05);
+    renderRoom(null);
+    if (pl.every(function (v) { return v >= 0; })) {
+      if (pl.every(function (v, k) { return v === WIRE_SOL[k]; })) {
+        S.f.power = true; save(); update(); sfx.open();
+        say('Bzzzt – Strom ist da! Die Lampen flackern auf, und irgendwo klackt es: Der Spind ist aufgesprungen.');
+      } else {
+        sfx.err(); var sc = $('.scene', el.stage); if (sc) { sc.classList.remove('shake'); void sc.getBBox; sc.classList.add('shake'); }
+        say('Funken sprühen – die Sicherung springt raus! Mindestens ein Kabel steckt in der falschen Buchse.');
+      }
+    } else say(WIRES[w].n + ' steckt in der Buchse „' + SYM_NAME[SOCKETS[sIdx]] + '“.');
+  }
+  function unplug(w) { var pl = plugsArr(), cur = pl.indexOf(w); if (cur >= 0) pl[cur] = -1; save(); tone(520, 0.05, 'triangle', 0.06); }
+
+  /* ---------- Werkstatt: Lasertisch von oben ---------- */
+  var LZ = { x: 225, y: 130, c: 150 };
+  function lzPt(q) { return (LZ.x + q[0] * LZ.c + LZ.c / 2).toFixed(0) + ',' + (LZ.y + q[1] * LZ.c + LZ.c / 2).toFixed(0); }
+  function viewLaser() {
+    var st = S.p.mirrors || (S.p.mirrors = MIRROR_START.slice()), f = S.f, tr = traceLaser(st, f.mirrorPlaced);
+    var defs = '<radialGradient id="vl-m" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe0ff"/><stop offset="1" stop-color="#5a7aa0"/></radialGradient>' +
+      '<linearGradient id="vl-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#97a2b4"/><stop offset="1" stop-color="#3b4350"/></linearGradient>';
+    var s = vOpen('Lasertisch von oben', defs) +
+      hsx('lasertisch', 'Lasertisch', '<rect width="1200" height="800" fill="#0d111a"/><rect x="190" y="95" width="820" height="670" rx="26" fill="url(#vl-steel)" stroke="#0b0e14" stroke-width="4" filter="url(#v-sh)"/><rect x="' + LZ.x + '" y="' + LZ.y + '" width="750" height="600" rx="10" fill="#1b2230" stroke="#6b7587" stroke-width="3"/>' +
+        (function () { var g = ''; for (var c = 1; c < 5; c++) g += '<path d="M' + (LZ.x + c * 150) + ' ' + LZ.y + 'v600" stroke="#2b3548" stroke-width="3"/>'; for (var r = 1; r < 4; r++) g += '<path d="M' + LZ.x + ' ' + (LZ.y + r * 150) + 'h750" stroke="#2b3548" stroke-width="3"/>'; return g; })(), 'bg') +
+      hsx('laserquelle', 'Laser', '<rect x="60" y="310" width="150" height="90" rx="14" fill="#3b4350" stroke="#9aa6bb" stroke-width="3"/><rect x="74" y="324" width="50" height="62" rx="6" fill="#1d2430"/><circle cx="210" cy="355" r="12" fill="#5a1a22"/><circle cx="210" cy="355" r="12" fill="#ff4d5e" filter="url(#v-glow)" data-if="power"/>' +
+        '<text x="99" y="362" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#c9d1dc">LASER</text>') +
+      hsx('sensor', 'Lichtsensor', '<rect x="860" y="14" width="80" height="80" rx="14" fill="#3b4350" stroke="#9aa6bb" stroke-width="3"/><circle cx="900" cy="64" r="20" fill="#2b313b" stroke="#9aa6bb" stroke-width="3"/><circle class="sensor-on" cx="900" cy="64" r="16" fill="#4dff9a" filter="url(#v-glow)" style="opacity:' + (tr.hit && f.power && f.mirrorPlaced ? 1 : 0) + '"/>' +
+        '<text x="846" y="44" text-anchor="end" font-family="Nunito, sans-serif" font-weight="900" font-size="18" fill="#c9d1dc">Sensor</text>') +
+      '<polyline class="beam" points="' + tr.pts.map(lzPt).join(' ') + '" fill="none" stroke="#ff4d5e" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" filter="url(#v-glow)" pointer-events="none" style="opacity:' + (f.power ? 1 : 0) + '"/>' +
+      MIRRORS.map(function (m, i) {
+        var cx = LZ.x + m.c * LZ.c + LZ.c / 2, cy = LZ.y + m.r * LZ.c + LZ.c / 2;
+        var mirror = '<circle cx="' + cx + '" cy="' + cy + '" r="64" fill="#fff" fill-opacity=".04"/><circle cx="' + cx + '" cy="' + cy + '" r="26" fill="#3b4350" stroke="#9aa6bb" stroke-width="3"/>' +
+          '<g transform="translate(' + cx + ' ' + cy + ')"><g class="mrot"' + rotAttr(st[i] === 0 ? -45 : 45) + '><rect x="-62" y="-11" width="124" height="22" rx="8" fill="#2b313b"/><rect x="-58" y="-7" width="116" height="10" rx="4" fill="url(#vl-m)"/><rect x="-58" y="3" width="116" height="4" rx="2" fill="#11151b"/></g></g>';
+        if (i === LASER_MISSING) {
+          return '<g data-if="!mirrorPlaced">' + hsx('halter', 'Leere Spiegelhalterung', '<circle cx="' + cx + '" cy="' + cy + '" r="40" fill="none" stroke="#9aa6bb" stroke-width="4" stroke-dasharray="10 8"/><circle cx="' + cx + '" cy="' + cy + '" r="8" fill="#9aa6bb"/>') + '</g>' +
+            '<g data-if="mirrorPlaced">' + hsx('spiegel-' + i, 'Spiegel ' + (i + 1) + ' drehen', mirror) + '</g>';
+        }
+        return hsx('spiegel-' + i, 'Spiegel ' + (i + 1) + ' drehen', mirror);
+      }).join('');
+    return s + vClose();
+  }
+  function paintLaser() {
+    var st = S.p.mirrors, f = S.f, tr = traceLaser(st, f.mirrorPlaced);
+    $$('#stage .mrot').forEach(function (g) { var i = +g.closest('[data-hs]').getAttribute('data-hs').split('-')[1]; rotTo(g, st[i] === 0 ? -45 : 45); });
+    var b = $('#stage .beam'); if (b) { b.setAttribute('points', tr.pts.map(lzPt).join(' ')); b.style.opacity = f.power ? 1 : 0; }
+    var hit = tr.hit && f.power && f.mirrorPlaced;
+    var sn = $('#stage .sensor-on'); if (sn) sn.style.opacity = hit ? 1 : 0;
+    return hit;
+  }
+
+  /* ---------- Uhrenkammer: Zifferblatt ---------- */
+  var activeHand = 1;
+  function handAngle(h) { var c = S.p.clock || (S.p.clock = [11, 0]); return h === 0 ? ((c[0] + 1) % 12) * 30 : c[1] * 30; }
+  function viewDial() {
+    var defs = '<radialGradient id="vu-face" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e6d3a8"/></radialGradient>' +
+      '<linearGradient id="vu-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset=".45" stop-color="#d09a2e"/><stop offset="1" stop-color="#6b3d08"/></linearGradient>' +
+      '<linearGradient id="vu-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22130a"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>';
+    var hand = function (h) {
+      var len = h === 0 ? 180 : 280, w = h === 0 ? 26 : 16;
+      return hsx('zeiger-' + h, (h === 0 ? 'Kleiner Zeiger (Stunden)' : 'Großer Zeiger (Minuten)') + ' – ziehen oder Pfeiltasten', '<g transform="translate(600 400)"><g class="hand-rot"' + rotAttr(handAngle(h)) + '>' +
+        '<path d="M0 -40V' + (-len) + '" stroke="transparent" stroke-width="54" stroke-linecap="round"/>' +
+        '<path d="M0 40V' + (-len + 30) + '" stroke="#1a120a" stroke-width="' + w + '" stroke-linecap="round"/><path d="M0 ' + (-len + 60) + 'L' + (-w * 0.9) + ' ' + (-len + 30) + 'L0 ' + (-len) + 'L' + (w * 0.9) + ' ' + (-len + 30) + 'Z" fill="#1a120a"/>' +
+        '<path d="M-3 20V' + (-len + 40) + '" stroke="#5a4030" stroke-width="3" opacity=".6"/></g></g>', 'hand' + (activeHand === h ? ' active' : ''), ' data-drag="hand"');
+    };
+    var s = vOpen('Zifferblatt der großen Uhr', defs) +
+      '<rect width="1200" height="800" fill="url(#vu-wall)"/>' +
+      '<circle cx="606" cy="412" r="360" fill="#000" opacity=".5" filter="url(#v-soft)"/>' +
+      '<g pointer-events="none"><circle cx="600" cy="400" r="362" fill="url(#vu-brass)"/><circle cx="600" cy="400" r="338" fill="none" stroke="#6b3d08" stroke-width="4"/></g>' +
+      hsx('zifferblatt', 'Zifferblatt – tippe auf eine Zahl, um den gewählten Zeiger dorthin zu stellen', '<circle cx="600" cy="400" r="330" fill="url(#vu-face)" stroke="#6b3d08" stroke-width="3"/>' + clockFace(600, 400, 326, true) +
+        '<circle cx="600" cy="560" r="18" fill="#1a0e06" stroke="#6b3d08" stroke-width="5"/><circle cx="600" cy="560" r="6" fill="#6b3d08"/>' +
+        '<text x="600" y="290" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="22" fill="#8a6a4a">Q. Klee · Uhrmacher</text>', 'bg') +
+      hand(0) + hand(1) +
+      '<circle cx="600" cy="400" r="26" fill="url(#vu-brass)" stroke="#5a3408" stroke-width="3" pointer-events="none"/><circle cx="600" cy="400" r="8" fill="#5a3408" pointer-events="none"/>' +
+      '<path d="M370 170a330 330 0 0 1 150-90" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity=".25" pointer-events="none"/>';
+    return s + vClose();
+  }
+  function setHand(h, k) {
+    var c = S.p.clock || (S.p.clock = [11, 0]);
+    if (h === 0) c[0] = (k + 11) % 12; else c[1] = k % 12;
+    save();
+    rotTo($('#stage [data-hs="zeiger-' + h + '"] .hand-rot'), handAngle(h));
+    tone(1400, 0.03, 'square', 0.05); tone(900, 0.03, 'square', 0.04, 0.04);
+    checkClock();
+  }
+  function checkClock() {
+    var c = S.p.clock;
+    if (S.f.doorU || c[0] !== 2 || c[1] !== 9) return;
+    playing = false; say('Die Zeiger rasten ein: 3:45 …');
+    [0, 1, 2].forEach(function (i) { setTimeout(function () { sfx.bell(196); }, 300 + i * 650); });
+    setTimeout(function () { playing = true; openDoor('doorU'); }, 2300);
+  }
+
+  /* ---------- Sternwarte: Blick durchs Fernrohr ---------- */
+  var SKY_GOAL = [1900, 350];
+  function panArr() { return S.p.pan || (S.p.pan = [100, -800]); }
+  function panClamp(p) { return [clamp(p[0], -1470, 270), clamp(p[1], -870, 70)]; }
+  function viewScope() {
+    var p = panArr(), r = rng(1234), stars = '';
+    for (var i = 0; i < 380; i++) stars += '<circle cx="' + (r() * 2400).toFixed(0) + '" cy="' + (r() * 1600).toFixed(0) + '" r="' + (0.8 + r() * 2.4).toFixed(1) + '" fill="#fff" opacity="' + (0.35 + r() * 0.65).toFixed(2) + '"' + (i % 9 === 0 ? ' class="twinkle d' + (i % 3) + '"' : '') + '/>';
+    var pts = [[-140, -80, 'komet'], [40, -130, 'planet'], [150, 30, 'mond'], [-40, 120, 'stern']].map(function (q) { return [SKY_GOAL[0] + q[0], SKY_GOAL[1] + q[1], q[2]]; });
+    var con = '<path d="M' + pts.map(function (q) { return q[0] + ' ' + q[1]; }).join('L') + '" fill="none" stroke="#ffe3a1" stroke-width="3" stroke-dasharray="8 10" opacity=".75"/>' +
+      pts.map(function (q, i) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="40" fill="#ffe3a1" opacity=".12"/>' + sym(q[2], q[0], q[1], 2.8, '#ffe3a1', 1.6) + '<text x="' + (q[0] + 34) + '" y="' + (q[1] - 28) + '" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="28" fill="#ffe3a1">' + (i + 1) + '</text>'; }).join('');
+    var defs = '<clipPath id="vt-eye"><circle cx="600" cy="400" r="330"/></clipPath>' +
+      '<linearGradient id="vt-sky" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1b1f5a"/><stop offset=".5" stop-color="#0b0e30"/><stop offset="1" stop-color="#050716"/></linearGradient>' +
+      '<linearGradient id="vt-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset=".5" stop-color="#d09a2e"/><stop offset="1" stop-color="#6b3d08"/></linearGradient>' +
+      '<radialGradient id="vt-lens" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>';
+    var arrow = function (id, label, x, y, rot) {
+      return hsx(id, label, '<circle cx="' + x + '" cy="' + y + '" r="34" fill="#232857" stroke="url(#vt-brass)" stroke-width="4"/><path d="M' + (x - 10) + ' ' + (y + 6) + 'l10-12 10 12" transform="rotate(' + rot + ' ' + x + ' ' + y + ')" stroke="#ffe3a1" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
+    };
+    var s = vOpen('Blick durchs Fernrohr', defs) +
+      hsx('okular', 'Fernrohr', '<rect width="1200" height="800" fill="#05060f"/>', 'bg') +
+      hsx('himmel', 'Sternenhimmel – ziehen, um dich umzusehen',
+        '<g clip-path="url(#vt-eye)"><rect x="200" y="0" width="800" height="800" fill="#050716"/>' +
+        '<g class="skypan" style="transform:translate(' + p[0] + 'px,' + p[1] + 'px)"><rect width="2400" height="1600" fill="url(#vt-sky)"/>' +
+        '<ellipse cx="1200" cy="800" rx="1400" ry="160" transform="rotate(-24 1200 800)" fill="#8a7ad8" opacity=".14" filter="url(#v-soft)"/>' + stars +
+        '<g transform="translate(560 1240)"><circle r="46" fill="#e98a5c"/><ellipse rx="86" ry="18" fill="none" stroke="#ffe3a1" stroke-width="5" transform="rotate(-18)"/></g>' +
+        '<g transform="translate(420 420)" opacity=".7"><ellipse rx="90" ry="40" fill="#c9b8ff" opacity=".25" transform="rotate(30)"/><circle r="10" fill="#fff"/></g>' +
+        '<g transform="translate(1500 1150)"><circle r="60" fill="#f6f0d8"/><circle cx="-16" cy="-10" r="12" fill="#e6d7a8"/><circle cx="20" cy="18" r="9" fill="#e6d7a8"/></g>' +
+        con + '<g data-if="sky"><circle cx="' + SKY_GOAL[0] + '" cy="' + SKY_GOAL[1] + '" r="230" fill="none" stroke="#ffe3a1" stroke-width="4" opacity=".5" class="glow-pulse"/></g></g>' +
+        '<circle cx="600" cy="400" r="330" fill="url(#vt-lens)"/><path d="M600 90v80M600 630v80M290 400h80M830 400h80" stroke="#9aa6bb" stroke-width="2" opacity=".6"/><circle cx="600" cy="400" r="6" fill="none" stroke="#9aa6bb" stroke-width="2" opacity=".6"/></g>',
+        'sky', ' data-drag="pan"') +
+      '<circle cx="600" cy="400" r="346" fill="none" stroke="url(#vt-brass)" stroke-width="30" pointer-events="none"/><circle cx="600" cy="400" r="330" fill="none" stroke="#1a120a" stroke-width="4" pointer-events="none"/>' +
+      arrow('pan-2', 'Nach oben schauen', 1080, 560, 0) + arrow('pan-0', 'Nach links schauen', 1006, 636, -90) + arrow('pan-1', 'Nach rechts schauen', 1154, 636, 90) + arrow('pan-3', 'Nach unten schauen', 1080, 712, 180) +
+      '<text x="1080" y="510" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="17" fill="#9aa6bb" pointer-events="none">umsehen</text>';
+    return s + vClose();
+  }
+  function applyPan(p) { var g = $('#stage .skypan'); if (g) g.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)'; }
+  function checkSky() {
+    if (S.f.sky) return;
+    var p = panArr(), cx = 600 - p[0], cy = 400 - p[1];
+    if (Math.hypot(cx - SKY_GOAL[0], cy - SKY_GOAL[1]) < 240) {
+      S.f.sky = true; save(); addNote('himmel'); update(); sfx.ok();
+      say('Da! Eine Bahn aus vier Himmelskörpern, nummeriert wie von Hand: Komet, Planet, Mond, Stern. Notiert.');
+    }
   }
 
   /* ================= Raum-Definitionen ================= */
   var ROOMS = [
     {
-      key: 'arbeit', name: 'Arbeitszimmer', svg: room1, act: function (id) { act1(id); },
+      key: 'arbeit', name: 'Arbeitszimmer', svg: room1, act: function (id, n) { act1(id, n); },
       intro: 'Die Tür ist hinter dir ins Schloss gefallen. Das Arbeitszimmer des Professors riecht nach Papier und Tinte. Irgendwo hier muss der Weg nach draußen versteckt sein.',
-      next: 'Weiter ins Labor'
+      next: 'Weiter ins Labor',
+      views: { desk: { name: 'Schreibtisch', from: 'tisch', svg: viewDesk, intro: 'Du beugst dich über den Schreibtisch. Papiere liegen kreuz und quer – du kannst sie mit dem Finger zur Seite schieben.' } }
     },
     {
-      key: 'labor', name: 'Gewächshaus-Labor', svg: room2, act: function (id) { act2(id); },
+      key: 'labor', name: 'Gewächshaus-Labor', svg: room2, act: function (id, n) { act2(id, n); },
       intro: 'Ein Labor voller Pflanzen, Kolben und Rohre. Eine schwere Stahltür führt weiter – daneben brummt eine Maschine.',
-      next: 'Weiter in die Küche'
+      next: 'Weiter in die Küche',
+      views: { sink: { name: 'Spüle', from: 'hahn', svg: viewSink, intro: 'Du schaust von oben in die Spüle: zwei Wasserhähne, ein Stöpsel an der Kette – und eine Quietscheente.' } }
     },
     {
-      key: 'kueche', name: 'Küche', svg: roomK, act: function (id) { actK(id); },
+      key: 'kueche', name: 'Küche', svg: roomK, act: function (id, n) { actK(id, n); },
       intro: 'Die Küche des Professors. Auf dem Herd steht ein Topf, der Kühlschrank ist mit einem Buchstabenschloss gesichert. Die Tür hat ein großes Schlüsselloch.',
-      next: 'Weiter in die Werkstatt'
+      next: 'Weiter in die Werkstatt',
+      views: { stove: { name: 'Herd', from: 'herd', svg: viewStove, intro: 'Der Herd von oben: vier Platten, vier Drehknöpfe und ein roter Zündknopf. Tippe die Knöpfe an, um sie zu drehen.' } }
     },
     {
-      key: 'werk', name: 'Werkstatt', svg: roomW, act: function (id) { actW(id); },
+      key: 'werk', name: 'Werkstatt', svg: roomW, act: function (id, n) { actW(id, n); },
       intro: 'Eine Werkstatt im Halbdunkel – der Strom ist ausgefallen. Die Panzertür öffnet sich nur, wenn ein Laserstrahl ihren Sensor trifft.',
-      next: 'Weiter in die Uhrenkammer'
+      next: 'Weiter in die Uhrenkammer',
+      views: {
+        fuse: { name: 'Sicherungskasten', from: 'kasten', svg: viewFuse, intro: 'Der Kasten ist offen. Vier Buchsen mit Symbolen, vier lose Stecker. Zieh einen Stecker in eine Buchse – oder tippe erst den Stecker und dann die Buchse an.' },
+        lasertable: { name: 'Lasertisch', from: 'laser', svg: viewLaser, intro: 'Der Lasertisch von oben. Tippe einen Spiegel an, um ihn zu drehen.' }
+      }
     },
     {
-      key: 'uhr', name: 'Uhrenkammer', svg: roomU, act: function (id) { actU(id); },
+      key: 'uhr', name: 'Uhrenkammer', svg: roomU, act: function (id, n) { actU(id, n); },
       intro: 'Ein Raum voller tickender Uhren. Eine riesige Wanduhr beherrscht die Wand – aber sie steht still.',
-      next: 'Weiter in die Sternwarte'
+      next: 'Weiter in die Sternwarte',
+      views: { dial: { name: 'Zifferblatt', from: 'uhrgross', svg: viewDial, intro: 'Ganz nah vor dem Zifferblatt. Zieh die Zeiger mit dem Finger – oder tippe einen Zeiger an und dann auf eine Zahl.' } }
     },
     {
-      key: 'stern', name: 'Sternwarte', svg: room3, act: function (id) { act3(id); },
+      key: 'stern', name: 'Sternwarte', svg: room3, act: function (id, n) { act3(id, n); },
       intro: 'Eine Sternwarte unter einer Kuppel. Durch den Spalt funkeln Sterne. Die runde Luke an der Wand ist der letzte Ausgang.',
-      next: null
+      next: null,
+      views: { scope: { name: 'Fernrohr', from: 'teleskop', svg: viewScope, intro: 'Du schaust durchs Fernrohr. Zieh den Himmel herum, um dich umzusehen.' } }
     }
   ];
 
@@ -1099,7 +1494,7 @@
   function give(id, silent) {
     if (!has(id)) S.inv.push(id);
     lastNew = id; renderInv(); save();
-    if (!silent) { sfx.pick(); toast(itemIcon(id) + '<span>Gefunden: ' + ITEMS[id].name + '</span>'); }
+    if (!silent) { sfx.pick(); toast(itemIcon(id) + '<span>Gefunden: ' + ITEMS[id].name + '</span>'); flyToInv(id); }
   }
   function take(id) { S.inv = S.inv.filter(function (x) { return x !== id; }); if (sel === id) sel = null; renderInv(); save(); }
   function swap(a, b) { var i = S.inv.indexOf(a); if (i >= 0) S.inv[i] = b; if (sel === a) sel = null; lastNew = b; renderInv(); save(); }
@@ -1141,13 +1536,23 @@
   function update() {
     $$('#stage [data-if]').forEach(function (n) { n.style.display = cond(n.getAttribute('data-if')) ? '' : 'none'; });
   }
-  function renderRoom(animate) {
-    var R = ROOMS[S.room];
-    el.stage.innerHTML = R.svg() + '<p class="rotate-tip"><svg class="i"><use href="#i-phone"/></svg>Tipp: Handy quer halten für eine größere Ansicht</p>';
-    if (!animate) { var sc = $('.scene', el.stage); if (sc) sc.classList.remove('enter'); }
+  function renderRoom(mode) {
+    var R = ROOMS[S.room], V = S.view && R.views ? R.views[S.view] : null;
+    if (S.view && !V) S.view = null;
+    var ae = document.activeElement, fid = ae && el.stage.contains(ae) && ae.getAttribute ? ae.getAttribute('data-hs') : null;
+    el.stage.innerHTML = (V ? V.svg() : R.svg()) +
+      (V ? '<button class="hbtn view-back" type="button" data-back aria-label="Zurück in den Raum"><svg class="i"><use href="#i-back"/></svg><span>Zurück</span></button>' : '') +
+      '<p class="rotate-tip"><svg class="i"><use href="#i-phone"/></svg>Tipp: Handy quer halten für eine größere Ansicht</p>';
+    var sc = $('.scene', el.stage);
+    if (sc) {
+      sc.classList.remove('enter');
+      if (mode === true || mode === 'enter') sc.classList.add('enter');
+      else if (mode === 'view-in' || mode === 'view-out') sc.classList.add(mode);
+    }
     el.roomNo.textContent = 'Raum ' + (S.room + 1) + ' / ' + ROOMS.length + (S.practice ? ' · Übung' : '');
-    el.roomName.textContent = R.name;
+    el.roomName.textContent = V ? R.name + ' › ' + V.name : R.name;
     update();
+    if (fid) { var fn = $('#stage [data-hs="' + fid + '"]'); if (fn) fn.focus({ preventScroll: true }); }
   }
 
   /* ================= Modal ================= */
@@ -1185,6 +1590,7 @@
     if (e.key === 'Escape') {
       if (!el.wrap.hidden) { closeModal(); e.preventDefault(); }
       else if (sel) { sel = null; renderInv(); say('Nichts ausgewählt.'); }
+      else if (S && S.view && playing) { leaveView(); e.preventDefault(); }
     }
     if (e.key === 'Tab' && !el.wrap.hidden) { // Fokus im Dialog halten
       var f = $$('button:not([disabled]):not([hidden]), [tabindex="0"], a[href]', el.modal).filter(function (n) { return n.offsetParent !== null; });
@@ -1318,7 +1724,13 @@
 
   /* ---------- Tür öffnen / Raum geschafft ---------- */
   function openDoor(flag) {
-    S.f[flag] = true; save(); update(); sfx.open();
+    S.f[flag] = true; save();
+    if (S.view) {
+      playing = false;
+      setTimeout(function () { S.view = null; pickedPlug = -1; renderRoom('view-out'); playing = true; openDoor(flag); }, 1000);
+      return;
+    }
+    update(); sfx.open(); playing = false;
     say(flag === 'door3' ? 'Die Luke dreht sich und öffnet sich. Frische Morgenluft strömt herein!' : flag === 'doorU' ? 'Das Zifferblatt schwingt zur Seite – dahinter führt eine Treppe nach oben!' : flag === 'doorW' ? 'Der Sensor leuchtet grün – die Panzertür fährt auf!' : 'Die Tür schwingt auf!');
     setTimeout(function () { roomDone(); }, 1200);
   }
@@ -1342,7 +1754,7 @@
   function nextRoom() {
     el.fade.classList.add('on');
     setTimeout(function () {
-      S.room++; S.roomStart = S.t; S.inv = []; sel = null; S.hk = ''; S.hl = 0; unlock(S.room); save();
+      S.room++; S.roomStart = S.t; S.inv = []; sel = null; S.hk = ''; S.hl = 0; S.view = null; pickedPlug = -1; unlock(S.room); save();
       renderRoom(true); renderInv(); say(ROOMS[S.room].intro);
       el.fade.classList.remove('on'); playing = true;
     }, 650);
@@ -1374,7 +1786,7 @@
   /* ================= Interaktionen pro Raum ================= */
   function useFail() { sfx.err(); say('Das hilft hier nicht weiter.'); sel = null; renderInv(); }
 
-  function act1(id) {
+  function act1(id, n) {
     var f = S.f;
     switch (id) {
       case 'wand':
@@ -1388,11 +1800,60 @@
         say(f.lightOff ? 'Es ist stockdunkel. Nur ein kleines Lämpchen am Tastenfeld glimmt.' : 'Dunkelgrüne Tapete mit goldenem Muster. Sehr vornehm – und sehr still.');
         return;
       case 'regal':
-        if (sel) return useFail();
-        f.shelf = true; addNote('buecher'); sfx.look();
-        openModal('Bücherregal', '<p>Lauter alte Bücher über Mechanik und Sterne. Drei Buchrücken sind auffällig bunt – und tragen Zahlen.</p>' + closeBooks());
+        if (sel && sel !== 'lupe') return useFail();
+        sfx.look();
+        if (!f.lupe) {
+          openModal('Bücherregal', '<p>Lauter alte Bücher über Mechanik und Sterne. Drei Buchrücken sind auffällig bunt – auf jedem steht eine winzige Zahl. Viel zu klein zum Lesen!</p>' + closeBooks(true));
+          say('Auf den bunten Büchern stehen winzige Zahlen. Mit einer Lupe könntest du sie lesen.');
+          return;
+        }
+        if (sel) { sel = null; renderInv(); }
+        f.shelf = true; addNote('buecher');
+        openModal('Bücherregal', '<p>Durch die Lupe werden die winzigen Zahlen auf den drei bunten Buchrücken groß und deutlich.</p>' + closeBooks(false));
         say('Drei bunte Bücher mit Zahlen: Grün 9, Rot 7, Blau 3. Steht im Notizbuch.');
         return;
+      case 'tisch':
+        if (sel === 'uvlampe2' || sel === 'uvlampe') return act1('wand');
+        if (sel) return useFail();
+        goView('desk'); return;
+      case 'deskTop':
+        if (sel) return useFail();
+        say('Eine Schreibtischplatte aus Nussholz – voller Tintenkleckse und Kaffeeringe.'); return;
+      case 'papier':
+        if (sel) return useFail();
+        var o = paperOff(n), P = PAPERS[n], away = Math.hypot(o[0], o[1]) > 20;
+        S.p.papers[n] = away ? [0, 0] : P.aside.slice(); save();
+        var pn = $('#stage [data-hs="papier-' + n + '"]');
+        if (pn) { pn.parentNode.appendChild(pn); pn.style.transform = 'translate(' + S.p.papers[n][0] + 'px,' + S.p.papers[n][1] + 'px)'; pn.focus({ preventScroll: true }); }
+        tone(away ? 260 : 220, 0.08, 'triangle', 0.05);
+        if (!away) { var said = S.f.lupeSeen; afterPapers(); if (said === S.f.lupeSeen && !(n === 1 && S.f.skizzeSeen)) say(P.label + ': zur Seite geschoben.'); }
+        else say(P.label + ': zurückgelegt.');
+        return;
+      case 'lupe':
+        if (sel) return useFail();
+        if (covered(0)) { say('Da liegt etwas unter dem Brief. Schieb ihn erst zur Seite.'); sfx.err(); return; }
+        f.lupe = true; save(); update(); give('lupe');
+        say('Eine Lupe mit Messingrand – damit kannst du winzige Schrift lesen.'); return;
+      case 'skizze':
+        if (sel) return useFail();
+        if (covered(1)) { say('Unter dem Rechenblatt schaut eine Ecke Papier hervor. Schieb das Blatt zur Seite.'); sfx.err(); return; }
+        addNote('tinte'); sfx.look();
+        say('Eine Skizze des Professors: „Geheimtinte! Nur im Dunkeln mit UV-Licht zu sehen.“ Notiert.'); return;
+      case 'tischlampe':
+        if (sel) return useFail();
+        f.deskOff = !f.deskOff; save(); update(); sfx.sw();
+        say(f.deskOff ? 'Klick – die Schreibtischlampe ist aus.' : 'Klick – warmes Licht fällt auf den Schreibtisch.'); return;
+      case 'globus':
+        if (sel) return useFail();
+        var gl = $('#stage .globe-spin'); if (gl) { gl.classList.remove('spinning'); void gl.getBoundingClientRect(); gl.classList.add('spinning'); }
+        tone(300, 0.5, 'sine', 0.05, 0, 600);
+        say(['Der Globus dreht sich surrend. Du stoppst ihn mit dem Finger – auf dem Ozean.', 'Wieder gedreht: Diesmal landet dein Finger auf einer kleinen Insel.', 'Wusch! Der Globus dreht sich wie verrückt.'][(f.globe = ((f.globe || 0) + 1) % 3)]); return;
+      case 'tinte':
+        if (sel) return useFail();
+        say('Ein Tintenfass mit Gänsefeder. Die Tinte ist eingetrocknet.'); sfx.look(); return;
+      case 'tasse':
+        if (sel) return useFail();
+        say('Kalter Tee mit Zitrone. Der Professor ist wohl schon länger weg.'); sfx.look(); return;
       case 'pflanze':
         if (sel) return useFail();
         say('Eine Zimmerpflanze. In der Erde steckt nichts außer einem Zettel mit „Bitte gießen!“ – leider ohne Code.'); sfx.look(); return;
@@ -1433,7 +1894,7 @@
     }
   }
 
-  function act2(id) {
+  function act2(id, n) {
     var f = S.f;
     switch (id) {
       case 'wand2':
@@ -1454,10 +1915,45 @@
         if (f.cab) { say('Der Schrank ist offen. Sonst nur Gläser mit Samen.'); return; }
         sfx.look(); lights(); return;
       case 'hahn':
-        if (sel === 'kanne') { swap('kanne', 'kanne2'); sfx.water(); say('Du füllst die Gießkanne bis zum Rand mit Wasser.'); return; }
+        if (sel === 'kanne2') { say('Die Kanne ist schon voll.'); sel = null; renderInv(); return; }
+        if (sel && sel !== 'kanne') return useFail();
+        goView('sink', sel === 'kanne' ? 'Stell die Gießkanne ins Becken: Tippe mit der ausgewählten Kanne auf das Spülbecken.' : null); return;
+      case 'spuelTop':
+        if (sel) return useFail();
+        say('Grün-weiße Kacheln rund um die Spüle. Blitzsauber.'); return;
+      case 'becken':
+        if (sel === 'kanne') { take('kanne'); f.kanneIn = true; f.kanneFull = false; save(); update(); tone(300, 0.1, 'triangle', 0.08); sinkTick(); say((f.waterK || f.waterW) ? 'Du stellst die Kanne unter den Strahl. Sie füllt sich …' : 'Die Gießkanne steht im Becken. Jetzt noch das Wasser aufdrehen.'); return; }
         if (sel === 'kanne2') { say('Die Kanne ist schon voll.'); sel = null; renderInv(); return; }
         if (sel) return useFail();
-        say('Ein alter Messinghahn. Er tropft leise vor sich hin.'); return;
+        say(f.basinFull ? 'Das Becken ist voll Wasser.' : f.plug ? 'Der Stöpsel steckt. Das Becken würde sich füllen.' : 'Ein tiefes Spülbecken aus Stahl. Der Abfluss ist offen.'); return;
+      case 'hahnKalt': case 'hahnWarm':
+        if (sel === 'kanne') return act2('becken');
+        if (sel) return useFail();
+        var key = id === 'hahnKalt' ? 'waterK' : 'waterW';
+        f[key] = !f[key]; save(); update();
+        rotTo($('#stage [data-hs="' + id + '"] .tap-rot'), f[key] ? 90 : 0);
+        if (f[key]) sfx.water(); else tone(180, 0.1, 'sine', 0.05);
+        if (!f.waterK && !f.waterW && f.kanneIn && !f.kanneFull) say('Wasser aus. Die Kanne ist noch nicht voll.');
+        else say(f[key] ? (id === 'hahnKalt' ? 'Kaltes Wasser rauscht ins Becken.' : 'Warmes Wasser dampft ins Becken.') : 'Du drehst den Hahn zu.');
+        sinkTick(); return;
+      case 'kanneB':
+        if (sel) return useFail();
+        if (f.kanneFull) { f.kanneIn = false; f.kanneFull = false; save(); update(); give('kanne2'); say('Du nimmst die volle Gießkanne. Schwer!'); return; }
+        say((f.waterK || f.waterW) ? 'Sie füllt sich noch … einen Moment.' : 'Die Kanne steht im Becken. Dreh einen Wasserhahn auf!'); return;
+      case 'stopfen':
+        if (sel) return useFail();
+        f.plug = !f.plug;
+        if (!f.plug && f.basinFull) { f.basinFull = false; tone(400, 0.6, 'sine', 0.06, 0, 120); say('Gluck, gluck – das Wasser läuft ab.'); }
+        else say(f.plug ? 'Der Stöpsel sitzt im Abfluss.' : 'Du ziehst den Stöpsel an der Kette heraus.');
+        save(); update(); sfx.click(); sinkTick(); return;
+      case 'ente':
+        if (sel) return useFail();
+        tone(1100, 0.12, 'square', 0.05, 0, 700); tone(1000, 0.14, 'square', 0.05, 0.14, 650);
+        f.duckIn = !f.duckIn; save(); update();
+        say(f.duckIn ? (f.basinFull ? 'Quietsch! Die Ente paddelt im Becken.' : 'Quietsch! Die Ente sitzt im leeren Becken und wartet auf Wasser.') : 'Quietsch! Die Ente sitzt wieder auf der Arbeitsplatte.'); return;
+      case 'seife':
+        if (sel) return useFail();
+        say('Ein Stück Rosenseife. Es duftet – und flutscht dir fast aus der Hand.'); tone(700, 0.2, 'sine', 0.04, 0, 1100); return;
       case 'knospe':
         if (sel === 'kanne2') {
           take('kanne2'); f.bloom = true; save(); update(); sfx.water();
@@ -1504,7 +2000,7 @@
     });
   }
 
-  function act3(id) {
+  function act3(id, n) {
     var f = S.f;
     switch (id) {
       case 'wand3':
@@ -1529,9 +2025,16 @@
           say('Ein großes Fernrohr. Du schaust hindurch, aber alles ist schwarz – vorne fehlt die Linse.'); sfx.look(); return;
         }
         if (sel) return useFail();
-        f.sky = true; save(); addNote('himmel'); sfx.look();
-        openModal('Blick durchs Fernrohr', '<p>Am Himmel ist eine Bahn aus vier Himmelskörpern zu sehen – nummeriert wie von Hand.</p>' + closeHimmel());
-        say('Durchs Fernrohr: Komet, Planet, Mond, Stern. Notiert.'); return;
+        goView('scope', f.sky ? 'Die Sternenbahn ist noch da: Komet, Planet, Mond, Stern.' : null); return;
+      case 'himmel':
+        if (sel) return useFail();
+        say(f.sky ? 'Die Sternenbahn: Komet → Planet → Mond → Stern.' : 'Sterne, so weit das Auge reicht. Zieh den Himmel herum oder nutze die Pfeile rechts.'); return;
+      case 'pan':
+        if (sel) return useFail();
+        panBy(n); return;
+      case 'okular':
+        if (sel) return useFail();
+        say('Rund um die Linse ist alles schwarz.'); return;
       case 'luke':
         if (sel) return useFail();
         sfx.look();
@@ -1546,33 +2049,6 @@
         return;
     }
   }
-  /* ---------- Rätsel: Laser ---------- */
-  function laserPuzzle() {
-    var st = S.p.mirrors || (S.p.mirrors = MIRROR_START.slice());
-    var html = '<div class="pz"><p>Ein Laser, fünf drehbare Spiegel. Tippe einen Spiegel an, um ihn zu drehen. Lenke den Strahl in den Sensor oben rechts.</p>' +
-      '<div class="laser-wrap"></div><div class="pz-status" aria-live="polite"></div></div>';
-    function paint(b, focusIdx) {
-      var L = laserSvg(st, true, true);
-      $('.laser-wrap', b).innerHTML = L.svg;
-      if (focusIdx != null) { var m = $('[data-m="' + focusIdx + '"]', b); if (m) m.focus(); }
-      return L.hit;
-    }
-    openModal('Lasertisch', html, {
-      onOpen: function (b) {
-        paint(b);
-        function toggle(n) {
-          if (b.dataset.done) return;
-          var i = +n.getAttribute('data-m'); st[i] ^= 1; save();
-          tone(700 + i * 90, 0.06, 'triangle', 0.08);
-          if (paint(b, i)) { b.dataset.done = '1'; solved('Treffer! Der Sensor leuchtet grün.', function () { openDoor('doorW'); }); }
-        }
-        b.addEventListener('click', function (e) { var n = e.target.closest('[data-m]'); if (n) toggle(n); });
-        b.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var n = e.target.closest('[data-m]'); if (n) { e.preventDefault(); toggle(n); } });
-        setTimeout(function () { var m = $('[data-m]', b); if (m) m.focus(); }, 60);
-      }
-    });
-  }
-
   /* ---------- Rätsel: Schiebepuzzle ---------- */
   function slidePuzzle() {
     var sl = S.p.slide || (S.p.slide = SLIDE_START.slice());
@@ -1635,7 +2111,7 @@
   }
 
   /* ---------- Aktionen: Küche ---------- */
-  function actK(id) {
+  function actK(id, n) {
     var f = S.f;
     switch (id) {
       case 'wandK':
@@ -1665,37 +2141,66 @@
         });
         return;
       case 'herd':
-        if (sel === 'eisblock') {
-          take('eisblock'); f.iceInPot = true; save(); update();
-          if (f.stove) { meltIce(); } else { sfx.click(); say('Du legst den Eisblock in den Topf. Jetzt müsste der Herd nur noch heiß werden.'); }
-          return;
-        }
+        if (sel === 'eisblock') { goView('stove'); setTimeout(putIce, opts.calm ? 0 : 260); return; }
         if (sel) return useFail();
-        if (f.stove) { say(f.melted ? 'Der Herd ist heiß. Im Topf blubbert nur noch Wasser.' : 'Der Herd ist heiß. Der Topf ist leer.'); return; }
-        sfx.look();
-        wheels({
-          key: 'stove', count: 4, n: 4, title: 'Herdknöpfe',
-          intro: 'Vier Drehknöpfe. Eine Sicherung lässt den Herd nur in einer bestimmten Stellung angehen.',
-          render: knobFace, label: function (v) { return KNOB_LBL[v]; },
-          solution: STOVE_SOL, okMsg: 'Wusch – die Flammen gehen an!',
-          onTurn: syncKnobs,
-          done: function () { f.stove = true; save(); update(); if (f.iceInPot) meltIce(); else say('Der Herd brennt. Der Topf darauf ist leer und wird schnell heiß.'); }
-        });
+        goView('stove'); return;
+      case 'herdplatte':
+        if (sel) return useFail();
+        say('Ein alter Emaille-Herd mit vier Gasflammen.'); return;
+      case 'knopf':
+        if (sel) return useFail();
+        if (f.stove) { say('Lieber nichts verstellen, solange die Flammen brennen.'); sfx.err(); return; }
+        var st = S.p.stove || (S.p.stove = [0, 0, 0, 0]);
+        st[n] = (st[n] + 1) % 4; save();
+        var kn = $('#stage [data-hs="knopf-' + n + '"]');
+        if (kn) { rotTo($('.knob-rot', kn), st[n] * 60); kn.setAttribute('aria-label', 'Herdknopf ' + (n + 1) + ', steht auf ' + KNOB_LBL[st[n]]); }
+        tone(900 + n * 80, 0.03, 'square', 0.05);
+        say('Knopf ' + (n + 1) + ' steht auf „' + KNOB_LBL[st[n]] + '“.'); return;
+      case 'zuenden':
+        if (sel) return useFail();
+        if (f.stove) { say('Die Flammen brennen schon.'); return; }
+        var cur = S.p.stove || [0, 0, 0, 0];
+        if (cur.every(function (v, k) { return v === STOVE_SOL[k]; })) {
+          f.stove = true; save(); update();
+          tone(90, 0.5, 'sawtooth', 0.05, 0, 220); sfx.ok();
+          if (f.iceInPot && !f.melted) meltIce(); else say('Wusch – blaue Flammen züngeln unter dem Topf!');
+        } else {
+          sfx.err(); tone(1200, 0.03, 'square', 0.05, 0.1);
+          say('Klick, klick … Die Sicherung blockiert. So springt der Herd nicht an.');
+        }
         return;
+      case 'topf':
+        if (sel === 'eisblock') return putIce();
+        if (sel) return useFail();
+        if (f.melted && !f.keyTaken) { f.keyTaken = true; save(); update(); give('schluessel'); say('Du fischst den Schlüssel aus dem warmen Wasser.'); return; }
+        if (f.iceInPot && !f.melted) { say(f.stove ? 'Das Eis zischt im heißen Topf …' : 'Der Eisblock liegt im kalten Topf. Der Herd müsste heiß werden.'); return; }
+        say(f.melted ? 'Nur noch warmes Wasser im Topf.' : 'Ein großer Kochtopf. Leer.'); sfx.look(); return;
+      case 'kessel':
+        if (sel) return useFail();
+        tone(1600, 0.6, 'sine', 0.05, 0, 2000);
+        say(f.stove ? 'Der Kessel pfeift fröhlich vor sich hin.' : 'Ein roter Wasserkessel. Er pfeift nur, wenn er heiß ist – du pfeifst trotzdem kurz.'); return;
+      case 'salz':
+        if (sel) return useFail();
+        say('Ein Salzstreuer. Du streust eine Prise über deine Schulter – bringt Glück!'); tone(2400, 0.08, 'triangle', 0.03); return;
       case 'tuerK':
         if (sel === 'schluessel') { take('schluessel'); openDoor('doorK'); return; }
         if (sel) return useFail();
         say('Die Tür hat ein großes, altmodisches Schlüsselloch.'); sfx.look(); return;
     }
   }
+  function putIce() {
+    if (!has('eisblock')) return;
+    take('eisblock'); S.f.iceInPot = true; save(); update();
+    if (S.f.stove) meltIce(); else { sfx.click(); say('Du legst den Eisblock in den Topf. Jetzt müsste der Herd nur noch heiß werden.'); }
+  }
   function meltIce() {
     sfx.water();
-    say('Das Eis zischt und schmilzt im heißen Topf … übrig bleibt ein glänzender Schlüssel!');
-    setTimeout(function () { S.f.melted = true; save(); update(); give('schluessel'); }, 900);
+    say('Das Eis zischt und knackt im heißen Topf …');
+    setTimeout(function () { S.f.melted = true; save(); update(); sfx.ok(); say('Das Eis ist geschmolzen – im Topf glänzt ein Schlüssel! Tippe den Topf an, um ihn herauszufischen.'); }, 2200);
   }
 
   /* ---------- Aktionen: Werkstatt ---------- */
-  function actW(id) {
+  function actW(id, n) {
     var f = S.f;
     switch (id) {
       case 'wandW':
@@ -1709,32 +2214,52 @@
         say('Der Kabelplan: Rot zum Dreieck, Gelb zum Stern, Grün zum Quadrat, Blau zum Kreis. Notiert.'); return;
       case 'kasten':
         if (sel) return useFail();
-        if (f.power) { say('Der Strom fließt. Das grüne Lämpchen leuchtet.'); return; }
-        sfx.look();
-        wheels({
-          key: 'wires', count: 4, n: WIRES.length, symbols: true, title: 'Sicherungskasten',
-          intro: 'Vier Buchsen mit Symbolen. Stecke an jede das passende Kabel.',
-          heads: SOCKETS.map(function (s) { return '<span class="whead">' + symSvg(s, '#ffe3a1') + '<small>' + SYM_NAME[s] + '</small></span>'; }),
-          render: wireFace, label: function (v) { return 'Kabel ' + WIRES[v].n; },
-          solution: WIRE_SOL, okMsg: 'Bzzzt – Strom ist da!',
-          done: function () {
-            f.power = true; save(); update(); sfx.open();
-            say('Die Lampen flackern auf! Irgendwo klackt es – der Spind rechts ist aufgesprungen.');
-          }
-        });
-        return;
+        goView('fuse', f.power ? 'Der Strom fließt. Das grüne Lämpchen leuchtet.' : null); return;
+      case 'sicherung':
+        if (sel) return useFail();
+        say(f.power ? 'Alles verkabelt. Es summt leise.' : 'Im Kasten riecht es nach verschmortem Gummi.'); return;
+      case 'buchse':
+        if (sel) return useFail();
+        if (f.power) { say('Finger weg – hier fließt jetzt Strom!'); return; }
+        if (pickedPlug >= 0) { plugInto(pickedPlug, n); return; }
+        var pl = plugsArr();
+        say('Buchse „' + SYM_NAME[SOCKETS[n]] + '“' + (pl[n] >= 0 ? ': Darin steckt ' + WIRES[pl[n]].n + '.' : '. Zieh einen Stecker hierher – oder tippe zuerst einen Stecker an.')); return;
+      case 'stecker':
+        if (sel) return useFail();
+        if (f.power) { say('Finger weg – hier fließt jetzt Strom!'); return; }
+        if (plugsArr().indexOf(n) >= 0) { unplug(n); pickedPlug = n; renderRoom(null); say(WIRES[n].n + ' ist ausgesteckt. Tippe jetzt eine Buchse an.'); return; }
+        pickedPlug = pickedPlug === n ? -1 : n; tone(700, 0.04, 'triangle', 0.05); renderRoom(null);
+        say(pickedPlug >= 0 ? 'Stecker ' + WIRES[n].n + ' in der Hand. Tippe jetzt eine Buchse an.' : 'Stecker losgelassen.'); return;
       case 'spind':
         if (sel) return useFail();
         if (!f.power) { say('Ein Spind mit Elektroschloss. Ohne Strom tut sich da nichts.'); sfx.look(); return; }
         if (!f.mirrorTaken) { f.mirrorTaken = true; save(); update(); give('spiegel'); say('Im Spind steht ein kleiner Spiegel auf einem Fuß. Du nimmst ihn mit.'); return; }
         say('Der Spind ist leer. Nur ein alter Kittel hängt darin.'); return;
       case 'laser':
-        if (sel === 'spiegel') { take('spiegel'); f.mirrorPlaced = true; save(); update(); sfx.ok(); say('Der Spiegel passt genau in die leere Halterung auf dem Lasertisch.'); return; }
+        if (sel === 'spiegel') { take('spiegel'); f.mirrorPlaced = true; save(); update(); sfx.ok(); goView('lasertable', 'Der Spiegel passt genau in die leere Halterung. Jetzt die Spiegel drehen!'); return; }
         if (sel) return useFail();
-        if (!f.mirrorPlaced) { say('Ein Lasertisch mit Spiegeln. Eine Halterung ist leer – da fehlt ein Spiegel.'); sfx.look(); return; }
-        if (!f.power) { say('Der Laser hat keinen Strom.'); sfx.err(); return; }
+        goView('lasertable', !f.mirrorPlaced ? 'Der Lasertisch von oben. Eine Halterung ist leer – da fehlt ein Spiegel.' : !f.power ? 'Der Lasertisch von oben. Ohne Strom bleibt der Laser dunkel.' : null); return;
+      case 'lasertisch':
+        if (sel) return useFail();
+        say('Eine Platte mit Raster. Fünf Felder haben drehbare Spiegel.'); return;
+      case 'halter':
+        if (sel === 'spiegel') { take('spiegel'); f.mirrorPlaced = true; save(); renderRoom(null); sfx.ok(); say('Klack – der Spiegel sitzt in der Halterung.'); if (paintLaser()) openDoor('doorW'); return; }
+        if (sel) return useFail();
+        say('Eine leere Spiegelhalterung. Hier fehlt ein Spiegel.'); sfx.look(); return;
+      case 'spiegel':
+        if (sel) return useFail();
         if (f.doorW) { say('Der Strahl trifft den Sensor.'); return; }
-        sfx.look(); laserPuzzle(); return;
+        S.p.mirrors[n] ^= 1; save();
+        tone(700 + n * 90, 0.06, 'triangle', 0.08);
+        if (paintLaser()) { sfx.ok(); say('Treffer! Der Sensor leuchtet grün.'); openDoor('doorW'); }
+        else if (!f.power) say('Der Spiegel dreht sich. Ohne Strom bleibt der Laser aber aus.');
+        return;
+      case 'laserquelle':
+        if (sel) return useFail();
+        say(f.power ? 'Der Laser summt und schickt einen roten Strahl nach rechts.' : 'Der Laser ist aus. Kein Strom.'); return;
+      case 'sensor':
+        if (sel) return useFail();
+        say(f.doorW ? 'Der Sensor leuchtet grün.' : 'Der Sensor oben rechts. Der Strahl muss genau hier hineinlaufen.'); return;
       case 'tuerW':
         if (sel) return useFail();
         say('Eine Panzertür ohne Griff. Oben sitzt ein Lichtsensor – der Laser muss ihn treffen.'); sfx.look(); return;
@@ -1742,7 +2267,7 @@
   }
 
   /* ---------- Aktionen: Uhrenkammer ---------- */
-  function actU(id) {
+  function actU(id, n) {
     var f = S.f;
     switch (id) {
       case 'wandU':
@@ -1764,18 +2289,17 @@
           say('Eine riesige Wanduhr. Sie steht still, die Zeiger rühren sich nicht. Unten ist ein Loch zum Aufziehen.'); sfx.look(); return;
         }
         if (sel) return useFail();
-        sfx.look();
-        wheels({
-          key: 'clock', count: 2, n: 12, start: [11, 0], title: 'Große Wanduhr',
-          intro: 'Die Uhr ist aufgezogen. Stelle die Zeiger.',
-          heads: ['<span class="whead"><small>Stunde</small></span>', '<span class="whead"><small>Minute</small></span>'],
-          render: function (v) { return ''; }, label: function (v) { return ''; },
-          faces: [function (v) { return String(v + 1); }, function (v) { return String(v * 5).padStart(2, '0'); }],
-          solution: [2, 9], okMsg: 'Dong … dong … dong! Das Zifferblatt bewegt sich!',
-          onTurn: syncClock,
-          done: function () { openDoor('doorU'); }
-        });
-        return;
+        goView('dial'); return;
+      case 'zeiger':
+        if (sel) return useFail();
+        activeHand = n; $$('#stage .hand').forEach(function (h) { h.classList.toggle('active', h.getAttribute('data-hs') === 'zeiger-' + n); });
+        tone(800, 0.04, 'triangle', 0.05);
+        say((n === 0 ? 'Kleiner Zeiger' : 'Großer Zeiger') + ' gewählt. Tippe auf eine Zahl – oder zieh ihn direkt.'); return;
+      case 'zifferblatt':
+        if (sel) return useFail();
+        if (!lastSvgPt || lastPt == null) { say('Wähle einen Zeiger und dreh ihn mit den Pfeiltasten.'); return; }
+        var ang = (Math.atan2(lastSvgPt.x - 600, -(lastSvgPt.y - 400)) * 180 / Math.PI + 360) % 360;
+        setHand(activeHand, Math.round(ang / 30) % 12); return;
     }
   }
 
@@ -1784,12 +2308,13 @@
     var f = S.f, seen = function (k) { return S.notes.indexOf(k) >= 0; };
     if (rk === 'kueche') {
       if (!f.fridge) return seen('gewuerz') ? ['fridge2', 'Die Zahlen auf den Deckeln geben die Reihenfolge der Buchstaben vor.', 'Stelle das Kühlschrankschloss auf K – A – L – T.'] : ['fridge', 'Das Kühlschrankschloss will ein Wort aus vier Buchstaben. Sieh dir das Gewürzregal an.', 'Die nummerierten Gläser ergeben KALT. Stelle das Schloss auf K – A – L – T.'];
-      if (!f.stove) return seen('rezept') ? ['stove2', 'Die Zeichnung im Kochbuch zeigt, wie die Herdknöpfe stehen müssen.', 'Stelle die Herdknöpfe von links nach rechts auf 3 – aus – 2 – 1.'] : ['stove', 'Der Herd hat eine Sicherung. Im Kochbuch steht, wie man ihn einschaltet.', 'Stelle die Herdknöpfe von links nach rechts auf 3 – aus – 2 – 1.'];
+      if (!f.stove) return seen('rezept') ? ['stove2', 'Die Zeichnung im Kochbuch zeigt, wie die Herdknöpfe stehen müssen.', 'Tippe auf den Herd, stelle die Knöpfe von links nach rechts auf 3 – aus – 2 – 1 und drück den roten Zündknopf.'] : ['stove', 'Der Herd hat eine Sicherung. Im Kochbuch steht, wie man ihn einschaltet.', 'Tippe auf den Herd, stelle die Knöpfe von links nach rechts auf 3 – aus – 2 – 1 und drück den roten Zündknopf.'];
       if (!f.melted) return ['melt', 'Ein Schlüssel im Eis? Wärme hilft.', 'Wähle den Eisblock und tippe auf den Topf auf dem Herd.'];
+      if (!f.keyTaken) return ['key', 'Im Topf liegt jetzt etwas Glänzendes.', 'Tippe auf den Herd und dann auf den Topf, um den Schlüssel herauszufischen.'];
       return ['doorK', 'Jetzt hast du einen Schlüssel.', 'Wähle den Schlüssel und tippe auf die Tür.'];
     }
     if (rk === 'werk') {
-      if (!f.power) return ['power', 'Der Sicherungskasten hat lose Kabel. An der Wand hängt ein Plan.', 'Stecke die Kabel so: Stern = Gelb, Kreis = Blau, Dreieck = Rot, Quadrat = Grün.'];
+      if (!f.power) return ['power', 'Der Sicherungskasten hat lose Kabel. An der Wand hängt ein Plan.', 'Öffne den Sicherungskasten und stecke: Stern = Gelb, Kreis = Blau, Dreieck = Rot, Quadrat = Grün.'];
       if (!f.mirrorTaken) return ['spind', 'Mit Strom springt etwas auf.', 'Der Spind rechts ist jetzt offen. Tippe ihn an und nimm den Spiegel.'];
       if (!f.mirrorPlaced) return ['place', 'Auf dem Lasertisch fehlt ein Spiegel.', 'Wähle den Spiegel und tippe auf den Lasertisch.'];
       return ['beam', 'Lenke den Laserstrahl in den Sensor oben rechts.', 'Der Strahl soll nach rechts, dann in der mittleren Spalte nach unten, in der untersten Reihe nach rechts und am Ende nach oben laufen. Drehe die drei Spiegel auf diesem Weg passend.'];
@@ -1797,7 +2322,7 @@
     if (!f.mosaic) return ['mosaic', 'Das Holzbild an der Wand ist ein Schiebepuzzle.', 'Schiebe die Teile, bis die Zahlen so liegen: 1 2 3 / 4 5 6 / 7 8 und die Lücke unten rechts ist.'];
     if (!f.wound) return ['wound', 'Die große Uhr steht still.', 'Wähle den Aufziehschlüssel und tippe auf die große Uhr.'];
     if (!f.cuckoo) return ['cuckoo', 'Die Kuckucksuhr weiß, wie spät es sein muss.', 'Tippe die Kuckucksuhr an und zähle die Rufe.'];
-    return ['clock', 'Stelle die große Uhr auf die Zeit, die die Kuckucksuhr verrät.', 'Drei Rufe = 3 Uhr, großer Zeiger auf der 9 = 45 Minuten. Stelle 3:45 ein.'];
+    return ['clock', 'Stelle die große Uhr auf die Zeit, die die Kuckucksuhr verrät.', 'Drei Rufe = 3 Uhr, großer Zeiger auf der 9 = 45 Minuten. Tippe auf die große Uhr und dreh die Zeiger auf 3:45.'];
   }
 
 
@@ -1807,6 +2332,7 @@
     if (rk === 'kueche' || rk === 'werk' || rk === 'uhr') return hintNew(rk);
     if (rk === 'arbeit') {
       if (!f.painting) return ['bild', 'Bilder hängen selten ohne Grund schief …', 'Tippe auf das Gemälde mit dem Leuchtturm.'];
+      if (!f.lupe && !f.drawer) return S.notes.indexOf('tinte') >= 0 || f.lupeSeen ? ['lupe2', 'Unter den Papieren auf dem Schreibtisch lag etwas.', 'Tippe auf den Schreibtisch, schiebe den Brief zur Seite und nimm die Lupe.'] : ['lupe', 'Die Zahlen auf den bunten Büchern sind winzig. Auf dem Schreibtisch liegt vielleicht etwas Hilfreiches.', 'Tippe auf den Schreibtisch, schiebe die Papiere zur Seite und nimm die Lupe.'];
       if (!f.drawer) return ['drawer', 'Der Zettel nennt drei Farben. Im Bücherregal stehen drei bunte Bücher mit Zahlen.', 'Die Schublade öffnest du mit 7 – 3 – 9 (Rot, Blau, Grün).'];
       if (!has('uvlampe2') && !f.uvOn) {
         if (!f.battery) return ['bat', 'Die UV-Lampe braucht Strom. Was im Zimmer läuft normalerweise mit Batterie?', 'Tippe die Wanduhr an. Die Batterie steckt noch darin.'];
@@ -1821,7 +2347,8 @@
     if (rk === 'labor') {
       if (!f.cab) return ['cab', 'Der Schrank hat ein Feld mit neun Lämpchen. Alle sollen leuchten.', 'Tippe die drei dunklen Lämpchen an: oben links, Mitte, unten rechts.'];
       if (!f.bloom) {
-        if (has('kanne')) return ['fill', 'Die Gießkanne ist leer.', 'Benutze die Gießkanne mit dem Wasserhahn an der Spüle.'];
+        if (f.kanneIn) return ['fill2', 'Die Gießkanne steht im Spülbecken.', f.kanneFull ? 'Die Kanne ist voll – tippe sie an, um sie zu nehmen.' : 'Dreh einen Wasserhahn auf und warte, bis die Kanne voll ist. Dann tippe sie an.'];
+        if (has('kanne')) return ['fill', 'Die Gießkanne ist leer.', 'Tippe auf die Spüle, stell die Gießkanne ins Becken und dreh einen Wasserhahn auf.'];
         return ['bloom', 'Die große Knospe hat Durst.', 'Wähle die volle Gießkanne und tippe auf die Pflanze.'];
       }
       if (!f.gear) return ['gear', 'Der Maschine neben der Tür fehlt etwas Rundes.', 'Wähle das Zahnrad und tippe auf die Maschine.'];
@@ -1829,7 +2356,7 @@
     }
     if (!f.chest) return ['chest', 'Auf der Truhe ist eine Musiknote. Vielleicht öffnet Musik sie.', 'Spiele auf dem Glockenspiel die Punkte vom Notenblatt: 3 – 5 – 1 – 4 – 2 – 3.'];
     if (!f.lens) return ['lens', 'Das Fernrohr ist blind.', 'Wähle die Linse und tippe auf das Fernrohr.'];
-    if (!f.sky) return ['sky', 'Schau durch das Fernrohr in den Himmel.', 'Tippe auf das Fernrohr.'];
+    if (!f.sky) return ['sky', 'Schau durch das Fernrohr und such den Himmel ab.', 'Tippe auf das Fernrohr. Die Sternenbahn liegt weit oben rechts – zieh den Himmel nach unten links oder benutze die Pfeile.'];
     return ['hatch', 'Die runde Luke hat vier Symbol-Ringe, wie die Bahn am Himmel.', 'Stelle die Ringe (oben beginnend, im Uhrzeigersinn) auf Komet – Planet – Mond – Stern.'];
   }
   function showHint() {
@@ -1847,18 +2374,187 @@
 
   /* ================= Eingaben in der Szene ================= */
   function activate(node) {
-    if (!playing || !el.wrap.hidden) return;
-    var id = node.getAttribute('data-hs');
-    ROOMS[S.room].act(id);
+    if (!playing || !el.wrap.hidden || viewBusy) return;
+    var id = node.getAttribute('data-hs'), m = /^(.+)-(\d+)$/.exec(id);
+    tip.hidden = true;
+    if (!node.classList.contains('bg') && !node.hasAttribute('data-drag') && !opts.calm) { node.classList.remove('poke'); void node.getBoundingClientRect(); node.classList.add('poke'); }
+    ROOMS[S.room].act(m ? m[1] : id, m ? +m[2] : -1);
     save();
   }
   el.stage.addEventListener('click', function (e) {
+    if (Date.now() < noClickUntil) return;
+    if (e.target.closest('[data-back]')) { leaveView(); return; }
     var n = e.target.closest('[data-hs]'); if (n) activate(n);
   });
   el.stage.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var n = e.target.closest('[data-hs]'); if (n) { e.preventDefault(); activate(n); }
   });
+  /* ================= Ansichten, Ziehen, Zeiger-Hilfen ================= */
+  var viewBusy = false, lastPt = null, lastSvgPt = null;
+  function goView(key, msg) {
+    var R = ROOMS[S.room], V = R.views && R.views[key];
+    if (!V || viewBusy) return;
+    viewBusy = true; tip.hidden = true;
+    var kb = el.stage.contains(document.activeElement) && !lastPt;
+    var sc = $('.scene', el.stage), delay = opts.calm ? 0 : 230;
+    if (sc && delay) {
+      if (lastPt) { var r = sc.getBoundingClientRect(); sc.style.transformOrigin = (lastPt.x - r.left) + 'px ' + (lastPt.y - r.top) + 'px'; }
+      sc.classList.add('zoom-go');
+    }
+    sfx.look();
+    setTimeout(function () {
+      S.view = key; save(); renderRoom('view-in'); viewBusy = false;
+      say(msg || V.intro);
+      if (kb) { var f = $('#stage .view .hs:not(.bg)'); if (f) f.focus(); }
+    }, delay);
+  }
+  function leaveView() {
+    if (!S.view || viewBusy) return;
+    var V = ROOMS[S.room].views[S.view];
+    S.view = null; pickedPlug = -1; save(); sfx.click(); tip.hidden = true;
+    renderRoom('view-out');
+    say('Du trittst einen Schritt zurück.');
+    if (V && V.from) { var n = $('#stage [data-hs="' + V.from + '"]'); if (n && document.activeElement === document.body && !lastPt) n.focus(); }
+  }
+
+  var tip = document.createElement('div'); tip.className = 'hs-tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip);
+  var follower = document.createElement('div'); follower.className = 'cursor-item'; follower.hidden = true; follower.setAttribute('aria-hidden', 'true'); document.body.appendChild(follower);
+  function toSvg(svg, e) {
+    var m = svg && svg.getScreenCTM(); if (!m) return { x: 0, y: 0 };
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(m.inverse());
+  }
+  el.stage.addEventListener('pointerdown', function (e) {
+    lastPt = { x: e.clientX, y: e.clientY };
+    var sc = $('.scene', el.stage); if (sc) lastSvgPt = toSvg(sc, e);
+  }, true);
+  document.addEventListener('keydown', function () { lastPt = null; }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') { tip.hidden = true; follower.hidden = true; return; }
+    var inStage = playing && el.wrap.hidden && el.stage.contains(e.target);
+    var n = inStage && !drag ? e.target.closest('.hs:not(.bg)') : null;
+    if (n) {
+      var t = (sel ? ITEMS[sel].name + ' → ' : '') + n.getAttribute('aria-label').split(' – ')[0];
+      if (tip.textContent !== t) tip.textContent = t;
+      tip.hidden = false;
+      var left = e.clientX + 18 + tip.offsetWidth > window.innerWidth - 8 ? e.clientX - 12 - tip.offsetWidth : e.clientX + 18;
+      tip.style.transform = 'translate(' + left + 'px,' + (e.clientY + (sel ? 48 : 22)) + 'px)';
+    } else tip.hidden = true;
+    if (sel && inStage) {
+      if (follower.getAttribute('data-id') !== sel) { follower.innerHTML = itemIcon(sel); follower.setAttribute('data-id', sel); }
+      follower.hidden = false; follower.style.transform = 'translate(' + (e.clientX + 6) + 'px,' + (e.clientY + 6) + 'px)';
+    } else follower.hidden = true;
+  });
+  el.stage.addEventListener('pointerleave', function () { tip.hidden = true; follower.hidden = true; });
+
+  function flyToInv(id) {
+    if (!lastPt || opts.calm || !Element.prototype.animate) return;
+    var slot = $('[data-item="' + id + '"]', el.inv); if (!slot) return;
+    var r = slot.getBoundingClientRect(), fl = document.createElement('div');
+    fl.className = 'fly'; fl.innerHTML = itemIcon(id); document.body.appendChild(fl);
+    var sx = lastPt.x - 32, sy = lastPt.y - 32, tx = r.left + r.width / 2 - 32, ty = r.top + r.height / 2 - 32;
+    slot.style.visibility = 'hidden';
+    var a = fl.animate([
+      { transform: 'translate(' + sx + 'px,' + sy + 'px) scale(1.5)', opacity: 0.4 },
+      { transform: 'translate(' + ((sx + tx) / 2) + 'px,' + (Math.min(sy, ty) - 140) + 'px) scale(1.2)', opacity: 1, offset: 0.45 },
+      { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.75)', opacity: 1 }
+    ], { duration: 700, easing: 'cubic-bezier(.45,0,.25,1)' });
+    a.onfinish = function () { fl.remove(); var s2 = $('[data-item="' + id + '"]', el.inv); if (s2) { s2.style.visibility = ''; s2.classList.remove('land'); void s2.offsetWidth; s2.classList.add('land'); } };
+  }
+
+  /* Ziehen mit Finger oder Maus */
+  var drag = null, noClickUntil = 0;
+  var DRAG = {
+    paper: {
+      start: function (d) { d.i = +d.id.split('-')[1]; d.o0 = paperOff(d.i).slice(); d.n.parentNode.appendChild(d.n); tone(240, 0.05, 'triangle', 0.04); },
+      move: function (d, p) {
+        var P = PAPERS[d.i], o = [d.o0[0] + p.x - d.x0, d.o0[1] + p.y - d.y0];
+        o[0] = clamp(o[0], 90 - P.x, 1110 - P.x); o[1] = clamp(o[1], 90 - P.y, 710 - P.y);
+        d.o = o; d.n.style.transform = 'translate(' + o[0] + 'px,' + o[1] + 'px)';
+      },
+      end: function (d) { if (d.o) { S.p.papers[d.i] = d.o; save(); } tone(200, 0.06, 'triangle', 0.04); afterPapers(); }
+    },
+    plug: {
+      start: function (d) { d.w = +d.id.split('-')[1]; d.px = +d.n.getAttribute('data-x'); d.py = +d.n.getAttribute('data-y'); d.n.parentNode.appendChild(d.n); pickedPlug = -1; },
+      move: function (d, p) {
+        var x = d.px + p.x - d.x0, y = d.py + p.y - d.y0; d.x = x; d.y = y;
+        d.n.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        var c = $('#cable-' + d.w), c2 = $('#cableHi-' + d.w); if (c) c.setAttribute('d', cableD(d.w, x, y)); if (c2) c2.setAttribute('d', cableD(d.w, x, y));
+      },
+      end: function (d) {
+        var best = -1, bd = 120;
+        SOCK_X.forEach(function (sx, i) { var dd = Math.hypot(d.x - sx, d.y - 40 - SOCK_Y); if (dd < bd) { bd = dd; best = i; } });
+        if (best >= 0 && !S.f.power) plugInto(d.w, best);
+        else { unplug(d.w); renderRoom(null); }
+      }
+    },
+    hand: {
+      start: function (d) { d.h = +d.id.split('-')[1]; d.g = $('.hand-rot', d.n); activeHand = d.h; $$('#stage .hand').forEach(function (n) { n.classList.toggle('active', n === d.n); }); },
+      move: function (d, p) {
+        var a = (Math.atan2(p.x - 600, -(p.y - 400)) * 180 / Math.PI + 360) % 360;
+        rotTo(d.g, a);
+        var k = Math.round(a / 30) % 12; if (k !== d.k) { d.k = k; tone(1500, 0.02, 'square', 0.03); }
+      },
+      end: function (d) { if (d.k != null) setHand(d.h, d.k); }
+    },
+    pan: {
+      start: function (d) { d.p0 = panArr().slice(); },
+      move: function (d, p) { var np = panClamp([d.p0[0] + (p.x - d.x0) * 1.6, d.p0[1] + (p.y - d.y0) * 1.6]); S.p.pan = np; applyPan(np); },
+      end: function () { save(); checkSky(); }
+    }
+  };
+  el.stage.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    var n = e.target.closest('[data-drag]'); if (!n || !playing || !el.wrap.hidden || viewBusy) return;
+    if (S.f.power && n.getAttribute('data-drag') === 'plug') return;
+    var svg = n.ownerSVGElement, p = toSvg(svg, e);
+    drag = { n: n, kind: n.getAttribute('data-drag'), id: n.getAttribute('data-hs'), x0: p.x, y0: p.y, moved: false, pid: e.pointerId, svg: svg };
+  });
+  el.stage.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    var p = toSvg(drag.svg, e);
+    if (!drag.moved) {
+      if (Math.hypot(p.x - drag.x0, p.y - drag.y0) < 10) return;
+      drag.moved = true; tip.hidden = true;
+      DRAG[drag.kind].start(drag, p);
+      try { drag.n.setPointerCapture(drag.pid); } catch (x) { /* egal */ }
+      drag.n.classList.add('dragging'); el.stage.classList.add('is-dragging');
+    }
+    e.preventDefault();
+    DRAG[drag.kind].move(drag, p);
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (!d.moved) return;
+    d.n.classList.remove('dragging'); el.stage.classList.remove('is-dragging');
+    noClickUntil = Date.now() + 350;
+    DRAG[d.kind].end(d, toSvg(d.svg, e));
+  }
+  el.stage.addEventListener('pointerup', endDrag);
+  el.stage.addEventListener('pointercancel', endDrag);
+  el.stage.addEventListener('keydown', function (e) {
+    var n = e.target.closest && e.target.closest('[data-hs]'); if (!n || !playing || !el.wrap.hidden) return;
+    var id = n.getAttribute('data-hs'), dir = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (dir == null) return;
+    if (/^zeiger-/.test(id)) {
+      e.preventDefault(); var h = +id.split('-')[1]; activeHand = h;
+      setHand(h, Math.round(handAngle(h) / 30 + dir + 12) % 12);
+    } else if (id === 'himmel') {
+      e.preventDefault(); var k = { ArrowLeft: 0, ArrowRight: 1, ArrowUp: 2, ArrowDown: 3 }[e.key]; panBy(k);
+    }
+  });
+  function panBy(k) {
+    var p = panArr().slice(), st = 180;
+    if (k === 0) p[0] += st; else if (k === 1) p[0] -= st; else if (k === 2) p[1] += st; else p[1] -= st;
+    S.p.pan = panClamp(p); save(); applyPan(S.p.pan); tone(600 + k * 40, 0.04, 'sine', 0.05);
+    checkSky();
+  }
+  function afterPapers() {
+    if (!S.f.lupeSeen && !covered(0) && !S.f.lupe) { S.f.lupeSeen = true; save(); say('Unter dem Brief liegt eine Lupe!'); }
+    else if (!S.f.skizzeSeen && !covered(1)) { S.f.skizzeSeen = true; save(); say('Unter dem Rechenblatt kommt eine Skizze zum Vorschein.'); }
+  }
+
   el.inv.addEventListener('click', function (e) {
     var b = e.target.closest('[data-item]'); if (!b || !playing) return;
     selectItem(b.getAttribute('data-item'));
@@ -1910,6 +2606,7 @@
   /* ================= Ablauf ================= */
   function enterGame() {
     el.title.hidden = true; el.hud.hidden = false; el.bottom.hidden = false;
+    S.view = null; pickedPlug = -1;
     renderRoom(true); renderInv();
     el.notesBadge.hidden = !S.notes.length; el.notesBadge.textContent = String(S.notes.length);
     say(ROOMS[S.room].intro);
