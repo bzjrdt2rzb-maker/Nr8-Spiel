@@ -1468,7 +1468,8 @@
 
   /* ---------- Ausgabe ---------- */
   function say(t) {
-    el.narrator.textContent = t;
+    el.narrator.innerHTML = '<span class="nr-ic" aria-hidden="true"><svg class="i"><use href="#i-quill"/></svg></span><span class="nr-tx"></span>';
+    $('.nr-tx', el.narrator).textContent = t;
     el.narrator.classList.remove('flash'); void el.narrator.offsetWidth; el.narrator.classList.add('flash');
   }
   var toastTimer = 0;
@@ -1543,8 +1544,10 @@
     if (S.view && !V) S.view = null;
     var ae = document.activeElement, fid = ae && el.stage.contains(ae) && ae.getAttribute ? ae.getAttribute('data-hs') : null;
     el.stage.innerHTML = (V ? V.svg() : R.svg()) +
-      (V ? '<button class="hbtn view-back" type="button" data-back aria-label="Zurück in den Raum"><svg class="i"><use href="#i-back"/></svg><span>Zurück</span></button>' : '') +
+      '<div class="stage-top">' + (V ? '<button class="view-back" type="button" data-back aria-label="Zurück in den Raum: ' + R.name + '"><span class="vb-ic"><svg class="i"><use href="#i-back"/></svg></span><span class="vb-tx"><small>Zurück zum</small>' + R.name + '</span></button>' : '') + '</div>' +
       '<p class="rotate-tip"><svg class="i"><use href="#i-phone"/></svg>Tipp: Handy quer halten für eine größere Ansicht</p>';
+    el.narrator.classList.remove('flash');
+    $('.stage-top', el.stage).appendChild(el.narrator);
     var sc = $('.scene', el.stage);
     if (sc) {
       sc.classList.remove('enter');
@@ -1758,12 +1761,12 @@
       '<p><small>3 Sterne: bis 6 Minuten ohne Tipp. 2 Sterne: bis 12 Minuten mit höchstens 2 Tipps.</small></p>' +
       '<div class="acts">' + (last ? '' : '<button class="btn primary" type="button" data-next data-focus><svg class="i"><use href="#i-play"/></svg><span>Nächstes Level: ' + ROOMS[i + 1].name + '</span></button>') +
       '<button class="btn' + (last ? ' primary' : '') + '" type="button" data-again' + (last ? ' data-focus' : '') + '><svg class="i"><use href="#i-restart"/></svg><span>Nochmal spielen</span></button>' +
-      '<button class="btn" type="button" data-menu><svg class="i"><use href="#i-grid"/></svg><span>Levelauswahl</span></button></div></div>', {
+      '<button class="btn" type="button" data-menu><svg class="i"><use href="#i-map"/></svg><span>Levelkarte</span></button></div></div>', {
       noClose: true,
       onOpen: function (b) {
         var n = $('[data-next]', b); if (n) n.addEventListener('click', function () { closeModal(true); startLevel(i + 1); });
         $('[data-again]', b).addEventListener('click', function () { closeModal(true); startLevel(i); });
-        $('[data-menu]', b).addEventListener('click', function () { closeModal(true); showTitle(); });
+        $('[data-menu]', b).addEventListener('click', function () { closeModal(true); showMap(i + 1); });
       }
     });
   }
@@ -2564,7 +2567,7 @@
       '<button class="btn primary" type="button" data-resume data-focus><svg class="i"><use href="#i-play"/></svg><span>Weiterspielen</span></button>' +
       toggleHtml('sound', 'Ton', 'i-sound') + toggleHtml('calm', 'Bewegung reduzieren', 'i-motion') +
       '<button class="btn" type="button" data-restart><svg class="i"><use href="#i-restart"/></svg><span>Level neu starten</span></button>' +
-      '<button class="btn" type="button" data-levels><svg class="i"><use href="#i-star"/></svg><span>Levelauswahl</span></button>' +
+      '<button class="btn" type="button" data-levels><svg class="i"><use href="#i-map"/></svg><span>Levelkarte</span></button>' +
       '<a class="btn" href="' + COLLECTION + '"><svg class="i"><use href="#i-grid"/></svg><span>Zur Spielesammlung</span></a>' +
       '<p style="margin:4px 0 0;text-align:center"><small>Dein Fortschritt wird automatisch gespeichert. Die Zeit läuft in der Pause nicht weiter.</small></p></div>', {
       pause: true,
@@ -2574,7 +2577,7 @@
           if (t) { var k = t.getAttribute('data-opt'); opts[k] = !opts[k]; t.setAttribute('aria-checked', String(opts[k])); applyOpts(); sfx.click(); return; }
           if (e.target.closest('[data-resume]')) closeModal();
           if (e.target.closest('[data-restart]')) confirmRestart();
-          if (e.target.closest('[data-levels]')) { closeModal(true); showTitle(); }
+          if (e.target.closest('[data-levels]')) { closeModal(true); showMap(); }
         });
       }
     });
@@ -2592,7 +2595,7 @@
 
   /* ================= Ablauf ================= */
   function enterGame() {
-    el.title.hidden = true; el.hud.hidden = false; el.bottom.hidden = false;
+    el.title.hidden = true; $('#mapScreen').hidden = true; el.hud.hidden = false; el.bottom.hidden = false; el.narrator.hidden = false;
     S.view = null; pickedPlug = -1;
     renderRoom(true); renderInv();
     el.timer.textContent = fmt(S.t);
@@ -2612,9 +2615,9 @@
     if (S && !S.done) save();
     el.fade.classList.add('on');
     setTimeout(function () {
-      el.hud.hidden = true; el.bottom.hidden = true; el.stage.innerHTML = ''; el.title.hidden = false;
+      el.hud.hidden = true; el.bottom.hidden = true; el.narrator.hidden = true; el.stage.innerHTML = ''; $('#mapScreen').hidden = true; el.title.hidden = false;
       refreshTitle(); el.fade.classList.remove('on');
-      var f = $('#btnContinue:not([hidden])') || $('#btnNew'); if (f) f.focus();
+      var f = $('#btnContinue:not([hidden])') || $('#btnMap'); if (f) f.focus();
     }, 450);
   }
   /* Level wählen – ein angefangenes anderes Level wird vorher abgefragt */
@@ -2632,7 +2635,6 @@
     else startLevel(i);
   }
   function nextLevel() { var L = levelStats(), u = unlocked(); for (var i = 0; i <= u; i++) if (!L[i]) return i; return 0; }
-  $('#btnNew').addEventListener('click', function () { sfx.click(); askStart(+$('#btnNew').getAttribute('data-lvl')); });
   $('#btnContinue').addEventListener('click', function () {
     S = migrate(store.get(KEY_SAVE)); sel = null;
     if (!S) { startLevel(0); return; }
@@ -2644,14 +2646,11 @@
     var cont = saved && !saved.done && (saved.inv.length || Object.keys(saved.f).length || saved.t > 30000);
     $('#btnContinue').hidden = !cont;
     if (cont) $('#continueLbl').textContent = 'Weiterspielen: Level ' + (saved.room + 1) + ' (' + fmt(saved.t) + ')';
-    var nx = nextLevel(), L = levelStats(), done = Object.keys(L).length;
-    $('#btnNew').setAttribute('data-lvl', nx);
-    $('#newLbl').textContent = done >= ROOMS.length ? 'Level 1 nochmal spielen' : 'Level ' + (nx + 1) + ' spielen';
-    $('#btnNew').classList.toggle('primary', !cont); $('#btnContinue').classList.toggle('primary', !!cont);
+    var L = levelStats(), done = Object.keys(L).length;
+    $('#btnMap').classList.toggle('primary', !cont); $('#btnContinue').classList.toggle('primary', !!cont);
     var total = 0; Object.keys(L).forEach(function (k) { total += L[k].s; });
     $('#bestLine').hidden = !done;
     $('#bestLine').textContent = done + ' von ' + ROOMS.length + ' Level gelöst · ' + total + ' von ' + ROOMS.length * 3 + ' Sternen';
-    renderLevels();
   }
   (function initTitle() {
     store.del('erfinderhaus-best-v1'); // alte Gesamt-Bestzeit (Räume hintereinander) gibt es nicht mehr
@@ -2660,21 +2659,175 @@
     refreshTitle();
   })();
 
-  /* Level-Auswahl */
-  function renderLevels() {
-    var u = unlocked(), L = levelStats();
-    $('#levels').innerHTML = ROOMS.map(function (R, i) {
-      var open = i <= u, st = L[i];
-      return '<li><button type="button" class="lvl' + (open ? '' : ' locked') + (st ? ' done' : '') + '" data-lvl="' + i + '"' + (open ? '' : ' disabled') +
-        ' aria-label="Level ' + (i + 1) + ': ' + (open ? R.name + (st ? ', ' + st.s + ' von 3 Sternen, Bestzeit ' + fmt(st.t) : ', noch nicht gelöst') : 'gesperrt – löse zuerst Level ' + i) + '">' +
-        '<b>' + (i + 1) + '</b><span><em>' + (open ? R.name : 'Gesperrt') + '</em>' +
-        (open ? '<small class="lvl-meta"><i class="mini-stars" aria-hidden="true">' + [1, 2, 3].map(function (k) { return starSvg(st && k <= st.s); }).join('') + '</i>' + (st ? fmt(st.t) : 'neu') + '</small>' : '') +
-        '</span>' + (open ? '' : '<svg class="i"><use href="#i-lock"/></svg>') + '</button></li>';
-    }).join('');
+  /* ================= Levelkarte: Querschnitt durchs Erfinderhaus ================= */
+  var MAP_ICONS = [
+    'M5 20h14M7 20v-6h10v6M9 14V9.5l5-3.5M14 6l3.2 1.6-1.6 3.2', // Schreibtischlampe
+    'M9.5 3h5M10.5 3v6.2L5.6 17.6A2.2 2.2 0 0 0 7.5 21h9a2.2 2.2 0 0 0 1.9-3.4l-4.9-8.4V3M7.5 15h9', // Kolben
+    'M4 11h16M5.5 11v6a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3v-6M2.5 11h2M19.5 11h2M9.5 7.5c0-1.3 1.2-1.3 1.2-2.6M13.5 7.5c0-1.3 1.2-1.3 1.2-2.6', // Topf
+    'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1', // Zahnrad
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3.5 2', // Uhr
+    'M3.5 14.5 15 8.5l2 4-11.5 6ZM15 8.5l3.6-1.9 2 4-3.6 1.9M9.5 16.8 7.5 21M11.5 15.8l2 5.2' // Fernrohr
+  ];
+  var mapJust = -1; // frisch freigeschaltetes Level (Pfad wird gezeichnet)
+  function mapLayout() {
+    var a = $('#mapArea'), w = a.clientWidth || 800, h = a.clientHeight || 600, r = w / h;
+    // drei Formate, damit die Karte Hoch- und Querformat gut ausfüllt
+    if (r < 0.9) return { W: 600, H: 1000, X0: 60, X1: 540, G: 940, FH: 200, RO: 26, NR: 44, F: 26 };
+    if (r > 1.85) return { W: 1400, H: 640, X0: 400, X1: 1000, G: 610, FH: 140, RO: 34, NR: 36, F: 24 };
+    return { W: 1200, H: 800, X0: 300, X1: 900, G: 770, FH: 170, RO: 34, NR: 40, F: 24 };
   }
-  $('#levels').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-lvl]'); if (!b || b.disabled) return;
-    sfx.click(); askStart(+b.getAttribute('data-lvl'));
+  function mapSvg() {
+    var M = mapLayout(), W = M.W, H = M.H, X0 = M.X0, X1 = M.X1, G = M.G, FH = M.FH, CX = (X0 + X1) / 2;
+    var Y1 = G - FH, Y2 = G - 2 * FH, AP = Y2 - FH * 1.15, DR = FH * 0.38;
+    var u = unlocked(), L = levelStats(), saved = migrate(store.get(KEY_SAVE));
+    var busy = saved && !saved.done && (saved.inv.length || Object.keys(saved.f).length || saved.t > 30000) ? saved.room : -1;
+    var cur = busy >= 0 ? busy : nextLevel();
+    // Räume: [x0, y0, x1, y1] + Knoten
+    var cells = [
+      [X0, Y1, CX, G], [CX, Y1, X1, G], [CX, Y2, X1, Y1], [X0, Y2, CX, Y1]
+    ].map(function (c) { return { x0: c[0], y0: c[1], x1: c[2], y1: c[3], cx: (c[0] + c[2]) / 2, cy: (c[1] + c[3]) / 2 - FH * 0.06 }; });
+    cells.push({ attic: true, cx: CX, cy: Y2 - FH * 0.42 });
+    cells.push({ dome: true, cx: CX, cy: AP - DR * 0.55 });
+    var r = rng(7), sky = '';
+    for (var i = 0; i < 70; i++) sky += '<circle cx="' + (r() * W).toFixed(0) + '" cy="' + (r() * H * 0.7).toFixed(0) + '" r="' + (0.6 + r() * 1.5).toFixed(1) + '" fill="#fff" opacity="' + (0.3 + r() * 0.6).toFixed(2) + '"' + (i % 7 === 0 ? ' class="twinkle d' + (i % 3) + '"' : '') + '/>';
+    var s = '<svg class="map" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Levelkarte"><defs>' +
+      '<linearGradient id="mp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0819"/><stop offset=".7" stop-color="#261a44"/><stop offset="1" stop-color="#4a2a58"/></linearGradient>' +
+      '<linearGradient id="mp-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a52"/><stop offset="1" stop-color="#2a1e3d"/></linearGradient>' +
+      '<radialGradient id="mp-lit" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset=".6" stop-color="#c77a2a" stop-opacity=".22"/><stop offset="1" stop-color="#3a2040" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="mp-open" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#b9a0ff" stop-opacity=".35"/><stop offset="1" stop-color="#2a1e3d" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="mp-roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3448"/><stop offset="1" stop-color="#3a2236"/></linearGradient>' +
+      '<linearGradient id="mp-med" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#f0b94a"/><stop offset="1" stop-color="#a8650f"/></linearGradient>' +
+      '<linearGradient id="mp-lock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4d70"/><stop offset="1" stop-color="#2e2540"/></linearGradient>' +
+      '<radialGradient id="mp-moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>' +
+      '<pattern id="mp-brick" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5h40M0 10.5h40M20 0v10M.5 10v10" stroke="#000" stroke-opacity=".14" stroke-width="1"/></pattern>' +
+      '<filter id="mp-sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".55"/></filter>' +
+      '</defs><rect width="' + W + '" height="' + H + '" fill="url(#mp-sky)"/>' + sky +
+      '<circle cx="' + (W * 0.86) + '" cy="' + (H * 0.12) + '" r="' + (FH * 0.9) + '" fill="url(#mp-moon)"/><circle cx="' + (W * 0.86) + '" cy="' + (H * 0.12) + '" r="' + (FH * 0.26) + '" fill="#fbf1d0"/>' +
+      '<path d="M0 ' + (G - 20) + 'C' + W * 0.2 + ' ' + (G - 70) + ' ' + W * 0.4 + ' ' + (G - 30) + ' ' + W * 0.5 + ' ' + (G - 10) + 'S' + W * 0.85 + ' ' + (G - 60) + ' ' + W + ' ' + (G - 30) + 'V' + H + 'H0Z" fill="#1c1430"/>' +
+      '<rect x="0" y="' + G + '" width="' + W + '" height="' + (H - G) + '" fill="#140e22"/>';
+    // Bäume links/rechts, wenn Platz
+    if (X0 > 160) [[X0 * 0.35, 1], [X0 * 0.7, 0.8], [W - X0 * 0.45, 1.1]].forEach(function (t) {
+      var tx = t[0], k = t[1] * FH / 170;
+      s += '<g fill="#120c20"><rect x="' + (tx - 8 * k) + '" y="' + (G - 90 * k) + '" width="' + 16 * k + '" height="' + 90 * k + '"/><circle cx="' + tx + '" cy="' + (G - 130 * k) + '" r="' + 62 * k + '"/><circle cx="' + (tx - 40 * k) + '" cy="' + (G - 100 * k) + '" r="' + 40 * k + '"/><circle cx="' + (tx + 42 * k) + '" cy="' + (G - 104 * k) + '" r="' + 44 * k + '"/></g>';
+    });
+    // Haus: Dach, Kuppel, Wände
+    var ov = FH * 0.22;
+    s += '<g filter="url(#mp-sh)">' +
+      '<rect x="' + (CX - DR) + '" y="' + (AP - DR * 0.35) + '" width="' + 2 * DR + '" height="' + DR * 0.6 + '" fill="#4a3a5e"/>' +
+      '<path d="M' + (CX - DR * 1.05) + ' ' + (AP - DR * 0.3) + 'a' + DR * 1.05 + ' ' + DR * 1.05 + ' 0 0 1 ' + DR * 2.1 + ' 0Z" fill="#6a5a86"/>' +
+      '<path d="M' + (CX - DR * 0.15) + ' ' + (AP - DR * 1.3) + 'h' + DR * 0.3 + 'v' + DR + 'h-' + DR * 0.3 + 'Z" fill="#1a1230" opacity=".7"/>' +
+      '<path d="M' + (X0 - ov) + ' ' + (Y2 + 4) + 'L' + CX + ' ' + AP + 'L' + (X1 + ov) + ' ' + (Y2 + 4) + 'Z" fill="url(#mp-roof)"/>' +
+      '<path d="M' + (X0 - ov) + ' ' + (Y2 + 4) + 'L' + CX + ' ' + AP + 'L' + (X1 + ov) + ' ' + (Y2 + 4) + '" fill="none" stroke="#7a4a5c" stroke-width="10" stroke-linejoin="round"/>' +
+      '<rect x="' + X0 + '" y="' + Y2 + '" width="' + (X1 - X0) + '" height="' + (G - Y2) + '" fill="url(#mp-wall)"/>' +
+      '<rect x="' + (X1 - (X1 - X0) * 0.16) + '" y="' + (AP + FH * 0.25) + '" width="' + FH * 0.16 + '" height="' + FH * 0.5 + '" fill="#3a2236"/></g>';
+    // Räume
+    var path = [];
+    cells.forEach(function (c, i) {
+      var R = ROOMS[i], open = i <= u, st = L[i], state = st ? 'done' : open ? 'open' : 'locked';
+      path.push([c.cx, c.cy]);
+      if (c.x0 !== undefined) {
+        var pad = 10;
+        s += '<g class="mroom ' + state + '"><rect x="' + (c.x0 + pad) + '" y="' + (c.y0 + pad) + '" width="' + (c.x1 - c.x0 - 2 * pad) + '" height="' + (c.y1 - c.y0 - 2 * pad) + '" rx="6" fill="#1a1228"/>' +
+          '<rect x="' + (c.x0 + pad) + '" y="' + (c.y0 + pad) + '" width="' + (c.x1 - c.x0 - 2 * pad) + '" height="' + (c.y1 - c.y0 - 2 * pad) + '" rx="6" fill="url(#mp-brick)"/>' +
+          (state !== 'locked' ? '<rect x="' + (c.x0 + pad) + '" y="' + (c.y0 + pad) + '" width="' + (c.x1 - c.x0 - 2 * pad) + '" height="' + (c.y1 - c.y0 - 2 * pad) + '" rx="6" fill="url(#mp-' + (state === 'done' ? 'lit' : 'open') + ')"/>' : '') +
+          '<rect x="' + (c.x0 + pad) + '" y="' + (c.y1 - pad - 8) + '" width="' + (c.x1 - c.x0 - 2 * pad) + '" height="8" fill="#000" opacity=".3"/></g>';
+      } else if (c.attic) {
+        var aw = (X1 - X0) * 0.36, ah = FH * 0.62, ay = Y2 - 8;
+        s += '<g class="mroom ' + state + '"><path d="M' + (CX - aw) + ' ' + ay + 'L' + CX + ' ' + (ay - ah) + 'L' + (CX + aw) + ' ' + ay + 'Z" fill="#1a1228"/>' +
+          (state !== 'locked' ? '<path d="M' + (CX - aw) + ' ' + ay + 'L' + CX + ' ' + (ay - ah) + 'L' + (CX + aw) + ' ' + ay + 'Z" fill="url(#mp-' + (state === 'done' ? 'lit' : 'open') + ')"/>' : '') + '</g>';
+      } else {
+        s += '<g class="mroom ' + state + '"><path d="M' + (CX - DR * 0.85) + ' ' + (AP - DR * 0.32) + 'a' + DR * 0.85 + ' ' + DR * 0.85 + ' 0 0 1 ' + DR * 1.7 + ' 0Z" fill="#1a1228" opacity=".75"/>' +
+          (state !== 'locked' ? '<path d="M' + (CX - DR * 0.85) + ' ' + (AP - DR * 0.32) + 'a' + DR * 0.85 + ' ' + DR * 0.85 + ' 0 0 1 ' + DR * 1.7 + ' 0Z" fill="url(#mp-' + (state === 'done' ? 'lit' : 'open') + ')"/>' : '') + '</g>';
+      }
+    });
+    // Geschossdecken
+    s += '<path d="M' + X0 + ' ' + Y1 + 'H' + X1 + 'M' + X0 + ' ' + Y2 + 'H' + X1 + '" stroke="#4e3b66" stroke-width="8"/><path d="M' + CX + ' ' + Y2 + 'V' + G + '" stroke="#4e3b66" stroke-width="8"/>' +
+      '<rect x="' + (X0 - 6) + '" y="' + (Y2 - 2) + '" width="' + (X1 - X0 + 12) + '" height="' + (G - Y2 + 4) + '" fill="none" stroke="#4e3b66" stroke-width="10" rx="4"/>';
+    // Pfad
+    var goal = [CX, AP - DR * 1.95];
+    path.push(goal);
+    function seg(a, b, k) {
+      var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1, o = k % 2 ? 0.16 : -0.16;
+      return 'M' + a[0] + ' ' + a[1] + 'Q' + (mx - dy * o).toFixed(1) + ' ' + (my + dx * o).toFixed(1) + ' ' + b[0] + ' ' + b[1];
+    }
+    var pathS = '';
+    for (var k = 0; k < path.length - 1; k++) {
+      var d = seg(path[k], path[k + 1], k), dn = !!L[k];
+      pathS += '<path d="' + d + '" class="mpath-bg"/>' + (dn ? '<path d="' + d + '" class="mpath' + (mapJust === k + 1 || (k === ROOMS.length - 1 && mapJust === ROOMS.length) ? ' draw' : '') + '" pathLength="100"/>' : '');
+    }
+    s += '<g class="mpaths">' + pathS + '</g>';
+    // Ziel: Flagge auf der Kuppel
+    var allDone = Object.keys(L).length >= ROOMS.length;
+    s += '<g class="mgoal' + (allDone ? ' done' : '') + '" transform="translate(' + goal[0] + ' ' + goal[1] + ')"><path d="M0 26V-26" stroke="#e8dcc0" stroke-width="4" stroke-linecap="round"/><path class="sway" d="M2 -26h30l-8 10 8 10H2Z" fill="' + (allDone ? '#f0b94a' : '#6a5a86') + '"/></g>';
+    // Knoten
+    cells.forEach(function (c, i) {
+      var R = ROOMS[i], open = i <= u, st = L[i], state = st ? 'done' : open ? 'open' : 'locked', NR = M.NR;
+      var lbl = R.name;
+      var aria = 'Level ' + (i + 1) + ': ' + (open ? R.name + (st ? ', ' + st.s + ' von 3 Sternen, Bestzeit ' + fmt(st.t) : busy === i ? ', angefangen' : ', noch nicht gelöst') : 'gesperrt – löse zuerst Level ' + i);
+      var g = '<g class="mnode ' + state + (i === cur ? ' cur' : '') + (mapJust === i ? ' just' : '') + '" data-lvl="' + i + '" transform="translate(' + c.cx + ' ' + c.cy + ')"' +
+        (open ? ' role="button" tabindex="0"' : ' role="img"') + ' aria-label="' + aria + '">';
+      // große Trefferfläche
+      if (c.x0 !== undefined) g += '<rect class="mhit" x="' + (c.x0 - c.cx + 10) + '" y="' + (c.y0 - c.cy + 10) + '" width="' + (c.x1 - c.x0 - 20) + '" height="' + (c.y1 - c.y0 - 20) + '" rx="6"/>';
+      else g += '<circle class="mhit" r="' + NR * 1.9 + '"/>';
+      // Wasserzeichen-Symbol
+      if (c.x0 !== undefined) g += '<g transform="translate(' + ((c.x1 - c.x0) * (i % 2 ? 0.3 : -0.3)) + ' ' + (FH * 0.05) + ') scale(' + (FH / 70).toFixed(2) + ') translate(-12 -12)"><path d="' + MAP_ICONS[i] + '" fill="none" stroke="' + (state === 'locked' ? '#5a4a70' : '#ffe3a1') + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="' + (state === 'locked' ? 0.35 : 0.28) + '"/></g>';
+      if (i === cur && open) g += '<circle class="mpulse" r="' + NR + '"/>';
+      g += '<circle r="' + (NR + 5) + '" fill="#1a1228" opacity=".6"/>' +
+        '<circle class="mmed" r="' + NR + '" fill="url(#mp-' + (open ? 'med' : 'lock') + ')" stroke="' + (open ? '#fff3c4' : '#6a5a86') + '" stroke-width="3"/>' +
+        '<circle r="' + (NR - 8) + '" fill="none" stroke="' + (open ? '#8a560f' : '#1a1228') + '" stroke-width="2" opacity=".5"/>';
+      if (open) g += '<text y="' + (NR * 0.36) + '" text-anchor="middle" class="mnum" style="font-size:' + NR * 1.05 + 'px">' + (i + 1) + '</text>';
+      else g += '<g transform="scale(' + (NR / 26).toFixed(2) + ') translate(-12 -12)"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#9a8fb0"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#9a8fb0" stroke-width="2.4"/></g>';
+      // Sterne als Bogen über der Medaille
+      if (open) [-38, 0, 38].forEach(function (ang, k) {
+        var rad = (ang - 90) * Math.PI / 180, sx = Math.cos(rad) * (NR + 4), sy = Math.sin(rad) * (NR + 4), on = st && k < st.s, sz = NR * (k === 1 ? 0.62 : 0.5);
+        g += '<g transform="translate(' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ') scale(' + (sz / 12).toFixed(2) + ') translate(-12 -12)"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9Z" fill="' + (on ? 'url(#st-g)' : '#2a2040') + '" stroke="' + (on ? '#7a4a0e' : '#6a5a86') + '" stroke-width="1.6" stroke-linejoin="round"/></g>';
+      });
+      // Namensschild
+      var tw = lbl.length * M.F * 0.56 + 28, ty = NR + M.F * 0.55 + 10;
+      g += '<g class="mlabel" transform="translate(0 ' + ty + ')"><rect x="' + (-tw / 2) + '" y="' + (-M.F * 0.8) + '" width="' + tw + '" height="' + M.F * 1.6 + '" rx="' + M.F * 0.8 + '"/><text text-anchor="middle" y="' + (M.F * 0.34) + '" style="font-size:' + M.F + 'px">' + lbl + '</text></g>';
+      if (st) g += '<text class="mtime" text-anchor="middle" y="' + (ty + M.F * 1.75) + '" style="font-size:' + M.F * 0.78 + 'px">' + fmt(st.t) + '</text>';
+      else if (busy === i) g += '<text class="mtime busy" text-anchor="middle" y="' + (ty + M.F * 1.75) + '" style="font-size:' + M.F * 0.78 + 'px">angefangen · ' + fmt(saved.t) + '</text>';
+      else if (i === cur && open) g += '<text class="mtime next" text-anchor="middle" y="' + (ty + M.F * 1.75) + '" style="font-size:' + M.F * 0.78 + 'px">Hier geht’s weiter</text>';
+      s += g + '</g>';
+    });
+    return s + '</svg>';
+  }
+  function renderMap() {
+    var L = levelStats(), total = 0, done = Object.keys(L).length;
+    Object.keys(L).forEach(function (k) { total += L[k].s; });
+    $('#mapArea').innerHTML = mapSvg();
+    var M = mapLayout(), gy = (M.G / M.H * 100).toFixed(1);
+    $('#mapArea').style.background = 'linear-gradient(180deg, #0b0819 0%, #261a44 70%, #3c2450 ' + (gy - 4) + '%, #1c1430 ' + (gy - 2) + '%, #140e22 ' + gy + '%)';
+    mapShape = M.W + 'x' + M.H;
+    $('#mapStars').innerHTML = '<svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9Z" fill="url(#st-g)" stroke="#7a4a0e" stroke-width="1.2" stroke-linejoin="round"/></svg><span><b>' + total + '</b> / ' + ROOMS.length * 3 + '</span><small>' + done + ' von ' + ROOMS.length + ' gelöst</small>';
+    mapJust = -1;
+  }
+  function showMap(just) {
+    playing = false; sel = null; tip.hidden = true; follower.hidden = true;
+    if (S && !S.done) save();
+    mapJust = typeof just === 'number' ? just : -1;
+    el.fade.classList.add('on');
+    setTimeout(function () {
+      el.hud.hidden = true; el.bottom.hidden = true; el.narrator.hidden = true; el.stage.innerHTML = ''; el.title.hidden = true;
+      $('#mapScreen').hidden = false; renderMap(); el.fade.classList.remove('on');
+      var f = $('#mapArea .mnode.cur') || $('#mapArea .mnode[tabindex]'); if (f) f.focus({ preventScroll: true });
+    }, 450);
+  }
+  function mapPick(n) {
+    if (!n || !n.hasAttribute('tabindex')) { if (n) { sfx.err(); n.classList.remove('nope'); void n.getBoundingClientRect(); n.classList.add('nope'); } return; }
+    sfx.click(); askStart(+n.getAttribute('data-lvl'));
+  }
+  $('#mapArea').addEventListener('click', function (e) { mapPick(e.target.closest('.mnode')); });
+  $('#mapArea').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var n = e.target.closest('.mnode'); if (n) { e.preventDefault(); mapPick(n); }
+  });
+  $('#mapBack').addEventListener('click', function () { sfx.click(); showTitle(); });
+  $('#btnMap').addEventListener('click', function () { sfx.click(); actx(); showMap(); });
+  var mapShape = '';
+  window.addEventListener('resize', function () {
+    if ($('#mapScreen').hidden) return;
+    var M = mapLayout(), k = M.W + 'x' + M.H; if (k !== mapShape) { mapShape = k; renderMap(); }
   });
 
   /* Zeit */

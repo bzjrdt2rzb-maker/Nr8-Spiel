@@ -38,6 +38,10 @@
     <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><path d="M18 11v2"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="i-room" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+    <symbol id="i-quill" viewBox="0 0 24 24"><path d="M20 4C12 4 7 9 6 18l-2 2"/><path d="M20 4c0 7-4 11-11 12"/><path d="M9 13l4-4"/></symbol>
     <symbol id="i-motion" viewBox="0 0 24 24"><path d="M4 12h3l2-5 4 10 2-5h5"/></symbol>
   </svg>
 
@@ -60,8 +64,10 @@
 
     <main class="stage" id="stage" aria-label="Raum"></main>
 
+    <p class="narrator" id="narrator" aria-live="polite" hidden></p>
+
     <footer class="bottom" id="bottom" hidden>
-      <p class="narrator" id="narrator" aria-live="polite"></p>
+      <span class="inv-lbl" aria-hidden="true"><svg class="i"><use href="#i-bag"/></svg>Inventar</span>
       <div class="inv" id="inv" role="toolbar" aria-label="Inventar"></div>
     </footer>
 
@@ -74,10 +80,8 @@
         <p class="story">Professor Quirin Klee ist verschwunden. Du betrittst sein Haus, um nach ihm zu sehen – und hinter dir fällt die Tür ins Schloss. Sechs Räume, sechs Level – jeder Raum ist ein eigenes Rätsel. Spiel sie so oft du willst und hol dir alle Sterne!</p>
         <div class="title-actions">
           <button class="btn primary" id="btnContinue" type="button" hidden><svg class="i"><use href="#i-play"/></svg><span id="continueLbl">Weiterspielen</span></button>
-          <button class="btn" id="btnNew" type="button"><svg class="i"><use href="#i-play"/></svg><span id="newLbl">Level 1 spielen</span></button>
+          <button class="btn" id="btnMap" type="button"><svg class="i"><use href="#i-map"/></svg><span>Zur Levelkarte</span></button>
         </div>
-        <h2 class="lvl-title">Level</h2>
-        <ol class="levels" id="levels" aria-label="Level – gelöste Level kannst du beliebig oft nochmal spielen"></ol>
         <ul class="howto">
           <li><svg class="i"><use href="#i-hand"/></svg>Tippe Dinge im Raum an, um sie zu untersuchen.</li>
           <li><svg class="i"><use href="#i-eye"/></svg>Geh näher heran: Schreibtisch, Spüle, Herd und mehr kannst du von oben ansehen – Dinge lassen sich dort ziehen, drehen und schalten.</li>
@@ -87,6 +91,17 @@
         <p class="best" id="bestLine" hidden></p>
         <a class="back-link" href="https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/"><svg class="i"><use href="#i-back"/></svg>Zur Spielesammlung</a>
       </div>
+    </section>
+
+    <!-- Levelkarte -->
+    <section class="screen map-screen" id="mapScreen" hidden aria-labelledby="mapTitle">
+      <header class="map-head">
+        <button class="hbtn map-back" id="mapBack" type="button" aria-label="Zurück zum Titel"><svg class="i"><use href="#i-back"/></svg><span>Zurück</span></button>
+        <div class="map-title"><small>Das Erfinderhaus</small><h2 id="mapTitle">Levelkarte</h2></div>
+        <div class="map-stars" id="mapStars" aria-live="polite"></div>
+      </header>
+      <div class="map-area" id="mapArea"></div>
+      <p class="map-hint" id="mapHint"><svg class="i"><use href="#i-hand"/></svg><span>Tippe auf einen Raum, um das Level zu spielen. Gelöste Level kannst du jederzeit nochmal spielen.</span></p>
     </section>
 
     <!-- Modal (Nahansicht, Notizen, Menü) -->
