@@ -8,7 +8,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var COLLECTION = 'https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/';
-  var KEY_SAVE = 'erfinderhaus-save-v1', KEY_BEST = 'erfinderhaus-best-v1', KEY_OPTS = 'erfinderhaus-opts-v1';
+  var KEY_SAVE = 'erfinderhaus-save-v1', KEY_LEVELS = 'erfinderhaus-levels-v1', KEY_OPTS = 'erfinderhaus-opts-v1';
   var store = {
     get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privater Modus */ } },
@@ -198,7 +198,7 @@
   var S = null;
   function fresh() { return { v: 3, room: 0, view: null, inv: [], f: {}, p: {}, notes: [], t: 0, h: 0, roomStart: 0, hk: '', hl: 0, done: false }; }
   var KEY_UNLOCK = 'erfinderhaus-unlock-v1';
-  function save() { if (S && !S.practice) store.set(KEY_SAVE, S); }
+  function save() { if (S && !S.done) store.set(KEY_SAVE, S); }
   function migrate(x) {
     if (!x) return x;
     if (x.v === 1) { if (x.room === 2) x.room = 5; x.v = 2; }
@@ -209,11 +209,13 @@
       if (x.f.power) x.p.plugs = WIRE_SOL.slice();
       x.v = 3;
     }
-    x.view = null;
+    x.view = null; delete x.practice; delete x.startRoom;
+    if (x.roomStart) { x.t = Math.max(0, x.t - x.roomStart); x.roomStart = 0; } // Zeit gilt jetzt pro Level
     return x;
   }
   function unlocked() { return Math.max(0, Math.min(5, +(store.get(KEY_UNLOCK) || 0))); }
-  function unlock(i) { if (S && i > unlocked()) store.set(KEY_UNLOCK, i); }
+  function unlock(i) { if (i > unlocked()) store.set(KEY_UNLOCK, Math.min(5, i)); }
+  function levelStats() { return store.get(KEY_LEVELS) || {}; }
   var sel = null;            // ausgewählter Gegenstand
   var playing = false;
   var paused = false;
@@ -1549,7 +1551,7 @@
       if (mode === true || mode === 'enter') sc.classList.add('enter');
       else if (mode === 'view-in' || mode === 'view-out') sc.classList.add(mode);
     }
-    el.roomNo.textContent = 'Raum ' + (S.room + 1) + ' / ' + ROOMS.length + (S.practice ? ' · Übung' : '');
+    el.roomNo.textContent = 'Level ' + (S.room + 1) + ' / ' + ROOMS.length;
     el.roomName.textContent = V ? R.name + ' › ' + V.name : R.name;
     update();
     if (fid) { var fn = $('#stage [data-hs="' + fid + '"]'); if (fn) fn.focus({ preventScroll: true }); }
@@ -1736,50 +1738,33 @@
   }
   function fmt(ms) { var s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function starSvg(on) { return '<svg viewBox="0 0 24 24" class="' + (on ? 'on' : '') + '"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9Z" fill="' + (on ? 'url(#st-g)' : '#3a2f4d') + '" stroke="' + (on ? '#8a560f' : '#5a4a70') + '" stroke-width="1.2" stroke-linejoin="round"/>' + (on ? '<path d="M9 8.6 12 4.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>' : '') + '</svg>'; }
-  function starsFor(ms, hints) { var m = ms / 60000; if (m <= 25 && hints <= 2) return 3; if (m <= 50 && hints <= 8) return 2; return 1; }
+  function starsFor(ms, hints) { var m = ms / 60000; if (m <= 6 && hints === 0) return 3; if (m <= 12 && hints <= 2) return 2; return 1; }
+  var STAR_DEFS = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="st-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f0b94a"/><stop offset="1" stop-color="#c47a12"/></linearGradient></defs></svg>';
   function roomDone() {
-    playing = false;
-    sel = null; renderInv();
-    var R = ROOMS[S.room], rt = S.t - S.roomStart;
-    if (S.room < ROOMS.length - 1) {
-      sfx.ok();
-      openModal('Raum geschafft!', '<div class="result"><p>Du hast das <strong>' + R.name + '</strong> hinter dir gelassen.</p>' +
-        '<div class="stats"><div class="stat"><small>Zeit für diesen Raum</small><strong>' + fmt(rt) + '</strong></div><div class="stat"><small>Gesamtzeit</small><strong>' + fmt(S.t) + '</strong></div></div>' +
-        '<div class="acts"><button class="btn primary" type="button" data-next data-focus><svg class="i"><use href="#i-play"/></svg><span>' + R.next + '</span></button></div></div>', {
-        noClose: true,
-        onOpen: function (b) { $('[data-next]', b).addEventListener('click', function () { closeModal(true); nextRoom(); }); }
-      });
-    } else { win(); }
-  }
-  function nextRoom() {
-    el.fade.classList.add('on');
-    setTimeout(function () {
-      S.room++; S.roomStart = S.t; S.inv = []; sel = null; S.hk = ''; S.hl = 0; S.view = null; pickedPlug = -1; unlock(S.room); save();
-      renderRoom(true); renderInv(); say(ROOMS[S.room].intro);
-      el.fade.classList.remove('on'); playing = true;
-    }, 650);
-  }
-  function win() {
-    S.done = true; save();
-    sfx.win();
-    var stars = starsFor(S.t, S.h);
-    var best = store.get(KEY_BEST);
-    var isBest = !S.practice && (!best || best.v !== 2 || S.t < best.t);
-    if (isBest) store.set(KEY_BEST, { v: 2, t: S.t, h: S.h, s: stars });
-    if (!S.practice) store.del(KEY_SAVE);
-    if (!best || best.v !== 2) best = null;
-    openModal('Du bist entkommen!', '<div class="result"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="st-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f0b94a"/><stop offset="1" stop-color="#c47a12"/></linearGradient></defs></svg>' +
-      '<p>Die Luke öffnet sich auf ein Dach im Morgenrot. Dort sitzt Professor Klee mit einer Tasse Tee: „Na endlich! Ich wollte nur testen, ob jemand mein Haus knacken kann.“</p>' +
-      '<div class="stars" role="img" aria-label="' + stars + ' von 3 Sternen">' + [1, 2, 3].map(function (i) { return starSvg(i <= stars); }).join('') + '</div>' +
-      '<div class="stats"><div class="stat"><small>Gesamtzeit</small><strong>' + fmt(S.t) + '</strong></div><div class="stat"><small>Tipps benutzt</small><strong>' + S.h + '</strong></div>' +
-      (S.practice ? '' : '<div class="stat"><small>Bestzeit</small><strong>' + fmt(isBest ? S.t : best.t) + '</strong></div>') + '</div>' +
-      (isBest ? '<p style="color:var(--brass-1)">Neue Bestzeit!</p>' : '') +
-      (S.practice ? '<p>Das war eine Übungsrunde ab Raum ' + (S.startRoom + 1) + ' – sie zählt nicht für die Bestzeit.</p>' : '') +
-      '<p><small>3 Sterne: unter 25 Minuten und höchstens 2 Tipps. 2 Sterne: unter 50 Minuten und höchstens 8 Tipps.</small></p>' +
-      '<div class="acts"><button class="btn primary" type="button" data-again data-focus><svg class="i"><use href="#i-restart"/></svg><span>Nochmal spielen</span></button>' +
-      '<a class="btn" href="' + COLLECTION + '"><svg class="i"><use href="#i-grid"/></svg><span>Zur Spielesammlung</span></a></div></div>', {
+    playing = false; sel = null; renderInv();
+    var i = S.room, R = ROOMS[i], last = i === ROOMS.length - 1, stars = starsFor(S.t, S.h);
+    var L = levelStats(), prev = L[i], isBest = !prev || S.t < prev.t;
+    L[i] = { s: Math.max(stars, prev ? prev.s : 0), t: isBest ? S.t : prev.t, n: (prev ? prev.n || 1 : 0) + 1 };
+    store.set(KEY_LEVELS, L); unlock(i + 1);
+    S.done = true; store.del(KEY_SAVE);
+    if (last) sfx.win(); else sfx.ok();
+    openModal(last ? 'Du bist entkommen!' : 'Level geschafft!', '<div class="result">' + STAR_DEFS +
+      (last ? '<p>Die Luke öffnet sich auf ein Dach im Morgenrot. Dort sitzt Professor Klee mit einer Tasse Tee: „Na endlich! Ich wollte nur testen, ob jemand mein Haus knacken kann.“</p>'
+        : '<p>Level ' + (i + 1) + ' – <strong>' + R.name + '</strong> – ist gelöst!</p>') +
+      '<div class="stars" role="img" aria-label="' + stars + ' von 3 Sternen">' + [1, 2, 3].map(function (k) { return starSvg(k <= stars); }).join('') + '</div>' +
+      '<div class="stats"><div class="stat"><small>Zeit</small><strong>' + fmt(S.t) + '</strong></div><div class="stat"><small>Tipps</small><strong>' + S.h + '</strong></div>' +
+      '<div class="stat"><small>Bestzeit</small><strong>' + fmt(L[i].t) + '</strong></div></div>' +
+      (isBest && prev ? '<p style="color:var(--brass-1)">Neue Bestzeit für dieses Level!</p>' : '') +
+      '<p><small>3 Sterne: bis 6 Minuten ohne Tipp. 2 Sterne: bis 12 Minuten mit höchstens 2 Tipps.</small></p>' +
+      '<div class="acts">' + (last ? '' : '<button class="btn primary" type="button" data-next data-focus><svg class="i"><use href="#i-play"/></svg><span>Nächstes Level: ' + ROOMS[i + 1].name + '</span></button>') +
+      '<button class="btn' + (last ? ' primary' : '') + '" type="button" data-again' + (last ? ' data-focus' : '') + '><svg class="i"><use href="#i-restart"/></svg><span>Nochmal spielen</span></button>' +
+      '<button class="btn" type="button" data-menu><svg class="i"><use href="#i-grid"/></svg><span>Levelauswahl</span></button></div></div>', {
       noClose: true,
-      onOpen: function (b) { $('[data-again]', b).addEventListener('click', function () { closeModal(true); startNew(); }); }
+      onOpen: function (b) {
+        var n = $('[data-next]', b); if (n) n.addEventListener('click', function () { closeModal(true); startLevel(i + 1); });
+        $('[data-again]', b).addEventListener('click', function () { closeModal(true); startLevel(i); });
+        $('[data-menu]', b).addEventListener('click', function () { closeModal(true); showTitle(); });
+      }
     });
   }
 
@@ -2578,7 +2563,8 @@
     openModal('Pause', '<div class="menu-list">' +
       '<button class="btn primary" type="button" data-resume data-focus><svg class="i"><use href="#i-play"/></svg><span>Weiterspielen</span></button>' +
       toggleHtml('sound', 'Ton', 'i-sound') + toggleHtml('calm', 'Bewegung reduzieren', 'i-motion') +
-      '<button class="btn" type="button" data-restart><svg class="i"><use href="#i-restart"/></svg><span>Spiel neu starten</span></button>' +
+      '<button class="btn" type="button" data-restart><svg class="i"><use href="#i-restart"/></svg><span>Level neu starten</span></button>' +
+      '<button class="btn" type="button" data-levels><svg class="i"><use href="#i-star"/></svg><span>Levelauswahl</span></button>' +
       '<a class="btn" href="' + COLLECTION + '"><svg class="i"><use href="#i-grid"/></svg><span>Zur Spielesammlung</span></a>' +
       '<p style="margin:4px 0 0;text-align:center"><small>Dein Fortschritt wird automatisch gespeichert. Die Zeit läuft in der Pause nicht weiter.</small></p></div>', {
       pause: true,
@@ -2588,16 +2574,17 @@
           if (t) { var k = t.getAttribute('data-opt'); opts[k] = !opts[k]; t.setAttribute('aria-checked', String(opts[k])); applyOpts(); sfx.click(); return; }
           if (e.target.closest('[data-resume]')) closeModal();
           if (e.target.closest('[data-restart]')) confirmRestart();
+          if (e.target.closest('[data-levels]')) { closeModal(true); showTitle(); }
         });
       }
     });
   }
   function confirmRestart() {
     closeModal(true);
-    openModal('Neu starten?', '<p>Dein aktueller Fortschritt geht dabei verloren.</p><div class="acts" style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn primary" type="button" data-yes><svg class="i"><use href="#i-restart"/></svg><span>Ja, neu starten</span></button><button class="btn" type="button" data-no data-focus><span>Abbrechen</span></button></div>', {
+    openModal('Level neu starten?', '<p>Dein Fortschritt in diesem Level geht dabei verloren.</p><div class="acts" style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn primary" type="button" data-yes><svg class="i"><use href="#i-restart"/></svg><span>Ja, neu starten</span></button><button class="btn" type="button" data-no data-focus><span>Abbrechen</span></button></div>', {
       pause: true,
       onOpen: function (b) {
-        $('[data-yes]', b).addEventListener('click', function () { closeModal(true); startNew(); });
+        $('[data-yes]', b).addEventListener('click', function () { closeModal(true); startLevel(S.room); });
         $('[data-no]', b).addEventListener('click', function () { closeModal(true); });
       }
     });
@@ -2608,65 +2595,86 @@
     el.title.hidden = true; el.hud.hidden = false; el.bottom.hidden = false;
     S.view = null; pickedPlug = -1;
     renderRoom(true); renderInv();
+    el.timer.textContent = fmt(S.t);
     el.notesBadge.hidden = !S.notes.length; el.notesBadge.textContent = String(S.notes.length);
     say(ROOMS[S.room].intro);
-    unlock(S.room);
     playing = true;
   }
-  function startNew(from) {
-    S = fresh(); sel = null;
-    if (from) { S.room = from; S.practice = true; S.startRoom = from; }
+  function startLevel(i) {
+    S = fresh(); S.room = i; sel = null;
     save();
     el.fade.classList.add('on');
     setTimeout(function () { enterGame(); el.fade.classList.remove('on'); }, 500);
     actx();
   }
-  $('#btnNew').addEventListener('click', function () {
-    var saved = store.get(KEY_SAVE);
-    if (saved && !saved.done && (saved.room > 0 || saved.inv.length || Object.keys(saved.f).length)) {
-      openModal('Neues Spiel?', '<p>Es gibt einen gespeicherten Spielstand. Ein neues Spiel überschreibt ihn.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn primary" type="button" data-yes><span>Neues Spiel starten</span></button><button class="btn" type="button" data-no data-focus><span>Abbrechen</span></button></div>', {
+  function showTitle() {
+    playing = false; sel = null; tip.hidden = true; follower.hidden = true;
+    if (S && !S.done) save();
+    el.fade.classList.add('on');
+    setTimeout(function () {
+      el.hud.hidden = true; el.bottom.hidden = true; el.stage.innerHTML = ''; el.title.hidden = false;
+      refreshTitle(); el.fade.classList.remove('on');
+      var f = $('#btnContinue:not([hidden])') || $('#btnNew'); if (f) f.focus();
+    }, 450);
+  }
+  /* Level wählen – ein angefangenes anderes Level wird vorher abgefragt */
+  function askStart(i) {
+    var saved = migrate(store.get(KEY_SAVE));
+    var busy = saved && !saved.done && (saved.inv.length || Object.keys(saved.f).length || saved.t > 30000);
+    if (busy && saved.room !== i) {
+      openModal('Anderes Level starten?', '<p>Du hast Level ' + (saved.room + 1) + ' (' + ROOMS[saved.room].name + ') angefangen. Wenn du jetzt Level ' + (i + 1) + ' startest, geht dieser Fortschritt verloren.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn primary" type="button" data-yes><svg class="i"><use href="#i-play"/></svg><span>Level ' + (i + 1) + ' starten</span></button><button class="btn" type="button" data-no data-focus><span>Abbrechen</span></button></div>', {
         onOpen: function (b) {
-          $('[data-yes]', b).addEventListener('click', function () { closeModal(true); startNew(); });
+          $('[data-yes]', b).addEventListener('click', function () { closeModal(true); startLevel(i); });
           $('[data-no]', b).addEventListener('click', function () { closeModal(true); });
         }
       });
-    } else startNew();
-  });
+    } else if (busy) { S = saved; sel = null; actx(); enterGame(); }
+    else startLevel(i);
+  }
+  function nextLevel() { var L = levelStats(), u = unlocked(); for (var i = 0; i <= u; i++) if (!L[i]) return i; return 0; }
+  $('#btnNew').addEventListener('click', function () { sfx.click(); askStart(+$('#btnNew').getAttribute('data-lvl')); });
   $('#btnContinue').addEventListener('click', function () {
     S = migrate(store.get(KEY_SAVE)); sel = null;
-    if (!S) { startNew(); return; }
+    if (!S) { startLevel(0); return; }
     actx(); enterGame();
   });
-  (function initTitle() {
+  function refreshTitle() {
     var saved = migrate(store.get(KEY_SAVE));
     if (saved && !saved.done && saved.room > unlocked()) store.set(KEY_UNLOCK, saved.room);
-    if (saved && !saved.done) {
-      $('#btnContinue').hidden = false;
-      $('#continueLbl').textContent = 'Weiterspielen (Raum ' + (saved.room + 1) + ', ' + fmt(saved.t) + ')';
-      $('#btnNew').classList.remove('primary');
-      $('#btnContinue').setAttribute('data-focus', '');
-    } else { $('#btnNew').classList.add('primary'); }
-    var best = store.get(KEY_BEST);
-    if (best && best.v === 2) { $('#bestLine').hidden = false; $('#bestLine').textContent = 'Deine Bestzeit für alle 6 Räume: ' + fmt(best.t) + ' mit ' + best.h + (best.h === 1 ? ' Tipp' : ' Tipps'); }
-    applyOpts();
+    var cont = saved && !saved.done && (saved.inv.length || Object.keys(saved.f).length || saved.t > 30000);
+    $('#btnContinue').hidden = !cont;
+    if (cont) $('#continueLbl').textContent = 'Weiterspielen: Level ' + (saved.room + 1) + ' (' + fmt(saved.t) + ')';
+    var nx = nextLevel(), L = levelStats(), done = Object.keys(L).length;
+    $('#btnNew').setAttribute('data-lvl', nx);
+    $('#newLbl').textContent = done >= ROOMS.length ? 'Level 1 nochmal spielen' : 'Level ' + (nx + 1) + ' spielen';
+    $('#btnNew').classList.toggle('primary', !cont); $('#btnContinue').classList.toggle('primary', !!cont);
+    var total = 0; Object.keys(L).forEach(function (k) { total += L[k].s; });
+    $('#bestLine').hidden = !done;
+    $('#bestLine').textContent = done + ' von ' + ROOMS.length + ' Level gelöst · ' + total + ' von ' + ROOMS.length * 3 + ' Sternen';
     renderLevels();
+  }
+  (function initTitle() {
+    store.del('erfinderhaus-best-v1'); // alte Gesamt-Bestzeit (Räume hintereinander) gibt es nicht mehr
+    applyOpts();
+    document.body.insertAdjacentHTML('afterbegin', STAR_DEFS);
+    refreshTitle();
   })();
 
   /* Level-Auswahl */
   function renderLevels() {
-    var u = unlocked();
+    var u = unlocked(), L = levelStats();
     $('#levels').innerHTML = ROOMS.map(function (R, i) {
-      var open = i <= u;
-      return '<li><button type="button" class="lvl' + (open ? '' : ' locked') + '" data-lvl="' + i + '"' + (open ? '' : ' disabled') + ' aria-label="Raum ' + (i + 1) + ': ' + (open ? R.name : 'noch gesperrt') + '">' +
-        '<b>' + (i + 1) + '</b><span>' + (open ? R.name : 'Gesperrt') + '</span>' + (open ? '' : '<svg class="i"><use href="#i-lock"/></svg>') + '</button></li>';
+      var open = i <= u, st = L[i];
+      return '<li><button type="button" class="lvl' + (open ? '' : ' locked') + (st ? ' done' : '') + '" data-lvl="' + i + '"' + (open ? '' : ' disabled') +
+        ' aria-label="Level ' + (i + 1) + ': ' + (open ? R.name + (st ? ', ' + st.s + ' von 3 Sternen, Bestzeit ' + fmt(st.t) : ', noch nicht gelöst') : 'gesperrt – löse zuerst Level ' + i) + '">' +
+        '<b>' + (i + 1) + '</b><span><em>' + (open ? R.name : 'Gesperrt') + '</em>' +
+        (open ? '<small class="lvl-meta"><i class="mini-stars" aria-hidden="true">' + [1, 2, 3].map(function (k) { return starSvg(st && k <= st.s); }).join('') + '</i>' + (st ? fmt(st.t) : 'neu') + '</small>' : '') +
+        '</span>' + (open ? '' : '<svg class="i"><use href="#i-lock"/></svg>') + '</button></li>';
     }).join('');
   }
   $('#levels').addEventListener('click', function (e) {
     var b = e.target.closest('[data-lvl]'); if (!b || b.disabled) return;
-    var i = +b.getAttribute('data-lvl');
-    sfx.click();
-    if (i === 0) { $('#btnNew').click(); return; }
-    startNew(i);
+    sfx.click(); askStart(+b.getAttribute('data-lvl'));
   });
 
   /* Zeit */

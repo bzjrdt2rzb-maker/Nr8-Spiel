@@ -421,6 +421,12 @@ body.using .hs { cursor: crosshair; }
 .lvl.locked { cursor: default; color: var(--faint); }
 .lvl.locked b { background: #3a2f4d; color: var(--faint); }
 .lvl .i { width: 16px; height: 16px; }
+.lvl span { display: flex; flex-direction: column; gap: 2px; }
+.lvl em { font-style: normal; font-weight: 800; }
+.lvl-meta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.mini-stars { display: inline-flex; gap: 1px; }
+.mini-stars svg { width: 13px; height: 13px; }
+.lvl.done { border-color: rgb(240 185 74 / 0.45); }
 
 /* Rad-Überschriften (Buchsen, Stunde/Minute) */
 .whead { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; justify-content: flex-end; color: var(--muted); }
