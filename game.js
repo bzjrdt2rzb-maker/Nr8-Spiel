@@ -1,5 +1,5 @@
 /* Das Erfinderhaus – Escape Room
-   Drei Räume (Arbeitszimmer, Gewächshaus-Labor, Sternwarte), Point-and-Click,
+   Sechs Räume (Arbeitszimmer, Labor, Küche, Werkstatt, Uhrenkammer, Sternwarte), Point-and-Click,
    Inventar mit Kombinieren, Nahansichten mit Rätseln, Notizbuch, gestufte Tipps,
    Zeitmessung, Sterne-Wertung und Speicherstand im Browser. Kein Build-Schritt. */
 (function () {
@@ -100,7 +100,11 @@
     kanne: { name: 'Gießkanne', desc: 'Eine alte Gießkanne aus Blech. Leer.' },
     kanne2: { name: 'Gießkanne (voll)', desc: 'Randvoll mit frischem Wasser.' },
     zahnrad: { name: 'Zahnrad', desc: 'Ein schweres Zahnrad aus Messing. Es sieht aus, als gehöre es in eine Maschine.' },
-    linse: { name: 'Linse', desc: 'Eine geschliffene Glaslinse in einem Messingring. Passt in ein Fernrohr.' }
+    linse: { name: 'Linse', desc: 'Eine geschliffene Glaslinse in einem Messingring. Passt in ein Fernrohr.' },
+    eisblock: { name: 'Eisblock', desc: 'Ein eiskalter Block. Darin ist ein Schlüssel eingefroren!' },
+    schluessel: { name: 'Türschlüssel', desc: 'Ein großer Schlüssel aus Messing, noch etwas nass.' },
+    spiegel: { name: 'Spiegel', desc: 'Ein kleiner, drehbarer Spiegel auf einem Fuß.' },
+    aufzieh: { name: 'Aufziehschlüssel', desc: 'Ein Schlüssel mit Flügelgriff – zum Aufziehen großer Uhren.' }
   };
   var ITEM_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
     '<linearGradient id="it-bat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d2430"/><stop offset=".4" stop-color="#4b5566"/><stop offset="1" stop-color="#151a22"/></linearGradient>' +
@@ -148,6 +152,23 @@
         '<circle cx="32" cy="32" r="18" fill="url(#it-glass)" stroke="#6b3d08" stroke-width="2"/>' +
         '<path d="M21 26a12 12 0 0 1 9-8" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>' +
         '<circle cx="40" cy="41" r="2.5" fill="#fff" opacity=".7"/>';
+    } else if (id === 'eisblock') {
+      s += '<path d="M32 8 56 20 32 32 8 20Z" fill="#e9f8ff" stroke="#5aa6cc" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M8 20 32 32v24L8 44Z" fill="#9fd8f5" stroke="#5aa6cc" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M56 20 32 32v24l24-12Z" fill="#7cc4ea" stroke="#5aa6cc" stroke-width="2" stroke-linejoin="round"/>' +
+        '<g opacity=".8" transform="rotate(-20 32 40)"><circle cx="22" cy="40" r="5" fill="none" stroke="#c8891f" stroke-width="3"/><path d="M27 40h16M39 40v5M43 40v4" stroke="#c8891f" stroke-width="3"/></g>' +
+        '<path d="M14 23l5 2.5M38 16l6 3" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+    } else if (id === 'schluessel') {
+      s += '<g transform="rotate(40 32 32)"><circle cx="14" cy="32" r="10" fill="none" stroke="#6b3d08" stroke-width="9"/><circle cx="14" cy="32" r="10" fill="none" stroke="url(#it-brass)" stroke-width="6"/>' +
+        '<rect x="22" y="29" width="36" height="6" rx="3" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="1.5"/><path d="M50 35v9h5v-9M42 35v6h5v-6" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="1.5"/>' +
+        '<path d="M8 26a8 8 0 0 1 8-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></g>';
+    } else if (id === 'spiegel') {
+      s += '<ellipse cx="32" cy="56" rx="16" ry="5" fill="#3b4350"/><path d="M32 40v15" stroke="#c8891f" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="32" cy="24" r="18" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="2"/><circle cx="32" cy="24" r="13" fill="url(#it-glass)"/><path d="M24 20a9 9 0 0 1 7-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>';
+    } else if (id === 'aufzieh') {
+      s += '<path d="M32 30v26" stroke="url(#it-brass)" stroke-width="7" stroke-linecap="round"/><rect x="27" y="50" width="10" height="10" rx="2" fill="#6b3d08"/>' +
+        '<path d="M32 30C20 34 8 26 10 14s16-8 22 8C38 6 52 6 54 14s-10 20-22 16Z" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="2" stroke-linejoin="round"/>' +
+        '<circle cx="20" cy="18" r="3.5" fill="#6b3d08"/><circle cx="44" cy="18" r="3.5" fill="#6b3d08"/><path d="M14 14a6 6 0 0 1 6-4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>';
     }
     return s + '</svg>';
   }
@@ -160,13 +181,26 @@
     tafel: { t: 'Tafel im Labor', x: 'Kreide-Reihenfolge: blauer Kolben → grüner Kolben → gelber Kolben' },
     kolben: { t: 'Kolben im Regal', x: 'Blau trägt einen Mond · Grün ein Dreieck · Gelb einen Kreis' },
     noten: { t: 'Notenblatt', x: 'Melodie (Punkte auf den Klangstäben): 3 · 5 · 1 · 4 · 2 · 3' },
-    himmel: { t: 'Blick durchs Fernrohr', x: 'Eine Sternenbahn: Komet → Planet → Mond → Stern' }
+    himmel: { t: 'Blick durchs Fernrohr', x: 'Eine Sternenbahn: Komet → Planet → Mond → Stern' },
+    gewuerz: { t: 'Gewürzregal', x: 'Gläser mit Nummern auf dem Deckel: 1 = K · 2 = A · 3 = L · 4 = T' },
+    rezept: { t: 'Kochbuch', x: 'Herdknöpfe von links nach rechts: 3 · aus · 2 · 1' },
+    kabel: { t: 'Kabelplan', x: 'Rot → Dreieck · Gelb → Stern · Grün → Quadrat · Blau → Kreis' },
+    kuckuck: { t: 'Kuckucksuhr', x: 'Ruft 3-mal. Der große Zeiger steht auf der 9.' }
   };
 
   /* ================= Spielstand ================= */
   var S = null;
-  function fresh() { return { v: 1, room: 0, inv: [], f: {}, p: {}, notes: [], t: 0, h: 0, roomStart: 0, hk: '', hl: 0, done: false }; }
-  function save() { if (S) store.set(KEY_SAVE, S); }
+  function fresh() { return { v: 2, room: 0, inv: [], f: {}, p: {}, notes: [], t: 0, h: 0, roomStart: 0, hk: '', hl: 0, done: false }; }
+  var KEY_UNLOCK = 'erfinderhaus-unlock-v1';
+  function save() { if (S && !S.practice) store.set(KEY_SAVE, S); }
+  function migrate(x) {
+    if (!x) return x;
+    if (x.v === 1) { if (x.room === 2) x.room = 5; x.v = 2; }
+    x.p = x.p || {}; x.notes = x.notes || [];
+    return x;
+  }
+  function unlocked() { return Math.max(0, Math.min(5, +(store.get(KEY_UNLOCK) || 0))); }
+  function unlock(i) { if (S && i > unlocked()) store.set(KEY_UNLOCK, i); }
   var sel = null;            // ausgewählter Gegenstand
   var playing = false;
   var paused = false;
@@ -528,6 +562,393 @@
       '</svg>';
   }
 
+  /* ================= Neue Räume: Küche, Werkstatt, Uhrenkammer ================= */
+  function vig(p) { return '<radialGradient id="' + p + 'vig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>'; }
+
+  /* ---------- Raum: Küche ---------- */
+  var LETTERS = ['A', 'E', 'I', 'K', 'L', 'M', 'O', 'S', 'T', 'Z'];
+  var KNOB_LBL = ['aus', '1', '2', '3'];
+  var STOVE_SOL = [3, 0, 2, 1];
+  var JARS = [['P', '#c0392b', 0], ['K', '#e1b12c', 1], ['Z', '#6ab04c', 0], ['A', '#8e5b3a', 2], ['M', '#f5f6fa', 0], ['L', '#e67e22', 3], ['O', '#2d3436', 0], ['T', '#a29bfe', 4]];
+  function knobSvg(v, cx, cy, r) {
+    var a = v * Math.PI / 3;
+    return '<circle cx="' + cx + '" cy="' + (cy + 2) + '" r="' + r + '" fill="#000" opacity=".3"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#rk-knob)" stroke="#1b2028" stroke-width="2"/>' +
+      '<path d="M' + cx + ' ' + cy + 'L' + (cx + (r - 3) * Math.sin(a)).toFixed(1) + ' ' + (cy - (r - 3) * Math.cos(a)).toFixed(1) + '" stroke="#c8323c" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  function knobFace(v) {
+    var s = '<svg viewBox="-30 -30 60 74" style="width:60px;height:74px" aria-hidden="true">';
+    for (var k = 0; k < 4; k++) { var a = k * Math.PI / 3; s += '<circle cx="' + (27 * Math.sin(a)).toFixed(1) + '" cy="' + (-27 * Math.cos(a)).toFixed(1) + '" r="' + (k === v ? 3.2 : 2) + '" fill="' + (k === v ? '#c8323c' : '#6b4a20') + '"/>'; }
+    var a2 = v * Math.PI / 3;
+    s += '<circle r="20" fill="#f6f1e6" stroke="#6b4a20" stroke-width="2"/><path d="M0 0L' + (17 * Math.sin(a2)).toFixed(1) + ' ' + (-17 * Math.cos(a2)).toFixed(1) + '" stroke="#c8323c" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="#6b4a20"/>' +
+      '<text y="41" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#2b1806">' + KNOB_LBL[v] + '</text></svg>';
+    return s;
+  }
+  function jar(x, bottom, j) {
+    var y = bottom - 46;
+    return '<rect x="' + (x - 16) + '" y="' + (y + 16) + '" width="32" height="30" rx="5" fill="' + j[1] + '" opacity=".9"/>' +
+      '<rect x="' + (x - 16) + '" y="' + y + '" width="32" height="46" rx="6" fill="#d9fff2" fill-opacity=".18" stroke="#e8fff8" stroke-opacity=".6" stroke-width="2"/>' +
+      '<rect x="' + (x - 18) + '" y="' + (y - 8) + '" width="36" height="10" rx="3" fill="#7a5a3a"/>' +
+      (j[2] ? '<circle cx="' + x + '" cy="' + (y - 3) + '" r="6" fill="#fff4d6"/><text x="' + x + '" y="' + (y + 1) + '" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="9" fill="#3b2a1a">' + j[2] + '</text>' : '') +
+      '<rect x="' + (x - 11) + '" y="' + (y + 18) + '" width="22" height="18" rx="3" fill="#fbf3df"/><text x="' + x + '" y="' + (y + 32) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="14" fill="#3b2a1a">' + j[0] + '</text>' +
+      '<rect x="' + (x - 13) + '" y="' + (y + 3) + '" width="4" height="38" rx="2" fill="#fff" opacity=".35"/>';
+  }
+  function roomK() {
+    var p = 'rk-', pos = S.p.stove || [0, 0, 0, 0], fl = S.p.fridge || [0, 0, 0, 0];
+    return '<svg class="scene enter" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="Küche">' +
+      '<defs>' +
+      '<linearGradient id="rk-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e1d15"/><stop offset="1" stop-color="#7a3f2c"/></linearGradient>' +
+      '<pattern id="rk-tile" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#b9c9c2"/><rect x="1" y="1" width="58" height="13" rx="2" fill="#eef5f1"/><rect x="-29" y="16" width="58" height="13" rx="2" fill="#e3ede8"/><rect x="31" y="16" width="58" height="13" rx="2" fill="#e3ede8"/></pattern>' +
+      '<pattern id="rk-floor" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#d9d0bb"/><rect width="40" height="40" fill="#2a2a2e"/><rect x="40" y="40" width="40" height="40" fill="#2a2a2e"/></pattern>' +
+      '<linearGradient id="rk-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".65"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient>' +
+      '<linearGradient id="rk-mint" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a9a88"/><stop offset=".35" stop-color="#b5ecdd"/><stop offset="1" stop-color="#3f8a79"/></linearGradient>' +
+      '<linearGradient id="rk-chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a95a6"/><stop offset=".5" stop-color="#f4f7fb"/><stop offset="1" stop-color="#6b7587"/></linearGradient>' +
+      '<linearGradient id="rk-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#5c3519"/></linearGradient>' +
+      '<linearGradient id="rk-cab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#284f60"/><stop offset=".5" stop-color="#3f7a90"/><stop offset="1" stop-color="#22465a"/></linearGradient>' +
+      '<linearGradient id="rk-stove" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3efe6"/><stop offset="1" stop-color="#b9b19f"/></linearGradient>' +
+      '<radialGradient id="rk-knob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa3b0"/></radialGradient>' +
+      '<radialGradient id="rk-fire" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".5" stop-color="#ff6a2a" stop-opacity=".6"/><stop offset="1" stop-color="#ff3a1a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="rk-pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a6270"/><stop offset=".4" stop-color="#d9e0ea"/><stop offset="1" stop-color="#3b4350"/></linearGradient>' +
+      '<linearGradient id="rk-beyond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4d9"/><stop offset="1" stop-color="#2b3240"/></linearGradient>' +
+      '<radialGradient id="rk-cold" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#a9cde2"/></radialGradient>' +
+      '<radialGradient id="rk-warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="rk-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset=".5" stop-color="#c8891f"/><stop offset="1" stop-color="#6b3d08"/></linearGradient>' +
+      vig(p) + filters(p) + '</defs>' +
+      '<g class="hs bg" data-hs="wandK"><rect width="1200" height="560" fill="url(#rk-wall)"/>' +
+      (function () { var s = ''; for (var x = 0; x < 1200; x += 48) s += '<rect x="' + x + '" width="20" height="560" fill="#ffd9a0" opacity=".05"/>'; return s; })() + '</g>' +
+      '<rect x="262" y="286" width="576" height="166" fill="url(#rk-tile)"/><rect x="262" y="286" width="576" height="6" fill="#000" opacity=".25"/>' +
+      '<rect y="560" width="1200" height="240" fill="url(#rk-floor)"/><rect y="560" width="1200" height="240" fill="url(#rk-shade)"/><rect y="552" width="1200" height="12" fill="#2a160c"/>' +
+      // Lampe
+      '<path d="M600 0v60" stroke="#222" stroke-width="3"/><path d="M566 84a34 26 0 0 1 68 0Z" fill="#c8323c" stroke="#5a1a22" stroke-width="2"/><ellipse cx="600" cy="84" rx="34" ry="6" fill="#fff2c8" class="flicker"/>' +
+      '<ellipse cx="600" cy="330" rx="330" ry="260" fill="url(#rk-warm)" pointer-events="none"/>' +
+      // Pfannenleiste
+      '<g pointer-events="none"><path d="M560 150h220" stroke="url(#rk-chrome)" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M610 150v24M690 150v20M752 150v30" stroke="#6b7587" stroke-width="3"/>' +
+      '<path d="M610 174v40" stroke="#222" stroke-width="7" stroke-linecap="round"/><circle cx="610" cy="244" r="32" fill="#2b2b2e" stroke="#111" stroke-width="3"/><circle cx="610" cy="244" r="22" fill="#3a3a40"/>' +
+      '<path d="M690 170v34" stroke="#8a4a20" stroke-width="6" stroke-linecap="round"/><circle cx="690" cy="228" r="24" fill="url(#rk-gold)" stroke="#6b3d08" stroke-width="2"/>' +
+      '<path d="M752 180v50" stroke="#c9d1dc" stroke-width="5" stroke-linecap="round"/><ellipse cx="752" cy="240" rx="13" ry="10" fill="#c9d1dc" stroke="#6b7587" stroke-width="2"/></g>' +
+      // Wanduhr klein
+      '<g pointer-events="none"><circle cx="890" cy="200" r="30" fill="#fbf3df" stroke="#c8323c" stroke-width="6"/><path d="M890 200v-18M890 200l12 6" stroke="#2b1806" stroke-width="3" stroke-linecap="round"/></g>' +
+      // Gewürzregal
+      hs('gewuerz', 'Gewürzregal',
+        '<rect x="296" y="250" width="228" height="12" rx="3" fill="url(#rk-wood)" filter="url(#rk-sh)"/><rect x="296" y="320" width="228" height="12" rx="3" fill="url(#rk-wood)"/>' +
+        '<path d="M310 262v14l14-14M510 262v14l-14-14M310 332v14l14-14M510 332v14l-14-14" stroke="#3a200d" stroke-width="4" fill="none"/>' +
+        JARS.map(function (j, i) { return jar(330 + (i % 4) * 54, i < 4 ? 250 : 320, j); }).join('')) +
+      // Kühlschrank
+      hs('kuehl', 'Kühlschrank mit Buchstabenschloss',
+        '<ellipse cx="155" cy="604" rx="110" ry="12" fill="#000" opacity=".4"/>' +
+        '<g filter="url(#rk-sh)"><rect x="60" y="130" width="190" height="470" rx="30" fill="url(#rk-mint)" stroke="#1f4a40" stroke-width="3"/></g>' +
+        '<g data-if="fridge"><rect x="72" y="142" width="166" height="446" rx="22" fill="url(#rk-cold)"/><path d="M84 270h142M84 370h142M84 470h142" stroke="#9fc4d8" stroke-width="5"/>' +
+        '<rect x="96" y="320" width="16" height="46" rx="5" fill="#3ed37a" opacity=".85"/><rect x="118" y="330" width="16" height="36" rx="5" fill="#ffb52e" opacity=".85"/><circle cx="190" cy="350" r="16" fill="#ef4b4b"/><rect x="100" y="420" width="60" height="44" rx="6" fill="#fff4d6" stroke="#d9c79a" stroke-width="2"/><rect x="170" y="430" width="40" height="34" rx="4" fill="#9fd8ff" opacity=".7"/>' +
+        '<rect x="100" y="222" width="80" height="44" rx="4" fill="#bfe9ff" opacity=".5" stroke="#fff" stroke-width="2"/>' +
+        '<path d="M60 146 14 176v394l46 26Z" fill="url(#rk-mint)" stroke="#1f4a40" stroke-width="3"/></g>' +
+        '<g data-if="!fridge"><path d="M64 262h182" stroke="#1f4a40" stroke-width="3"/><rect x="74" y="150" width="9" height="430" rx="4.5" fill="#fff" opacity=".35"/>' +
+        '<rect x="216" y="170" width="12" height="70" rx="6" fill="url(#rk-chrome)" stroke="#3b4350" stroke-width="1.5"/><rect x="216" y="290" width="12" height="150" rx="6" fill="url(#rk-chrome)" stroke="#3b4350" stroke-width="1.5"/>' +
+        '<rect x="120" y="296" width="84" height="34" rx="7" fill="#2b313b" stroke="#11151b" stroke-width="2"/>' +
+        '<g class="fridge-letters">' + fl.map(function (v, i) { return '<rect x="' + (126 + i * 19) + '" y="302" width="16" height="22" rx="3" fill="#11151b"/><text x="' + (134 + i * 19) + '" y="319" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="15" fill="#ffe3a1">' + LETTERS[v] + '</text>'; }).join('') + '</g>' +
+        '<circle cx="100" cy="190" r="9" fill="#ef4b4b"/><rect x="120" y="180" width="16" height="16" rx="3" fill="#ffc43d" transform="rotate(12 128 188)"/>' +
+        '<g transform="rotate(-6 170 200)"><rect x="150" y="176" width="44" height="54" fill="#fbf3df"/><path d="M156 190h30M156 198h24M156 206h28" stroke="#9a8a6a" stroke-width="2"/><circle cx="172" cy="176" r="5" fill="#3b8cff"/></g>' +
+        '<text x="96" y="380" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="22" fill="#c8323c" transform="rotate(-8 96 380)">Q</text><text x="120" y="400" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="22" fill="#3b8cff">X</text>' +
+        '<rect x="76" y="596" width="20" height="8" fill="#1f4a40"/><rect x="214" y="596" width="20" height="8" fill="#1f4a40"/></g>') +
+      // Theke
+      '<ellipse cx="560" cy="606" rx="300" ry="12" fill="#000" opacity=".4"/>' +
+      '<rect x="262" y="456" width="258" height="146" fill="url(#rk-cab)"/><rect x="760" y="456" width="78" height="146" fill="url(#rk-cab)"/>' +
+      '<rect x="274" y="470" width="114" height="120" rx="4" fill="none" stroke="#163646" stroke-width="3"/><rect x="396" y="470" width="114" height="120" rx="4" fill="none" stroke="#163646" stroke-width="3"/><rect x="770" y="470" width="58" height="120" rx="4" fill="none" stroke="#163646" stroke-width="3"/>' +
+      '<rect x="374" y="510" width="6" height="30" rx="3" fill="url(#rk-gold)"/><rect x="404" y="510" width="6" height="30" rx="3" fill="url(#rk-gold)"/><rect x="778" y="510" width="6" height="30" rx="3" fill="url(#rk-gold)"/>' +
+      '<rect x="254" y="440" width="592" height="18" rx="4" fill="#e8e1d1"/><rect x="254" y="440" width="592" height="3" fill="#fff" opacity=".7"/><rect x="254" y="456" width="592" height="4" fill="#000" opacity=".3"/>' +
+      // Kräuter
+      '<g pointer-events="none"><path d="M790 440h40l-5-28h-30Z" fill="#c4643a" stroke="#6e3016" stroke-width="2"/><g fill="#3fa65c" stroke="#174d28" stroke-width="1.5"><ellipse cx="800" cy="400" rx="9" ry="14" transform="rotate(-25 800 400)"/><ellipse cx="820" cy="398" rx="9" ry="14" transform="rotate(25 820 398)"/><ellipse cx="810" cy="388" rx="8" ry="13"/></g></g>' +
+      // Kochbuch
+      hs('buch', 'Kochbuch',
+        '<path d="M296 446 304 400 370 408v38Z" fill="#8a2a2a"/><path d="M444 446l-8-46-66 8v38Z" fill="#7a2020"/>' +
+        '<path d="M302 444 310 404l60 8v32Z" fill="#fbf3df"/><path d="M438 444l-8-40-60 8v32Z" fill="#f3e8cc"/>' +
+        '<path d="M316 418l44 5M316 426l44 5M314 434l30 3M380 423l44-5M380 431l44-5" stroke="#9a8a6a" stroke-width="1.5"/>' +
+        '<circle cx="400" cy="436" r="5" fill="none" stroke="#c8323c" stroke-width="2"/><circle cx="414" cy="434" r="5" fill="none" stroke="#c8323c" stroke-width="2"/>' +
+        '<path d="M370 412v48" stroke="#c8323c" stroke-width="3"/>') +
+      // Herd
+      hs('herd', 'Herd mit Topf',
+        '<rect x="520" y="456" width="240" height="146" fill="url(#rk-stove)" stroke="#8a8272" stroke-width="2"/><rect x="520" y="456" width="240" height="44" fill="#2b2b2e"/>' +
+        [0, 1, 2, 3].map(function (i) { return '<g class="knob" data-k="' + i + '">' + knobSvg(pos[i], 556 + i * 56, 478, 13) + '</g>'; }).join('') +
+        '<rect x="534" y="508" width="212" height="86" rx="8" fill="#e6dfcf" stroke="#8a8272" stroke-width="2"/><rect x="560" y="514" width="160" height="6" rx="3" fill="url(#rk-chrome)"/>' +
+        '<rect x="560" y="528" width="160" height="54" rx="6" fill="#1a1410"/><rect x="560" y="528" width="160" height="54" rx="6" fill="#ff8a3a" opacity=".55" class="flicker" data-if="stove"/>' +
+        '<path d="M566 534l40 0" stroke="#fff" stroke-width="3" opacity=".25" stroke-linecap="round"/>' +
+        '<ellipse cx="600" cy="442" rx="46" ry="5" fill="#2b2b2e"/><ellipse cx="710" cy="442" rx="40" ry="5" fill="#2b2b2e"/>' +
+        '<g data-if="stove"><ellipse cx="600" cy="436" rx="74" ry="24" fill="url(#rk-fire)" class="flicker"/></g>' +
+        '<rect x="556" y="384" width="88" height="56" rx="6" fill="url(#rk-pot)" stroke="#2b313b" stroke-width="2"/><rect x="548" y="378" width="104" height="10" rx="5" fill="url(#rk-pot)" stroke="#2b313b" stroke-width="2"/>' +
+        '<path d="M548 396h-12M652 396h12" stroke="#2b313b" stroke-width="6" stroke-linecap="round"/><rect x="566" y="390" width="6" height="42" rx="3" fill="#fff" opacity=".4"/>' +
+        '<g data-if="iceInPot&!melted"><path d="M582 380l18-10 18 10-18 10Z" fill="#e9f8ff" stroke="#6fb6d9" stroke-width="2"/></g>' +
+        '<g data-if="stove" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"><path class="bubble" d="M584 370c-8-12 8-18 0-30"/><path class="bubble d1" d="M604 368c-8-12 8-18 0-30"/><path class="bubble d2" d="M624 370c-8-12 8-18 0-30"/></g>' +
+        '<path d="M690 440c-6-30 0-46 20-46s26 16 20 46Z" fill="#2f7d6b" stroke="#123a31" stroke-width="2"/><path d="M728 410l20-12" stroke="#2f7d6b" stroke-width="6" stroke-linecap="round"/><path d="M700 400a14 10 0 0 1 20 0" stroke="#123a31" stroke-width="4" fill="none"/>') +
+      // Tür
+      '<rect x="950" y="156" width="182" height="408" rx="4" fill="#2a160c"/>' +
+      '<g data-if="doorK"><rect x="965" y="171" width="152" height="393" fill="url(#rk-beyond)"/><path d="M990 470h100M1000 500h80" stroke="#fff" stroke-width="3" opacity=".2"/></g>' +
+      hs('tuerK', 'Tür mit großem Schlüsselloch',
+        '<g data-if="!doorK"><rect x="965" y="171" width="152" height="393" fill="url(#rk-cab)"/>' +
+        '<rect x="982" y="188" width="118" height="140" rx="4" fill="#0f1c26" stroke="#163646" stroke-width="4"/><path d="M1041 190v136M984 258h114" stroke="#284f60" stroke-width="5"/><path d="M992 200l30 0" stroke="#fff" stroke-width="3" opacity=".25"/>' +
+        '<rect x="982" y="350" width="118" height="190" rx="4" fill="none" stroke="#163646" stroke-width="4"/>' +
+        '<rect x="1080" y="350" width="26" height="60" rx="6" fill="url(#rk-gold)" stroke="#5a3408" stroke-width="2"/><circle cx="1093" cy="370" r="5" fill="#1a0e06"/><path d="M1093 372v18" stroke="#1a0e06" stroke-width="5" stroke-linecap="round"/></g>' +
+        '<g data-if="doorK"><path d="M965 171 1004 186v364l-39 14Z" fill="#22465a" class="door-open"/></g>') +
+      '<rect width="1200" height="800" fill="url(#rk-vig)" pointer-events="none"/>' +
+      '</svg>';
+  }
+  function closeGewuerz() {
+    var s = '<svg class="closeup" viewBox="0 0 600 300"><rect width="600" height="300" fill="#5a2e20"/>';
+    JARS.forEach(function (j, i) {
+      var x = 75 + (i % 4) * 150, b = i < 4 ? 130 : 270, y = b - 92;
+      s += '<rect x="' + (x - 34) + '" y="' + (y + 30) + '" width="68" height="62" rx="10" fill="' + j[1] + '" opacity=".9"/><rect x="' + (x - 34) + '" y="' + y + '" width="68" height="92" rx="12" fill="#d9fff2" fill-opacity=".15" stroke="#e8fff8" stroke-opacity=".6" stroke-width="3"/>' +
+        '<rect x="' + (x - 38) + '" y="' + (y - 16) + '" width="76" height="20" rx="6" fill="#7a5a3a"/>' +
+        (j[2] ? '<circle cx="' + x + '" cy="' + (y - 6) + '" r="12" fill="#fff4d6" stroke="#6b3d08" stroke-width="2"/><text x="' + x + '" y="' + (y + 0) + '" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#3b2a1a">' + j[2] + '</text>' : '') +
+        '<rect x="' + (x - 22) + '" y="' + (y + 36) + '" width="44" height="38" rx="5" fill="#fbf3df"/><text x="' + x + '" y="' + (y + 65) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="28" fill="#3b2a1a">' + j[0] + '</text>';
+    });
+    return s + '<rect y="130" width="600" height="14" fill="#8a5a32"/><rect y="270" width="600" height="14" fill="#8a5a32"/></svg>';
+  }
+  function closeRezept() {
+    var s = '<svg class="closeup" viewBox="0 0 600 300"><rect width="600" height="300" rx="6" fill="#fbf3df"/><rect width="600" height="300" rx="6" fill="none" stroke="#c9a87a" stroke-width="6"/>' +
+      '<text x="300" y="46" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="26" fill="#3b2a1a">Eis schmelzen, Professor-Art</text>' +
+      '<text x="300" y="76" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="17" fill="#6b5537">Herd nur so einschalten – sonst greift die Sicherung!</text>';
+    STOVE_SOL.forEach(function (v, i) {
+      var cx = 120 + i * 120, cy = 170, a = v * Math.PI / 3;
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="38" fill="#fff" stroke="#3b2a1a" stroke-width="3"/>';
+      for (var k = 0; k < 4; k++) { var b = k * Math.PI / 3; s += '<circle cx="' + (cx + 48 * Math.sin(b)).toFixed(1) + '" cy="' + (cy - 48 * Math.cos(b)).toFixed(1) + '" r="3" fill="#9a8a6a"/>'; }
+      s += '<path d="M' + cx + ' ' + cy + 'L' + (cx + 32 * Math.sin(a)).toFixed(1) + ' ' + (cy - 32 * Math.cos(a)).toFixed(1) + '" stroke="#c8323c" stroke-width="6" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#3b2a1a"/>' +
+        '<text x="' + cx + '" y="' + (cy + 80) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="22" fill="#3b2a1a">' + KNOB_LBL[v] + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  /* ---------- Raum: Werkstatt ---------- */
+  var WIRES = [{ n: 'Rot', c: '#ef4b4b' }, { n: 'Gelb', c: '#ffc43d' }, { n: 'Grün', c: '#3ecf6e' }, { n: 'Blau', c: '#3b8cff' }];
+  var SOCKETS = ['stern', 'kreis', 'dreieck', 'quadrat'];
+  var WIRE_PLAN = [['Rot', 'dreieck'], ['Gelb', 'stern'], ['Grün', 'quadrat'], ['Blau', 'kreis']];
+  var WIRE_SOL = [1, 3, 0, 2];
+  var MIRRORS = [{ r: 1, c: 2 }, { r: 3, c: 2 }, { r: 3, c: 4 }, { r: 0, c: 1 }, { r: 2, c: 3 }];
+  var MIRROR_START = [0, 0, 1, 1, 0];
+  var LASER_MISSING = 2;
+  function wireFace(v) {
+    var w = WIRES[v];
+    return '<svg viewBox="0 0 50 74" style="width:50px;height:74px" aria-hidden="true"><path d="M25 0v22" stroke="' + w.c + '" stroke-width="9" stroke-linecap="round"/><rect x="12" y="20" width="26" height="26" rx="6" fill="' + w.c + '" stroke="#2b1806" stroke-width="2"/><path d="M19 46v8M31 46v8" stroke="#c9d1dc" stroke-width="4" stroke-linecap="round"/><rect x="15" y="24" width="5" height="18" rx="2.5" fill="#fff" opacity=".45"/>' +
+      '<text x="25" y="72" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="13" fill="#2b1806">' + w.n + '</text></svg>';
+  }
+  function traceLaser(st, placed) {
+    var r = 1, c = 0, dr = 0, dc = 1, pts = [[-0.6, 1]], g = 0;
+    while (g++ < 40 && r >= 0 && r < 4 && c >= 0 && c < 5) {
+      pts.push([c, r]);
+      for (var i = 0; i < MIRRORS.length; i++) {
+        if (MIRRORS[i].r === r && MIRRORS[i].c === c && (i !== LASER_MISSING || placed)) {
+          var t = dr;
+          if (st[i] === 0) { dr = -dc; dc = -t; } else { dr = dc; dc = t; }
+        }
+      }
+      r += dr; c += dc;
+    }
+    pts.push([c - dc * 0.35, r - dr * 0.35]);
+    return { pts: pts, hit: r === -1 && c === 4 };
+  }
+  function roomW() {
+    var p = 'rw-';
+    return '<svg class="scene enter" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="Werkstatt">' +
+      '<defs>' +
+      '<linearGradient id="rw-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181d28"/><stop offset="1" stop-color="#2f394c"/></linearGradient>' +
+      '<pattern id="rw-brick" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 0h80M0 20h80M0 0v20M40 20v20" stroke="#10141c" stroke-width="3"/><path d="M2 2h36" stroke="#7f8fb0" stroke-opacity=".08" stroke-width="2"/></pattern>' +
+      '<pattern id="rw-plate" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#2a2e36"/><path d="M6 8l8 4M26 28l8 4M26 8l-8 4M14 28l-8 4" stroke="#4b5260" stroke-width="3" stroke-linecap="round"/></pattern>' +
+      '<linearGradient id="rw-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient>' +
+      '<linearGradient id="rw-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b5566"/><stop offset=".5" stop-color="#97a2b4"/><stop offset="1" stop-color="#3b4350"/></linearGradient>' +
+      '<linearGradient id="rw-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a32"/><stop offset="1" stop-color="#4a2a14"/></linearGradient>' +
+      '<linearGradient id="rw-beyond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#7a4a26"/></linearGradient>' +
+      '<radialGradient id="rw-tube" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#e6f2ff" stop-opacity=".4"/><stop offset="1" stop-color="#e6f2ff" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="rw-red" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff3a3a" stop-opacity=".55"/><stop offset="1" stop-color="#ff3a3a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="rw-mirror" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe0ff"/><stop offset="1" stop-color="#5a7aa0"/></radialGradient>' +
+      '<pattern id="rw-haz" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="40" fill="#ffc43d"/><rect x="20" width="20" height="40" fill="#1a1d24"/></pattern>' +
+      vig(p) + filters(p) + '</defs>' +
+      '<g class="hs bg" data-hs="wandW"><rect width="1200" height="570" fill="url(#rw-wall)"/><rect width="1200" height="570" fill="url(#rw-brick)"/></g>' +
+      '<rect y="570" width="1200" height="230" fill="url(#rw-plate)"/><rect y="570" width="1200" height="230" fill="url(#rw-shade)"/><rect y="562" width="1200" height="12" fill="#10141c"/>' +
+      '<g pointer-events="none"><rect y="34" width="1200" height="12" fill="url(#rw-steel)"/><rect y="54" width="1200" height="8" fill="#5a2a0c"/></g>' +
+      // Röhrenlampe
+      '<g pointer-events="none"><path d="M520 46v30M680 46v30" stroke="#222" stroke-width="3"/><rect x="500" y="76" width="200" height="16" rx="8" fill="#3b4350"/><rect x="508" y="88" width="184" height="8" rx="4" fill="#5a6270"/>' +
+      '<g data-if="power"><rect x="508" y="88" width="184" height="8" rx="4" fill="#f2fbff" class="flicker"/><path d="M508 96 330 570h540L692 96Z" fill="url(#rw-tube)"/></g></g>' +
+      // Werkzeugwand
+      '<g pointer-events="none" filter="url(#rw-sh)"><rect x="500" y="130" width="250" height="190" rx="6" fill="#7a5a3a"/></g>' +
+      '<g pointer-events="none"><rect x="500" y="130" width="250" height="190" rx="6" fill="url(#rw-brick)" opacity=".15"/>' +
+      (function () { var s = ''; for (var y = 146; y < 312; y += 20) for (var x = 516; x < 740; x += 20) s += '<circle cx="' + x + '" cy="' + y + '" r="2" fill="#3a2414"/>'; return s; })() +
+      '<path d="M540 160v110" stroke="#9aa6bb" stroke-width="10" stroke-linecap="round"/><circle cx="540" cy="156" r="14" fill="none" stroke="#9aa6bb" stroke-width="8"/>' +
+      '<path d="M600 160v90" stroke="#8a5a32" stroke-width="10" stroke-linecap="round"/><rect x="580" y="150" width="40" height="22" rx="4" fill="#5a6270"/>' +
+      '<path d="M650 150l20 0 0 120-20 10Z" fill="#c9d1dc" stroke="#5a6270" stroke-width="2"/><rect x="646" y="146" width="28" height="30" rx="6" fill="#c8323c"/>' +
+      '<path d="M710 230v60" stroke="#ffc43d" stroke-width="12" stroke-linecap="round"/><path d="M710 160v60" stroke="#c9d1dc" stroke-width="4"/></g>' +
+      // Kabelplan
+      hs('poster', 'Plakat: Kabelplan',
+        '<g transform="rotate(-2 375 220)" filter="url(#rw-sh)"><rect x="290" y="110" width="170" height="220" fill="#fbf3df"/>' +
+        '<text x="375" y="140" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="18" fill="#3b2a1a">KABELPLAN</text>' +
+        WIRE_PLAN.map(function (w, i) { var c = WIRES.filter(function (x) { return x.n === w[0]; })[0].c, y = 172 + i * 40; return '<path d="M306 ' + y + 'h56" stroke="' + c + '" stroke-width="8" stroke-linecap="round"/><path d="M372 ' + y + 'h20m-6-6 6 6-6 6" stroke="#3b2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>' + sym(w[1], 424, y, 1.1, '#3b2a1a', 2.4); }).join('') +
+        '<circle cx="300" cy="118" r="5" fill="#c8323c"/><circle cx="450" cy="118" r="5" fill="#c8323c"/></g>') +
+      // Sicherungskasten
+      hs('kasten', 'Sicherungskasten',
+        '<g filter="url(#rw-sh)"><rect x="70" y="170" width="170" height="250" rx="8" fill="url(#rw-steel)" stroke="#1a1d24" stroke-width="3"/></g>' +
+        '<rect x="84" y="184" width="142" height="222" rx="5" fill="none" stroke="#2b313b" stroke-width="2"/>' +
+        '<path d="M155 196l22 38h-44Z" fill="#ffc43d" stroke="#1a1d24" stroke-width="2.5" stroke-linejoin="round"/><path d="M158 206l-8 14h8l-4 10" stroke="#1a1d24" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<g fill="#1a1d24">' + SOCKETS.map(function (s, i) { return '<circle cx="' + (102 + i * 36) + '" cy="380" r="10"/>'; }).join('') + '</g>' +
+        SOCKETS.map(function (s, i) { return sym(s, 102 + i * 36, 352, 0.75, '#e8ecf2', 2.4); }).join('') +
+        '<g data-if="!power" fill="none" stroke-width="7" stroke-linecap="round">' +
+        WIRES.map(function (w, i) { return '<path d="M' + (98 + i * 38) + ' 420c' + (i % 2 ? 10 : -10) + ' 40 ' + (i % 2 ? -20 : 20) + ' 60 ' + (i % 2 ? 6 : -6) + ' 100" stroke="' + w.c + '"/>'; }).join('') + '</g>' +
+        '<g data-if="!power"><circle cx="160" cy="430" r="40" fill="url(#rw-red)" class="glow-pulse"/></g>' +
+        '<g data-if="power" fill="none" stroke-width="6" stroke-linecap="round">' + WIRE_SOL.map(function (v, i) { return '<path d="M' + (102 + i * 36) + ' 380v-22" stroke="' + WIRES[v].c + '"/>'; }).join('') + '</g>' +
+        '<circle cx="222" cy="190" r="5" fill="#ff4d5e" data-if="!power"/><circle cx="222" cy="190" r="5" fill="#4dff9a" data-if="power"/>') +
+      // Lasertisch
+      hs('laser', 'Lasertisch mit Spiegeln',
+        '<ellipse cx="600" cy="608" rx="230" ry="12" fill="#000" opacity=".45"/>' +
+        '<path d="M410 446v156M790 446v156M430 446l-14 156M770 446l14 156" stroke="#2b313b" stroke-width="10" stroke-linecap="round"/>' +
+        '<rect x="390" y="440" width="420" height="20" rx="4" fill="url(#rw-steel)" stroke="#1a1d24" stroke-width="2"/>' +
+        '<path d="M392 440 430 396h340l38 44Z" fill="#1b2230" stroke="#6b7587" stroke-width="2"/>' +
+        (function () { var s = '<g stroke="#38445c" stroke-width="1.5">'; for (var k = 1; k < 4; k++) { var y = 396 + k * 11; s += '<path d="M' + (430 - k * 9.5) + ' ' + y + 'H' + (770 + k * 9.5) + '"/>'; } for (var c = 1; c < 5; c++) { s += '<path d="M' + (430 + c * 68) + ' 396L' + (392 + c * 83.2) + ' 440"/>'; } return s + '</g>'; })() +
+        MIRRORS.map(function (m, i) {
+          var y = 401 + m.r * 11, x = 430 + m.c * 68 + 34 - (m.r + 0.5) * 9.5 + (m.r + 0.5) * 3.5;
+          if (i === LASER_MISSING) return '<g data-if="!mirrorPlaced"><ellipse cx="' + x + '" cy="' + y + '" rx="9" ry="3.5" fill="none" stroke="#9aa6bb" stroke-width="2"/></g><g data-if="mirrorPlaced"><rect x="' + (x - 3) + '" y="' + (y - 18) + '" width="6" height="20" rx="2" fill="url(#rw-mirror)" stroke="#2b313b"/></g>';
+          return '<rect x="' + (x - 3) + '" y="' + (y - 18) + '" width="6" height="20" rx="2" fill="url(#rw-mirror)" stroke="#2b313b"/>';
+        }).join('') +
+        '<rect x="362" y="398" width="46" height="30" rx="5" fill="#3b4350" stroke="#1a1d24" stroke-width="2"/><circle cx="408" cy="413" r="5" fill="#5a1a22"/><circle cx="408" cy="413" r="5" fill="#ff4d5e" data-if="power" filter="url(#rw-glow)"/>' +
+        '<rect x="778" y="372" width="26" height="24" rx="4" fill="#3b4350" stroke="#1a1d24" stroke-width="2"/><circle cx="791" cy="384" r="5" fill="#2b313b"/><circle cx="791" cy="384" r="5" fill="#4dff9a" data-if="doorW" filter="url(#rw-glow)"/>' +
+        '<g data-if="doorW"><path d="M408 413H563L555 434H690L700 401" stroke="#ff4d5e" stroke-width="3" fill="none" filter="url(#rw-glow)"/></g>') +
+      // Spind
+      hs('spind', 'Spind mit Elektroschloss',
+        '<ellipse cx="900" cy="606" rx="70" ry="10" fill="#000" opacity=".45"/>' +
+        '<g filter="url(#rw-sh)"><rect x="846" y="190" width="112" height="412" rx="6" fill="url(#rw-steel)" stroke="#1a1d24" stroke-width="3"/></g>' +
+        '<g data-if="!power"><path d="M866 220h72M866 232h72M866 244h72M866 256h72" stroke="#2b313b" stroke-width="4" stroke-linecap="round"/><rect x="926" y="380" width="18" height="40" rx="4" fill="#2b313b"/><circle cx="935" cy="300" r="6" fill="#ff4d5e" class="glow-pulse"/></g>' +
+        '<g data-if="power"><rect x="854" y="198" width="96" height="396" fill="#11151b"/><path d="M858 300h88" stroke="#3b4350" stroke-width="5"/>' +
+        '<g data-if="!mirrorTaken"><path d="M902 380v26M886 410h32" stroke="#c8891f" stroke-width="5" stroke-linecap="round"/><circle cx="902" cy="360" r="22" fill="url(#rw-mirror)" stroke="#c8891f" stroke-width="5"/></g>' +
+        '<path d="M846 194 806 214v376l40 16Z" fill="url(#rw-steel)" stroke="#1a1d24" stroke-width="3"/><circle cx="828" cy="300" r="4" fill="#4dff9a"/></g>') +
+      // Tür
+      '<rect x="984" y="150" width="190" height="420" rx="6" fill="#10141c"/>' +
+      '<g data-if="doorW"><rect x="996" y="162" width="166" height="408" fill="url(#rw-beyond)"/><circle cx="1079" cy="280" r="40" fill="#fff4d6" opacity=".35"/></g>' +
+      hs('tuerW', 'Panzertür mit Sensor',
+        '<g data-if="!doorW"><rect x="996" y="162" width="166" height="408" fill="url(#rw-steel)"/><rect x="996" y="500" width="166" height="40" fill="url(#rw-haz)"/>' +
+        '<circle cx="1079" cy="220" r="22" fill="#1a1d24" stroke="#9aa6bb" stroke-width="4"/><circle cx="1079" cy="220" r="8" fill="#ff4d5e" class="glow-pulse"/>' +
+        '<path d="M1010 300h138M1010 420h138" stroke="#2b313b" stroke-width="4"/><g fill="#2b313b">' + [180, 260, 360, 470].map(function (y) { return '<circle cx="1008" cy="' + y + '" r="4"/><circle cx="1150" cy="' + y + '" r="4"/>'; }).join('') + '</g></g>' +
+        '<g data-if="doorW"><path d="M996 162 1034 180v372l-38 18Z" fill="#4b5566" class="door-open"/></g>') +
+      '<g data-if="!power" pointer-events="none"><rect width="1200" height="800" fill="#03050c" opacity=".55"/></g>' +
+      '<rect width="1200" height="800" fill="url(#rw-vig)" pointer-events="none"/>' +
+      '</svg>';
+  }
+  function laserSvg(st, placed, power) {
+    var tr = traceLaser(st, placed);
+    var s = '<svg class="closeup laser-board" viewBox="-80 -80 660 560" role="group" aria-label="Laserfeld">' +
+      '<defs><filter id="lz-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<radialGradient id="lz-m" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfe0ff"/><stop offset="1" stop-color="#5a7aa0"/></radialGradient></defs>' +
+      '<rect x="-80" y="-80" width="660" height="560" fill="#0d111a"/><rect x="0" y="0" width="500" height="400" rx="8" fill="#1b2230" stroke="#6b7587" stroke-width="3"/>';
+    for (var c = 1; c < 5; c++) s += '<path d="M' + c * 100 + ' 0v400" stroke="#2b3548" stroke-width="2"/>';
+    for (var r = 1; r < 4; r++) s += '<path d="M0 ' + r * 100 + 'h500" stroke="#2b3548" stroke-width="2"/>';
+    s += '<rect x="-66" y="128" width="58" height="44" rx="8" fill="#3b4350" stroke="#9aa6bb" stroke-width="2"/><circle cx="-10" cy="150" r="7" fill="' + (power ? '#ff4d5e' : '#5a1a22') + '"/>' +
+      '<rect x="428" y="-66" width="44" height="58" rx="8" fill="#3b4350" stroke="#9aa6bb" stroke-width="2"/><circle cx="450" cy="-10" r="9" fill="' + (tr.hit && power ? '#4dff9a' : '#2b313b') + '" stroke="#9aa6bb" stroke-width="2"/>' +
+      '<text x="418" y="-30" text-anchor="end" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#c9d1dc">Sensor</text>';
+    if (power) s += '<polyline points="' + tr.pts.map(function (q) { return (q[0] * 100 + 50) + ',' + (q[1] * 100 + 50); }).join(' ') + '" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" filter="url(#lz-glow)"/>';
+    MIRRORS.forEach(function (m, i) {
+      var cx = m.c * 100 + 50, cy = m.r * 100 + 50;
+      if (i === LASER_MISSING && !placed) { s += '<circle cx="' + cx + '" cy="' + cy + '" r="20" fill="none" stroke="#6b7587" stroke-width="3" stroke-dasharray="6 6"/>'; return; }
+      var d = st[i] === 0 ? 'M' + (cx - 34) + ' ' + (cy + 34) + 'L' + (cx + 34) + ' ' + (cy - 34) : 'M' + (cx - 34) + ' ' + (cy - 34) + 'L' + (cx + 34) + ' ' + (cy + 34);
+      s += '<g class="mir" data-m="' + i + '" tabindex="0" role="button" aria-label="Spiegel ' + (i + 1) + ' drehen, steht ' + (st[i] === 0 ? 'wie /' : 'wie \\') + '"><circle cx="' + cx + '" cy="' + cy + '" r="46" fill="#ffffff" fill-opacity=".04"/><circle cx="' + cx + '" cy="' + cy + '" r="10" fill="#3b4350"/><path d="' + d + '" stroke="#2b313b" stroke-width="14" stroke-linecap="round"/><path d="' + d + '" stroke="url(#lz-m)" stroke-width="9" stroke-linecap="round"/></g>';
+    });
+    return { svg: s + '</svg>', hit: tr.hit };
+  }
+
+  /* ---------- Raum: Uhrenkammer ---------- */
+  var SLIDE_START = (function () {
+    var pos = [0, 1, 2, 3, 4, 5, 6, 7, 8], r = rng(42), last = -1, e = 8;
+    for (var k = 0; k < 60; k++) {
+      var er = Math.floor(e / 3), ec = e % 3, opt = [];
+      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) { var nr = er + d[0], nc = ec + d[1]; if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3 && nr * 3 + nc !== last) opt.push(nr * 3 + nc); });
+      var n = opt[Math.floor(r() * opt.length)];
+      pos[e] = pos[n]; pos[n] = 8; last = e; e = n;
+    }
+    return pos;
+  })();
+  function owlArt() {
+    return '<rect width="300" height="300" fill="#24485a"/><circle cx="240" cy="56" r="30" fill="#fff4d6"/>' +
+      '<g fill="#fff" opacity=".7"><circle cx="40" cy="40" r="2.5"/><circle cx="90" cy="24" r="2"/><circle cx="170" cy="40" r="2"/><circle cx="276" cy="130" r="2"/><circle cx="26" cy="150" r="2"/></g>' +
+      '<path d="M0 252C60 238 120 242 300 228V300H0Z" fill="#5c3519"/><path d="M0 254C80 240 200 242 300 232" stroke="#3a200d" stroke-width="10" fill="none"/>' +
+      '<g fill="#3fa65c"><ellipse cx="40" cy="236" rx="18" ry="8" transform="rotate(-20 40 236)"/><ellipse cx="268" cy="222" rx="18" ry="8" transform="rotate(20 268 222)"/></g>' +
+      '<path d="M98 92 108 38 138 80ZM202 92 192 38 162 80Z" fill="#6b4423"/>' +
+      '<ellipse cx="150" cy="160" rx="85" ry="95" fill="#8a5a32"/><ellipse cx="150" cy="194" rx="55" ry="58" fill="#e8c99a"/>' +
+      '<path d="M120 172q6 6 12 0M140 192q6 6 12 0M160 172q6 6 12 0M130 216q6 6 12 0M155 216q6 6 12 0" stroke="#a0784a" stroke-width="3" fill="none"/>' +
+      '<path d="M72 160c-10 40 8 80 28 90M228 160c10 40-8 80-28 90" stroke="#6b4423" stroke-width="16" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="115" cy="120" r="31" fill="#fff8e6"/><circle cx="185" cy="120" r="31" fill="#fff8e6"/><circle cx="115" cy="120" r="19" fill="#f0a030"/><circle cx="185" cy="120" r="19" fill="#f0a030"/>' +
+      '<circle cx="115" cy="120" r="9" fill="#1a1208"/><circle cx="185" cy="120" r="9" fill="#1a1208"/><circle cx="110" cy="114" r="3.5" fill="#fff"/><circle cx="180" cy="114" r="3.5" fill="#fff"/>' +
+      '<path d="M140 146h20l-10 20Z" fill="#f0a030"/><path d="M122 246l-8 14M132 248v14M168 248v14M178 246l8 14" stroke="#f0a030" stroke-width="5" stroke-linecap="round"/>';
+  }
+  function tileSvg(t, num) {
+    return '<svg viewBox="' + (t % 3) * 100 + ' ' + Math.floor(t / 3) * 100 + ' 100 100" aria-hidden="true">' + owlArt() + (num ? '<text x="' + ((t % 3) * 100 + 88) + '" y="' + (Math.floor(t / 3) * 100 + 94) + '" text-anchor="end" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">' + (t + 1) + '</text>' : '') + '</svg>';
+  }
+  function clockHands(h, m, cx, cy, R) {
+    var hh = (h % 12 + m / 60) / 12 * Math.PI * 2, mm = m / 60 * Math.PI * 2;
+    return '<path d="M' + cx + ' ' + cy + 'L' + (cx + R * 0.5 * Math.sin(hh)).toFixed(1) + ' ' + (cy - R * 0.5 * Math.cos(hh)).toFixed(1) + '" stroke="#1a120a" stroke-width="' + (R * 0.07).toFixed(1) + '" stroke-linecap="round"/>' +
+      '<path d="M' + cx + ' ' + cy + 'L' + (cx + R * 0.78 * Math.sin(mm)).toFixed(1) + ' ' + (cy - R * 0.78 * Math.cos(mm)).toFixed(1) + '" stroke="#1a120a" stroke-width="' + (R * 0.04).toFixed(1) + '" stroke-linecap="round"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * 0.07).toFixed(1) + '" fill="#b9761f" stroke="#5a3408" stroke-width="2"/>';
+  }
+  function clockFace(cx, cy, R, roman) {
+    var s = '', RN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    for (var i = 0; i < 60; i++) { var a = i * Math.PI / 30, l = i % 5 ? R * 0.05 : R * 0.1; s += '<path d="M' + (cx + (R - 4) * Math.sin(a)).toFixed(1) + ' ' + (cy - (R - 4) * Math.cos(a)).toFixed(1) + 'L' + (cx + (R - 4 - l) * Math.sin(a)).toFixed(1) + ' ' + (cy - (R - 4 - l) * Math.cos(a)).toFixed(1) + '" stroke="#3b2a1a" stroke-width="' + (i % 5 ? 1.2 : 2.6) + '"/>'; }
+    if (roman) for (var k = 0; k < 12; k++) { var b = k * Math.PI / 6; s += '<text x="' + (cx + R * 0.74 * Math.sin(b)).toFixed(1) + '" y="' + (cy - R * 0.74 * Math.cos(b) + R * 0.06).toFixed(1) + '" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="' + (R * 0.15).toFixed(0) + '" fill="#3b2a1a">' + RN[k] + '</text>'; }
+    return s;
+  }
+  function roomU() {
+    var p = 'ru-', cl = S.p.clock || [11, 0], sl = S.p.slide || SLIDE_START;
+    return '<svg class="scene enter" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="Uhrenkammer">' +
+      '<defs>' +
+      '<linearGradient id="ru-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22130a"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>' +
+      '<pattern id="ru-board" width="70" height="560" patternUnits="userSpaceOnUse"><path d="M0 0v560" stroke="#1a0e06" stroke-width="3"/><path d="M3 0v560" stroke="#a06a3a" stroke-opacity=".15" stroke-width="2"/></pattern>' +
+      '<linearGradient id="ru-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1b0e"/><stop offset="1" stop-color="#6a4325"/></linearGradient>' +
+      '<linearGradient id="ru-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset=".45" stop-color="#d09a2e"/><stop offset="1" stop-color="#6b3d08"/></linearGradient>' +
+      '<radialGradient id="ru-face" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e6d3a8"/></radialGradient>' +
+      '<linearGradient id="ru-wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a14"/><stop offset=".5" stop-color="#7a4a26"/><stop offset="1" stop-color="#3a200d"/></linearGradient>' +
+      '<radialGradient id="ru-beyond" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#5a3a8a"/><stop offset="1" stop-color="#0a0d24"/></radialGradient>' +
+      '<radialGradient id="ru-warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>' +
+      vig(p) + filters(p) + '</defs>' +
+      '<g class="hs bg" data-hs="wandU"><rect width="1200" height="566" fill="url(#ru-wall)"/><rect width="1200" height="566" fill="url(#ru-board)"/></g>' +
+      '<ellipse cx="600" cy="300" rx="520" ry="300" fill="url(#ru-warm)" pointer-events="none"/>' +
+      '<rect y="566" width="1200" height="234" fill="url(#ru-floor)"/><g stroke="#1e1108" stroke-width="2" opacity=".55"><path d="M0 600h1200M0 646h1200M0 704h1200M0 770h1200"/></g><rect y="558" width="1200" height="12" fill="#1a0e06"/>' +
+      // kleine Deko-Uhren
+      '<g pointer-events="none">' + [[330, 90, 26], [640, 110, 34], [700, 420, 22], [1130, 110, 24], [300, 470, 20]].map(function (c, i) {
+        return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + 5) + '" fill="url(#ru-brass)"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="url(#ru-face)"/>' + clockFace(c[0], c[1], c[2], false) + clockHands([10, 2, 7, 5, 12][i], [10, 40, 25, 55, 0][i], c[0], c[1], c[2]);
+      }).join('') + '</g>' +
+      // Zahnräder hinter der großen Uhr
+      '<g pointer-events="none" opacity=".8"><g transform="translate(1080 520)"><g class="spin"><path d="' + gearD(0, 0, 70, 56, 16) + '" fill="#6b3d08"/></g></g><g transform="translate(740 160)"><g class="spin" style="animation-direction:reverse"><path d="' + gearD(0, 0, 54, 42, 12) + '" fill="#5a3408"/></g></g></g>' +
+      // Kuckucksuhr
+      hs('kuckuck', 'Kuckucksuhr',
+        '<path d="M160 330v70M220 330v86" stroke="#c8891f" stroke-width="2" stroke-dasharray="3 3"/><ellipse cx="160" cy="414" rx="9" ry="18" fill="#5c3519"/><ellipse cx="220" cy="430" rx="9" ry="18" fill="#5c3519"/>' +
+        '<g class="sway"><path d="M190 330v100" stroke="#c8891f" stroke-width="3"/><path d="M190 420c-14 10-14 30 0 40 14-10 14-30 0-40Z" fill="url(#ru-brass)" stroke="#6b3d08" stroke-width="2"/></g>' +
+        '<g filter="url(#ru-sh)"><rect x="120" y="160" width="140" height="172" rx="6" fill="url(#ru-wood)" stroke="#24130a" stroke-width="3"/><path d="M96 172 190 100l94 72Z" fill="#3a200d" stroke="#24130a" stroke-width="3" stroke-linejoin="round"/></g>' +
+        '<path d="M120 170 190 116l70 54" stroke="#7a4a26" stroke-width="6" fill="none"/><g fill="#3fa65c"><ellipse cx="140" cy="146" rx="12" ry="5" transform="rotate(-35 140 146)"/><ellipse cx="240" cy="146" rx="12" ry="5" transform="rotate(35 240 146)"/></g>' +
+        '<g class="cuckoo-bird" style="opacity:0"><path d="M190 168h-34" stroke="#7a4a26" stroke-width="3"/><ellipse cx="168" cy="160" rx="14" ry="10" fill="#4a90e2"/><circle cx="160" cy="154" r="7" fill="#4a90e2"/><path d="M153 154l-8 2 8 2Z" fill="#ffc43d"/><circle cx="159" cy="152" r="1.6" fill="#000"/></g>' +
+        '<rect x="176" y="150" width="28" height="30" rx="3" fill="#1a0e06"/><path d="M176 150h28v30h-28Z" fill="#7a4a26" stroke="#24130a" stroke-width="2" class="cuckoo-door"/>' +
+        '<circle cx="190" cy="252" r="50" fill="url(#ru-brass)"/><circle cx="190" cy="252" r="44" fill="url(#ru-face)"/>' + clockFace(190, 252, 44, false) + clockHands(3, 45, 190, 252, 44) +
+        '<g fill="#7a4a26"><circle cx="130" cy="320" r="5"/><circle cx="250" cy="320" r="5"/></g>') +
+      // Mosaik / Schiebepuzzle
+      hs('mosaik', 'Holzbild mit verschiebbaren Teilen',
+        '<g filter="url(#ru-sh)"><rect x="358" y="128" width="224" height="224" rx="8" fill="url(#ru-brass)"/></g><rect x="368" y="138" width="204" height="204" fill="#1a0e06"/>' +
+        '<g class="slide-mini">' + slideMini(sl) + '</g>' +
+        '<g data-if="mosaic"><rect x="420" y="352" width="100" height="26" rx="3" fill="#1a0e06" stroke="url(#ru-brass)" stroke-width="3"/><rect x="416" y="372" width="108" height="16" rx="3" fill="url(#ru-wood)"/></g>') +
+      // Werkbank
+      '<g pointer-events="none"><ellipse cx="530" cy="606" rx="190" ry="10" fill="#000" opacity=".4"/><rect x="350" y="480" width="360" height="20" rx="4" fill="url(#ru-wood)"/><path d="M370 500v100M690 500v100" stroke="#3a200d" stroke-width="12"/>' +
+      '<g transform="translate(420 468)"><path d="' + gearD(0, 0, 14, 10, 10) + '" fill="url(#ru-brass)"/></g><g transform="translate(452 472)"><path d="' + gearD(0, 0, 9, 6, 8) + '" fill="url(#ru-brass)"/></g>' +
+      '<path d="M600 480v-60l40-30" stroke="#3b4350" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="650" cy="384" r="22" fill="#bfe9ff" fill-opacity=".5" stroke="#3b4350" stroke-width="5"/><ellipse cx="520" cy="474" rx="30" ry="6" fill="#c9d1dc"/></g>' +
+      // Große Uhr
+      '<circle cx="900" cy="330" r="172" fill="#0a0c1e"/>' +
+      '<g data-if="doorU"><circle cx="900" cy="330" r="160" fill="url(#ru-beyond)"/>' + (function () { var r = rng(77), s = ''; for (var i = 0; i < 30; i++) { var a = r() * Math.PI * 2, d = r() * 140; s += '<circle cx="' + (900 + d * Math.cos(a)).toFixed(0) + '" cy="' + (330 + d * Math.sin(a)).toFixed(0) + '" r="' + (0.8 + r() * 1.6).toFixed(1) + '" fill="#fff"/>'; } return s; })() +
+      '<path d="M840 470l20-40h80l20 40Z" fill="#3a200d"/><path d="M860 430l10-30h60l10 30" fill="#4a2c17"/></g>' +
+      hs('uhrgross', 'Große Wanduhr',
+        '<g data-if="!doorU"><circle cx="900" cy="330" r="168" fill="url(#ru-brass)" filter="url(#ru-sh)"/><circle cx="900" cy="330" r="150" fill="url(#ru-face)" stroke="#6b3d08" stroke-width="3"/>' + clockFace(900, 330, 146, true) +
+        '<circle cx="900" cy="410" r="9" fill="#1a0e06" stroke="#6b3d08" stroke-width="3"/><circle cx="900" cy="410" r="3" fill="#6b3d08"/>' +
+        '<g class="big-hands">' + clockHands(cl[0] + 1, cl[1] * 5, 900, 330, 146) + '</g></g>' +
+        '<g data-if="doorU"><ellipse cx="736" cy="330" rx="30" ry="168" fill="url(#ru-brass)"/><ellipse cx="740" cy="330" rx="20" ry="150" fill="url(#ru-face)"/></g>') +
+      '<rect width="1200" height="800" fill="url(#ru-vig)" pointer-events="none"/>' +
+      '</svg>';
+  }
+  function slideMini(sl) {
+    var s = '', solved = S && S.f && S.f.mosaic;
+    for (var k = 0; k < 9; k++) {
+      var t = solved ? k : sl[k], x = 370 + (k % 3) * 68, y = 140 + Math.floor(k / 3) * 68;
+      if (t === 8 && !solved) continue;
+      s += '<svg x="' + x + '" y="' + y + '" width="66" height="66" viewBox="' + (t % 3) * 100 + ' ' + Math.floor(t / 3) * 100 + ' 100 100">' + owlArt() + '</svg>';
+    }
+    return s;
+  }
+
   /* Titelbild */
   function titleArt() {
     var r = rng(3), st = '';
@@ -607,17 +1028,32 @@
   /* ================= Raum-Definitionen ================= */
   var ROOMS = [
     {
-      name: 'Arbeitszimmer', svg: room1,
+      key: 'arbeit', name: 'Arbeitszimmer', svg: room1, act: function (id) { act1(id); },
       intro: 'Die Tür ist hinter dir ins Schloss gefallen. Das Arbeitszimmer des Professors riecht nach Papier und Tinte. Irgendwo hier muss der Weg nach draußen versteckt sein.',
       next: 'Weiter ins Labor'
     },
     {
-      name: 'Gewächshaus-Labor', svg: room2,
+      key: 'labor', name: 'Gewächshaus-Labor', svg: room2, act: function (id) { act2(id); },
       intro: 'Ein Labor voller Pflanzen, Kolben und Rohre. Eine schwere Stahltür führt weiter – daneben brummt eine Maschine.',
+      next: 'Weiter in die Küche'
+    },
+    {
+      key: 'kueche', name: 'Küche', svg: roomK, act: function (id) { actK(id); },
+      intro: 'Die Küche des Professors. Auf dem Herd steht ein Topf, der Kühlschrank ist mit einem Buchstabenschloss gesichert. Die Tür hat ein großes Schlüsselloch.',
+      next: 'Weiter in die Werkstatt'
+    },
+    {
+      key: 'werk', name: 'Werkstatt', svg: roomW, act: function (id) { actW(id); },
+      intro: 'Eine Werkstatt im Halbdunkel – der Strom ist ausgefallen. Die Panzertür öffnet sich nur, wenn ein Laserstrahl ihren Sensor trifft.',
+      next: 'Weiter in die Uhrenkammer'
+    },
+    {
+      key: 'uhr', name: 'Uhrenkammer', svg: roomU, act: function (id) { actU(id); },
+      intro: 'Ein Raum voller tickender Uhren. Eine riesige Wanduhr beherrscht die Wand – aber sie steht still.',
       next: 'Weiter in die Sternwarte'
     },
     {
-      name: 'Sternwarte', svg: room3,
+      key: 'stern', name: 'Sternwarte', svg: room3, act: function (id) { act3(id); },
       intro: 'Eine Sternwarte unter einer Kuppel. Durch den Spalt funkeln Sterne. Die runde Luke an der Wand ist der letzte Ausgang.',
       next: null
     }
@@ -709,7 +1145,7 @@
     var R = ROOMS[S.room];
     el.stage.innerHTML = R.svg() + '<p class="rotate-tip"><svg class="i"><use href="#i-phone"/></svg>Tipp: Handy quer halten für eine größere Ansicht</p>';
     if (!animate) { var sc = $('.scene', el.stage); if (sc) sc.classList.remove('enter'); }
-    el.roomNo.textContent = 'Raum ' + (S.room + 1) + ' / ' + ROOMS.length;
+    el.roomNo.textContent = 'Raum ' + (S.room + 1) + ' / ' + ROOMS.length + (S.practice ? ' · Übung' : '');
     el.roomName.textContent = R.name;
     update();
   }
@@ -720,6 +1156,8 @@
     mOpts = o || {};
     lastFocus = document.activeElement;
     el.mTitle.textContent = title;
+    var nb = document.createElement('div'); nb.className = 'modal-body'; nb.id = 'modalBody';
+    el.mBody.parentNode.replaceChild(nb, el.mBody); el.mBody = nb; // frischer Bereich: keine alten Klick-Handler
     el.mBody.innerHTML = html;
     el.modal.className = 'modal';
     el.mClose.hidden = !!mOpts.noClose;
@@ -770,11 +1208,14 @@
   /* ---------- Rätsel: Räder (Zahlen oder Symbole) ---------- */
   function wheels(o) {
     // o: {key, count, n, render(v), label(v), solution[], title, intro, done()}
-    var pos = S.p[o.key] || (S.p[o.key] = new Array(o.count).fill(0));
+    var pos = S.p[o.key] || (S.p[o.key] = (o.start ? o.start.slice() : new Array(o.count).fill(0)));
+    if (o.faces) { o.render = null; }
+    var R = function (i, v) { return o.faces ? o.faces[i](v) : o.render(v); };
+    var LB = function (i, v) { return o.faces ? o.faces[i](v) : o.label(v); };
     var html = '<div class="pz">' + (o.intro ? '<p>' + o.intro + '</p>' : '') + '<div class="pz-row">';
     for (var i = 0; i < o.count; i++) {
-      html += '<div class="wheel"><button class="pz-btn" type="button" data-w="' + i + '" data-d="1" aria-label="Rad ' + (i + 1) + ' weiterdrehen"' + (i === 0 ? ' data-focus' : '') + '><svg class="i"><use href="#i-up"/></svg></button>' +
-        '<div class="wheel-face' + (o.symbols ? ' sym' : '') + '" id="wf' + i + '" role="img" aria-label="Rad ' + (i + 1) + ': ' + o.label(pos[i]) + '">' + o.render(pos[i]) + '</div>' +
+      html += '<div class="wheel">' + (o.heads ? o.heads[i] : '') + '<button class="pz-btn" type="button" data-w="' + i + '" data-d="1" aria-label="Rad ' + (i + 1) + ' weiterdrehen"' + (i === 0 ? ' data-focus' : '') + '><svg class="i"><use href="#i-up"/></svg></button>' +
+        '<div class="wheel-face' + (o.symbols ? ' sym' : '') + '" id="wf' + i + '" role="img" aria-label="Rad ' + (i + 1) + ': ' + LB(i, pos[i]) + '">' + R(i, pos[i]) + '</div>' +
         '<button class="pz-btn" type="button" data-w="' + i + '" data-d="-1" aria-label="Rad ' + (i + 1) + ' zurückdrehen"><svg class="i"><use href="#i-down"/></svg></button></div>';
     }
     html += '</div><div class="pz-status" aria-live="polite"></div></div>';
@@ -784,7 +1225,7 @@
           var btn = e.target.closest('[data-w]'); if (!btn || btn.disabled) return;
           var i = +btn.getAttribute('data-w'), d = +btn.getAttribute('data-d');
           pos[i] = (pos[i] + d + o.n) % o.n; save();
-          var f = $('#wf' + i, b); f.innerHTML = o.render(pos[i]); f.setAttribute('aria-label', 'Rad ' + (i + 1) + ': ' + o.label(pos[i]));
+          var f = $('#wf' + i, b); f.innerHTML = R(i, pos[i]); f.setAttribute('aria-label', 'Rad ' + (i + 1) + ': ' + LB(i, pos[i]));
           f.classList.remove('tick'); void f.offsetWidth; f.classList.add('tick');
           tone(900 + i * 80, 0.03, 'square', 0.04);
           if (o.onTurn) o.onTurn();
@@ -878,12 +1319,12 @@
   /* ---------- Tür öffnen / Raum geschafft ---------- */
   function openDoor(flag) {
     S.f[flag] = true; save(); update(); sfx.open();
-    say(S.room < 2 ? 'Die Tür schwingt auf!' : 'Die Luke dreht sich und öffnet sich. Frische Morgenluft strömt herein!');
+    say(flag === 'door3' ? 'Die Luke dreht sich und öffnet sich. Frische Morgenluft strömt herein!' : flag === 'doorU' ? 'Das Zifferblatt schwingt zur Seite – dahinter führt eine Treppe nach oben!' : flag === 'doorW' ? 'Der Sensor leuchtet grün – die Panzertür fährt auf!' : 'Die Tür schwingt auf!');
     setTimeout(function () { roomDone(); }, 1200);
   }
   function fmt(ms) { var s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function starSvg(on) { return '<svg viewBox="0 0 24 24" class="' + (on ? 'on' : '') + '"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9Z" fill="' + (on ? 'url(#st-g)' : '#3a2f4d') + '" stroke="' + (on ? '#8a560f' : '#5a4a70') + '" stroke-width="1.2" stroke-linejoin="round"/>' + (on ? '<path d="M9 8.6 12 4.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>' : '') + '</svg>'; }
-  function starsFor(ms, hints) { var m = ms / 60000; if (m <= 15 && hints <= 1) return 3; if (m <= 30 && hints <= 4) return 2; return 1; }
+  function starsFor(ms, hints) { var m = ms / 60000; if (m <= 25 && hints <= 2) return 3; if (m <= 50 && hints <= 8) return 2; return 1; }
   function roomDone() {
     playing = false;
     sel = null; renderInv();
@@ -901,7 +1342,7 @@
   function nextRoom() {
     el.fade.classList.add('on');
     setTimeout(function () {
-      S.room++; S.roomStart = S.t; S.inv = []; sel = null; S.hk = ''; S.hl = 0; save();
+      S.room++; S.roomStart = S.t; S.inv = []; sel = null; S.hk = ''; S.hl = 0; unlock(S.room); save();
       renderRoom(true); renderInv(); say(ROOMS[S.room].intro);
       el.fade.classList.remove('on'); playing = true;
     }, 650);
@@ -911,16 +1352,18 @@
     sfx.win();
     var stars = starsFor(S.t, S.h);
     var best = store.get(KEY_BEST);
-    var isBest = !best || S.t < best.t;
-    if (isBest) store.set(KEY_BEST, { t: S.t, h: S.h, s: stars });
-    store.del(KEY_SAVE);
+    var isBest = !S.practice && (!best || best.v !== 2 || S.t < best.t);
+    if (isBest) store.set(KEY_BEST, { v: 2, t: S.t, h: S.h, s: stars });
+    if (!S.practice) store.del(KEY_SAVE);
+    if (!best || best.v !== 2) best = null;
     openModal('Du bist entkommen!', '<div class="result"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="st-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f0b94a"/><stop offset="1" stop-color="#c47a12"/></linearGradient></defs></svg>' +
       '<p>Die Luke öffnet sich auf ein Dach im Morgenrot. Dort sitzt Professor Klee mit einer Tasse Tee: „Na endlich! Ich wollte nur testen, ob jemand mein Haus knacken kann.“</p>' +
       '<div class="stars" role="img" aria-label="' + stars + ' von 3 Sternen">' + [1, 2, 3].map(function (i) { return starSvg(i <= stars); }).join('') + '</div>' +
       '<div class="stats"><div class="stat"><small>Gesamtzeit</small><strong>' + fmt(S.t) + '</strong></div><div class="stat"><small>Tipps benutzt</small><strong>' + S.h + '</strong></div>' +
-      '<div class="stat"><small>Bestzeit</small><strong>' + fmt(isBest ? S.t : best.t) + '</strong></div></div>' +
+      (S.practice ? '' : '<div class="stat"><small>Bestzeit</small><strong>' + fmt(isBest ? S.t : best.t) + '</strong></div>') + '</div>' +
       (isBest ? '<p style="color:var(--brass-1)">Neue Bestzeit!</p>' : '') +
-      '<p><small>3 Sterne: unter 15 Minuten und höchstens 1 Tipp. 2 Sterne: unter 30 Minuten und höchstens 4 Tipps.</small></p>' +
+      (S.practice ? '<p>Das war eine Übungsrunde ab Raum ' + (S.startRoom + 1) + ' – sie zählt nicht für die Bestzeit.</p>' : '') +
+      '<p><small>3 Sterne: unter 25 Minuten und höchstens 2 Tipps. 2 Sterne: unter 50 Minuten und höchstens 8 Tipps.</small></p>' +
       '<div class="acts"><button class="btn primary" type="button" data-again data-focus><svg class="i"><use href="#i-restart"/></svg><span>Nochmal spielen</span></button>' +
       '<a class="btn" href="' + COLLECTION + '"><svg class="i"><use href="#i-grid"/></svg><span>Zur Spielesammlung</span></a></div></div>', {
       noClose: true,
@@ -1103,12 +1546,266 @@
         return;
     }
   }
-  var ACTS = [act1, act2, act3];
+  /* ---------- Rätsel: Laser ---------- */
+  function laserPuzzle() {
+    var st = S.p.mirrors || (S.p.mirrors = MIRROR_START.slice());
+    var html = '<div class="pz"><p>Ein Laser, fünf drehbare Spiegel. Tippe einen Spiegel an, um ihn zu drehen. Lenke den Strahl in den Sensor oben rechts.</p>' +
+      '<div class="laser-wrap"></div><div class="pz-status" aria-live="polite"></div></div>';
+    function paint(b, focusIdx) {
+      var L = laserSvg(st, true, true);
+      $('.laser-wrap', b).innerHTML = L.svg;
+      if (focusIdx != null) { var m = $('[data-m="' + focusIdx + '"]', b); if (m) m.focus(); }
+      return L.hit;
+    }
+    openModal('Lasertisch', html, {
+      onOpen: function (b) {
+        paint(b);
+        function toggle(n) {
+          if (b.dataset.done) return;
+          var i = +n.getAttribute('data-m'); st[i] ^= 1; save();
+          tone(700 + i * 90, 0.06, 'triangle', 0.08);
+          if (paint(b, i)) { b.dataset.done = '1'; solved('Treffer! Der Sensor leuchtet grün.', function () { openDoor('doorW'); }); }
+        }
+        b.addEventListener('click', function (e) { var n = e.target.closest('[data-m]'); if (n) toggle(n); });
+        b.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var n = e.target.closest('[data-m]'); if (n) { e.preventDefault(); toggle(n); } });
+        setTimeout(function () { var m = $('[data-m]', b); if (m) m.focus(); }, 60);
+      }
+    });
+  }
+
+  /* ---------- Rätsel: Schiebepuzzle ---------- */
+  function slidePuzzle() {
+    var sl = S.p.slide || (S.p.slide = SLIDE_START.slice());
+    var html = '<div class="pz"><p>Ein Holzbild aus neun Feldern – eins fehlt. Tippe ein Teil neben der Lücke an, um es zu verschieben. Die kleinen Zahlen zeigen, wo jedes Teil hingehört.</p>' +
+      '<div class="slide"></div><div class="pz-status" aria-live="polite"></div></div>';
+    function paint(b, focusPos) {
+      var g = $('.slide', b), h = '';
+      for (var k = 0; k < 9; k++) {
+        var t = sl[k];
+        if (t === 8) h += '<button type="button" class="tile empty" data-s="' + k + '" aria-label="Lücke" disabled></button>';
+        else h += '<button type="button" class="tile" data-s="' + k + '" aria-label="Teil ' + (t + 1) + '">' + tileSvg(t, true) + '</button>';
+      }
+      g.innerHTML = h;
+      if (focusPos != null) { var f = $('[data-s="' + focusPos + '"]', b); if (f && !f.disabled) f.focus(); else { var a = $('.tile:not(.empty)', b); if (a) a.focus(); } }
+    }
+    function done() { for (var k = 0; k < 8; k++) if (sl[k] !== k) return false; return true; }
+    openModal('Holzbild', html, {
+      onOpen: function (b) {
+        paint(b);
+        setTimeout(function () { var a = $('.tile:not(.empty)', b); if (a) a.focus(); }, 60);
+        b.addEventListener('click', function (e) {
+          var n = e.target.closest('[data-s]'); if (!n || n.disabled || b.dataset.done) return;
+          var k = +n.getAttribute('data-s'), e8 = sl.indexOf(8);
+          var adj = (Math.abs(k - e8) === 3) || (Math.abs(k - e8) === 1 && Math.floor(k / 3) === Math.floor(e8 / 3));
+          if (!adj) { sfx.err(); return; }
+          sl[e8] = sl[k]; sl[k] = 8; save();
+          tone(300 + Math.random() * 60, 0.06, 'triangle', 0.08);
+          paint(b, e8);
+          syncSlide();
+          if (done()) {
+            b.dataset.done = '1';
+            $('.slide', b).innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (t) { return '<span class="tile">' + tileSvg(t, false) + '</span>'; }).join('');
+            solved('Die Eule ist vollständig! Unten springt ein Fach auf.', function () {
+              S.f.mosaic = true; save(); update(); syncSlide(); sfx.open(); give('aufzieh');
+              say('Unter dem Holzbild öffnet sich ein kleines Fach. Darin liegt ein Aufziehschlüssel mit Flügelgriff.');
+            });
+          }
+        });
+      }
+    });
+  }
+  function syncSlide() { var g = $('#stage .slide-mini'); if (g) g.innerHTML = slideMini(S.p.slide || SLIDE_START); }
+  function syncKnobs() { $$('#stage .knob').forEach(function (g) { var i = +g.getAttribute('data-k'); g.innerHTML = knobSvg(S.p.stove[i], 556 + i * 56, 478, 13); }); }
+  function syncFridge() {
+    var g = $('#stage .fridge-letters'); if (!g) return;
+    g.innerHTML = S.p.fridge.map(function (v, i) { return '<rect x="' + (126 + i * 19) + '" y="302" width="16" height="22" rx="3" fill="#11151b"/><text x="' + (134 + i * 19) + '" y="319" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="15" fill="#ffe3a1">' + LETTERS[v] + '</text>'; }).join('');
+  }
+  function syncClock() { var g = $('#stage .big-hands'); if (g) g.innerHTML = clockHands(S.p.clock[0] + 1, S.p.clock[1] * 5, 900, 330, 146); }
+  function cuckoo(times) {
+    var bird = $('#stage .cuckoo-bird'), door = $('#stage .cuckoo-door');
+    for (var i = 0; i < times; i++) {
+      (function (i) {
+        setTimeout(function () {
+          if (bird) bird.style.opacity = '1'; if (door) door.style.opacity = '0';
+          tone(784, 0.22, 'sine', 0.16); tone(622, 0.3, 'sine', 0.16, 0.24);
+          setTimeout(function () { if (bird) bird.style.opacity = '0'; if (door) door.style.opacity = '1'; }, 520);
+        }, i * 800);
+      })(i);
+    }
+  }
+
+  /* ---------- Aktionen: Küche ---------- */
+  function actK(id) {
+    var f = S.f;
+    switch (id) {
+      case 'wandK':
+        if (sel) return useFail();
+        say('Warme Küchenwände, es riecht nach Zimt und angebranntem Toast.'); return;
+      case 'gewuerz':
+        if (sel) return useFail();
+        addNote('gewuerz'); sfx.look();
+        openModal('Gewürzregal', '<p>Acht Gläser mit Buchstaben. Auf vier Deckeln stehen kleine Zahlen.</p>' + closeGewuerz());
+        say('Vier Gläser haben Nummern auf dem Deckel. Notiert.'); return;
+      case 'buch':
+        if (sel) return useFail();
+        addNote('rezept'); sfx.look();
+        openModal('Kochbuch', '<p>Ein Rezept mit Bleistift-Notizen. Daneben sind vier Herdknöpfe gezeichnet.</p>' + closeRezept());
+        say('Ein Rezept zum Eis-Schmelzen – mit einer Zeichnung der Herdknöpfe. Notiert.'); return;
+      case 'kuehl':
+        if (sel) return useFail();
+        if (f.fridge) { say('Der Kühlschrank ist offen. Milch, Käse, Gurken – nichts Nützliches mehr.'); return; }
+        sfx.look();
+        wheels({
+          key: 'fridge', count: 4, n: LETTERS.length, title: 'Buchstabenschloss',
+          intro: 'Der Kühlschrank ist mit einem Schloss aus vier Buchstabenrädern gesichert.',
+          render: function (v) { return LETTERS[v]; }, label: function (v) { return LETTERS[v]; },
+          solution: [3, 0, 4, 8], okMsg: 'K-A-L-T – das Schloss springt auf!',
+          onTurn: syncFridge,
+          done: function () { f.fridge = true; save(); update(); sfx.open(); give('eisblock'); say('Eisige Luft! Im Gefrierfach liegt ein Eisblock – und darin ist ein Schlüssel eingefroren.'); }
+        });
+        return;
+      case 'herd':
+        if (sel === 'eisblock') {
+          take('eisblock'); f.iceInPot = true; save(); update();
+          if (f.stove) { meltIce(); } else { sfx.click(); say('Du legst den Eisblock in den Topf. Jetzt müsste der Herd nur noch heiß werden.'); }
+          return;
+        }
+        if (sel) return useFail();
+        if (f.stove) { say(f.melted ? 'Der Herd ist heiß. Im Topf blubbert nur noch Wasser.' : 'Der Herd ist heiß. Der Topf ist leer.'); return; }
+        sfx.look();
+        wheels({
+          key: 'stove', count: 4, n: 4, title: 'Herdknöpfe',
+          intro: 'Vier Drehknöpfe. Eine Sicherung lässt den Herd nur in einer bestimmten Stellung angehen.',
+          render: knobFace, label: function (v) { return KNOB_LBL[v]; },
+          solution: STOVE_SOL, okMsg: 'Wusch – die Flammen gehen an!',
+          onTurn: syncKnobs,
+          done: function () { f.stove = true; save(); update(); if (f.iceInPot) meltIce(); else say('Der Herd brennt. Der Topf darauf ist leer und wird schnell heiß.'); }
+        });
+        return;
+      case 'tuerK':
+        if (sel === 'schluessel') { take('schluessel'); openDoor('doorK'); return; }
+        if (sel) return useFail();
+        say('Die Tür hat ein großes, altmodisches Schlüsselloch.'); sfx.look(); return;
+    }
+  }
+  function meltIce() {
+    sfx.water();
+    say('Das Eis zischt und schmilzt im heißen Topf … übrig bleibt ein glänzender Schlüssel!');
+    setTimeout(function () { S.f.melted = true; save(); update(); give('schluessel'); }, 900);
+  }
+
+  /* ---------- Aktionen: Werkstatt ---------- */
+  function actW(id) {
+    var f = S.f;
+    switch (id) {
+      case 'wandW':
+        if (sel) return useFail();
+        say(f.power ? 'Ziegelwände, Rohre, Werkzeug. Hier wurde viel gebastelt.' : 'Es ist dämmrig. Nur ein rotes Warnlicht am Sicherungskasten blinkt.'); return;
+      case 'poster':
+        if (sel) return useFail();
+        addNote('kabel'); sfx.look();
+        openModal('Kabelplan', '<p>Ein Plakat mit einer Anleitung: Welches Kabel gehört an welches Symbol?</p><div class="note-paper" style="transform:none">' +
+          WIRE_PLAN.map(function (w) { var c = WIRES.filter(function (x) { return x.n === w[0]; })[0].c; return '<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><span style="display:inline-block;width:60px;height:10px;border-radius:5px;background:' + c + '"></span><span style="min-width:4em">' + w[0] + '</span><span style="width:30px;height:30px;color:#3b2a1a">' + symSvg(w[1], '#3b2a1a') + '</span>' + SYM_NAME[w[1]] + '</div>'; }).join('') + '</div>');
+        say('Der Kabelplan: Rot zum Dreieck, Gelb zum Stern, Grün zum Quadrat, Blau zum Kreis. Notiert.'); return;
+      case 'kasten':
+        if (sel) return useFail();
+        if (f.power) { say('Der Strom fließt. Das grüne Lämpchen leuchtet.'); return; }
+        sfx.look();
+        wheels({
+          key: 'wires', count: 4, n: WIRES.length, symbols: true, title: 'Sicherungskasten',
+          intro: 'Vier Buchsen mit Symbolen. Stecke an jede das passende Kabel.',
+          heads: SOCKETS.map(function (s) { return '<span class="whead">' + symSvg(s, '#ffe3a1') + '<small>' + SYM_NAME[s] + '</small></span>'; }),
+          render: wireFace, label: function (v) { return 'Kabel ' + WIRES[v].n; },
+          solution: WIRE_SOL, okMsg: 'Bzzzt – Strom ist da!',
+          done: function () {
+            f.power = true; save(); update(); sfx.open();
+            say('Die Lampen flackern auf! Irgendwo klackt es – der Spind rechts ist aufgesprungen.');
+          }
+        });
+        return;
+      case 'spind':
+        if (sel) return useFail();
+        if (!f.power) { say('Ein Spind mit Elektroschloss. Ohne Strom tut sich da nichts.'); sfx.look(); return; }
+        if (!f.mirrorTaken) { f.mirrorTaken = true; save(); update(); give('spiegel'); say('Im Spind steht ein kleiner Spiegel auf einem Fuß. Du nimmst ihn mit.'); return; }
+        say('Der Spind ist leer. Nur ein alter Kittel hängt darin.'); return;
+      case 'laser':
+        if (sel === 'spiegel') { take('spiegel'); f.mirrorPlaced = true; save(); update(); sfx.ok(); say('Der Spiegel passt genau in die leere Halterung auf dem Lasertisch.'); return; }
+        if (sel) return useFail();
+        if (!f.mirrorPlaced) { say('Ein Lasertisch mit Spiegeln. Eine Halterung ist leer – da fehlt ein Spiegel.'); sfx.look(); return; }
+        if (!f.power) { say('Der Laser hat keinen Strom.'); sfx.err(); return; }
+        if (f.doorW) { say('Der Strahl trifft den Sensor.'); return; }
+        sfx.look(); laserPuzzle(); return;
+      case 'tuerW':
+        if (sel) return useFail();
+        say('Eine Panzertür ohne Griff. Oben sitzt ein Lichtsensor – der Laser muss ihn treffen.'); sfx.look(); return;
+    }
+  }
+
+  /* ---------- Aktionen: Uhrenkammer ---------- */
+  function actU(id) {
+    var f = S.f;
+    switch (id) {
+      case 'wandU':
+        if (sel) return useFail();
+        say('Überall tickt es. Hunderte Uhren – und keine zeigt dieselbe Zeit.'); return;
+      case 'kuckuck':
+        if (sel) return useFail();
+        f.cuckoo = true; save(); addNote('kuckuck');
+        cuckoo(3);
+        say('Die Kuckucksuhr ruft: Kuckuck! Kuckuck! Kuckuck! Ihr großer Zeiger steht auf der Neun. Notiert.'); return;
+      case 'mosaik':
+        if (sel) return useFail();
+        if (f.mosaic) { say('Das Eulenbild ist vollständig. Das Fach darunter ist leer.'); return; }
+        sfx.look(); slidePuzzle(); return;
+      case 'uhrgross':
+        if (!f.wound) {
+          if (sel === 'aufzieh') { take('aufzieh'); f.wound = true; save(); update(); sfx.ok(); say('Du ziehst die große Uhr auf. Ratsch, ratsch – jetzt lassen sich die Zeiger bewegen!'); return; }
+          if (sel) return useFail();
+          say('Eine riesige Wanduhr. Sie steht still, die Zeiger rühren sich nicht. Unten ist ein Loch zum Aufziehen.'); sfx.look(); return;
+        }
+        if (sel) return useFail();
+        sfx.look();
+        wheels({
+          key: 'clock', count: 2, n: 12, start: [11, 0], title: 'Große Wanduhr',
+          intro: 'Die Uhr ist aufgezogen. Stelle die Zeiger.',
+          heads: ['<span class="whead"><small>Stunde</small></span>', '<span class="whead"><small>Minute</small></span>'],
+          render: function (v) { return ''; }, label: function (v) { return ''; },
+          faces: [function (v) { return String(v + 1); }, function (v) { return String(v * 5).padStart(2, '0'); }],
+          solution: [2, 9], okMsg: 'Dong … dong … dong! Das Zifferblatt bewegt sich!',
+          onTurn: syncClock,
+          done: function () { openDoor('doorU'); }
+        });
+        return;
+    }
+  }
+
+  /* ---------- Tipps: neue Räume ---------- */
+  function hintNew(rk) {
+    var f = S.f, seen = function (k) { return S.notes.indexOf(k) >= 0; };
+    if (rk === 'kueche') {
+      if (!f.fridge) return seen('gewuerz') ? ['fridge2', 'Die Zahlen auf den Deckeln geben die Reihenfolge der Buchstaben vor.', 'Stelle das Kühlschrankschloss auf K – A – L – T.'] : ['fridge', 'Das Kühlschrankschloss will ein Wort aus vier Buchstaben. Sieh dir das Gewürzregal an.', 'Die nummerierten Gläser ergeben KALT. Stelle das Schloss auf K – A – L – T.'];
+      if (!f.stove) return seen('rezept') ? ['stove2', 'Die Zeichnung im Kochbuch zeigt, wie die Herdknöpfe stehen müssen.', 'Stelle die Herdknöpfe von links nach rechts auf 3 – aus – 2 – 1.'] : ['stove', 'Der Herd hat eine Sicherung. Im Kochbuch steht, wie man ihn einschaltet.', 'Stelle die Herdknöpfe von links nach rechts auf 3 – aus – 2 – 1.'];
+      if (!f.melted) return ['melt', 'Ein Schlüssel im Eis? Wärme hilft.', 'Wähle den Eisblock und tippe auf den Topf auf dem Herd.'];
+      return ['doorK', 'Jetzt hast du einen Schlüssel.', 'Wähle den Schlüssel und tippe auf die Tür.'];
+    }
+    if (rk === 'werk') {
+      if (!f.power) return ['power', 'Der Sicherungskasten hat lose Kabel. An der Wand hängt ein Plan.', 'Stecke die Kabel so: Stern = Gelb, Kreis = Blau, Dreieck = Rot, Quadrat = Grün.'];
+      if (!f.mirrorTaken) return ['spind', 'Mit Strom springt etwas auf.', 'Der Spind rechts ist jetzt offen. Tippe ihn an und nimm den Spiegel.'];
+      if (!f.mirrorPlaced) return ['place', 'Auf dem Lasertisch fehlt ein Spiegel.', 'Wähle den Spiegel und tippe auf den Lasertisch.'];
+      return ['beam', 'Lenke den Laserstrahl in den Sensor oben rechts.', 'Der Strahl soll nach rechts, dann in der mittleren Spalte nach unten, in der untersten Reihe nach rechts und am Ende nach oben laufen. Drehe die drei Spiegel auf diesem Weg passend.'];
+    }
+    if (!f.mosaic) return ['mosaic', 'Das Holzbild an der Wand ist ein Schiebepuzzle.', 'Schiebe die Teile, bis die Zahlen so liegen: 1 2 3 / 4 5 6 / 7 8 und die Lücke unten rechts ist.'];
+    if (!f.wound) return ['wound', 'Die große Uhr steht still.', 'Wähle den Aufziehschlüssel und tippe auf die große Uhr.'];
+    if (!f.cuckoo) return ['cuckoo', 'Die Kuckucksuhr weiß, wie spät es sein muss.', 'Tippe die Kuckucksuhr an und zähle die Rufe.'];
+    return ['clock', 'Stelle die große Uhr auf die Zeit, die die Kuckucksuhr verrät.', 'Drei Rufe = 3 Uhr, großer Zeiger auf der 9 = 45 Minuten. Stelle 3:45 ein.'];
+  }
+
 
   /* ================= Tipps ================= */
   function hintFor() {
-    var f = S.f;
-    if (S.room === 0) {
+    var f = S.f, rk = ROOMS[S.room].key;
+    if (rk === 'kueche' || rk === 'werk' || rk === 'uhr') return hintNew(rk);
+    if (rk === 'arbeit') {
       if (!f.painting) return ['bild', 'Bilder hängen selten ohne Grund schief …', 'Tippe auf das Gemälde mit dem Leuchtturm.'];
       if (!f.drawer) return ['drawer', 'Der Zettel nennt drei Farben. Im Bücherregal stehen drei bunte Bücher mit Zahlen.', 'Die Schublade öffnest du mit 7 – 3 – 9 (Rot, Blau, Grün).'];
       if (!has('uvlampe2') && !f.uvOn) {
@@ -1121,7 +1818,7 @@
       }
       return ['door', 'Die leuchtenden Ziffern sind ein Code.', 'Tippe 2815 in das Tastenfeld rechts neben der Tür.'];
     }
-    if (S.room === 1) {
+    if (rk === 'labor') {
       if (!f.cab) return ['cab', 'Der Schrank hat ein Feld mit neun Lämpchen. Alle sollen leuchten.', 'Tippe die drei dunklen Lämpchen an: oben links, Mitte, unten rechts.'];
       if (!f.bloom) {
         if (has('kanne')) return ['fill', 'Die Gießkanne ist leer.', 'Benutze die Gießkanne mit dem Wasserhahn an der Spüle.'];
@@ -1152,7 +1849,7 @@
   function activate(node) {
     if (!playing || !el.wrap.hidden) return;
     var id = node.getAttribute('data-hs');
-    ACTS[S.room](id);
+    ROOMS[S.room].act(id);
     save();
   }
   el.stage.addEventListener('click', function (e) {
@@ -1216,10 +1913,13 @@
     renderRoom(true); renderInv();
     el.notesBadge.hidden = !S.notes.length; el.notesBadge.textContent = String(S.notes.length);
     say(ROOMS[S.room].intro);
+    unlock(S.room);
     playing = true;
   }
-  function startNew() {
-    S = fresh(); sel = null; save();
+  function startNew(from) {
+    S = fresh(); sel = null;
+    if (from) { S.room = from; S.practice = true; S.startRoom = from; }
+    save();
     el.fade.classList.add('on');
     setTimeout(function () { enterGame(); el.fade.classList.remove('on'); }, 500);
     actx();
@@ -1236,23 +1936,41 @@
     } else startNew();
   });
   $('#btnContinue').addEventListener('click', function () {
-    S = store.get(KEY_SAVE); sel = null;
+    S = migrate(store.get(KEY_SAVE)); sel = null;
     if (!S) { startNew(); return; }
-    S.p = S.p || {}; S.notes = S.notes || [];
     actx(); enterGame();
   });
   (function initTitle() {
-    var saved = store.get(KEY_SAVE);
-    if (saved && saved.v === 1 && !saved.done) {
+    var saved = migrate(store.get(KEY_SAVE));
+    if (saved && !saved.done && saved.room > unlocked()) store.set(KEY_UNLOCK, saved.room);
+    if (saved && !saved.done) {
       $('#btnContinue').hidden = false;
       $('#continueLbl').textContent = 'Weiterspielen (Raum ' + (saved.room + 1) + ', ' + fmt(saved.t) + ')';
       $('#btnNew').classList.remove('primary');
       $('#btnContinue').setAttribute('data-focus', '');
     } else { $('#btnNew').classList.add('primary'); }
     var best = store.get(KEY_BEST);
-    if (best) { $('#bestLine').hidden = false; $('#bestLine').textContent = 'Deine Bestzeit: ' + fmt(best.t) + ' mit ' + best.h + (best.h === 1 ? ' Tipp' : ' Tipps'); }
+    if (best && best.v === 2) { $('#bestLine').hidden = false; $('#bestLine').textContent = 'Deine Bestzeit für alle 6 Räume: ' + fmt(best.t) + ' mit ' + best.h + (best.h === 1 ? ' Tipp' : ' Tipps'); }
     applyOpts();
+    renderLevels();
   })();
+
+  /* Level-Auswahl */
+  function renderLevels() {
+    var u = unlocked();
+    $('#levels').innerHTML = ROOMS.map(function (R, i) {
+      var open = i <= u;
+      return '<li><button type="button" class="lvl' + (open ? '' : ' locked') + '" data-lvl="' + i + '"' + (open ? '' : ' disabled') + ' aria-label="Raum ' + (i + 1) + ': ' + (open ? R.name : 'noch gesperrt') + '">' +
+        '<b>' + (i + 1) + '</b><span>' + (open ? R.name : 'Gesperrt') + '</span>' + (open ? '' : '<svg class="i"><use href="#i-lock"/></svg>') + '</button></li>';
+    }).join('');
+  }
+  $('#levels').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lvl]'); if (!b || b.disabled) return;
+    var i = +b.getAttribute('data-lvl');
+    sfx.click();
+    if (i === 0) { $('#btnNew').click(); return; }
+    startNew(i);
+  });
 
   /* Zeit */
   var lastTick = performance.now(), saveAcc = 0;

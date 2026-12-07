@@ -1,7 +1,7 @@
 # Das Erfinderhaus – Escape Room
 
 Ein Escape-Room-Spiel im Browser: Professor Quirin Klee ist verschwunden, und du bist in seinem Haus eingeschlossen.
-Löse die Rätsel in drei Räumen und finde den Weg nach draußen.
+Löse die Rätsel in sechs Räumen und finde den Weg nach draußen.
 
 Spielen: <https://bzjrdt2rzb-maker.github.io/Nr8-Spiel/>
 Teil der [Spielesammlung](https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/).
@@ -10,7 +10,13 @@ Teil der [Spielesammlung](https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/
 
 1. **Arbeitszimmer** – Gemälde, Bücherregal, Zahlenschloss, UV-Lampe und ein Tastenfeld
 2. **Gewächshaus-Labor** – Lichterfeld, Gießkanne, Riesenknospe und eine Maschine mit Drehscheiben
-3. **Sternwarte** – Glockenspiel, Fernrohr und eine Luke mit Symbol-Ringen
+3. **Küche** – Buchstabenschloss am Kühlschrank, Herdknöpfe nach Rezept und ein Schlüssel im Eisblock
+4. **Werkstatt** – Kabel nach Plan stecken, Spiegel finden und einen Laserstrahl zum Sensor lenken
+5. **Uhrenkammer** – Schiebepuzzle, Kuckucksuhr und eine riesige Wanduhr, deren Zeiger man stellen muss
+6. **Sternwarte** – Glockenspiel, Fernrohr und eine Luke mit Symbol-Ringen (Finale)
+
+Auf dem Startbildschirm zeigt die Raum-Übersicht, welche Räume schon freigeschaltet sind.
+Freigeschaltete Räume lassen sich einzeln als Übung spielen (zählt nicht für die Bestzeit).
 
 ## Bedienung
 
