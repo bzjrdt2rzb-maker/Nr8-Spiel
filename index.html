@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Das Erfinderhaus – Escape Room</title>
+  <meta name="description" content="Ein Escape-Room-Spiel: Entkomme aus drei Räumen im Haus eines verschwundenen Erfinders. Rätsel lösen, Gegenstände kombinieren, Codes knacken.">
+  <meta name="theme-color" content="#151021">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@600;700;800;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Symbole (24er-Raster, 2px Strich, currentColor) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="m17 9 5 6M22 9l-5 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12.2-7.4a1 1 0 0 0 0-1.8L8.5 3.7A1 1 0 0 0 7 4.6Z"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-6a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v5M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.6 14.6a1.6 1.6 0 0 1 2.5-2L8 15"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2.5"/><path d="M18 11v2"/></symbol>
+    <symbol id="i-motion" viewBox="0 0 24 24"><path d="M4 12h3l2-5 4 10 2-5h5"/></symbol>
+  </svg>
+
+  <div id="app" class="app">
+    <!-- HUD -->
+    <header class="hud" id="hud" hidden>
+      <a class="hbtn" href="https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/" aria-label="Zurück zur Spielesammlung" title="Zur Spielesammlung"><svg class="i"><use href="#i-grid"/></svg></a>
+      <div class="room-title">
+        <span class="room-no" id="roomNo">Raum 1 / 3</span>
+        <strong id="roomName">Arbeitszimmer</strong>
+      </div>
+      <div class="timer" aria-label="Verstrichene Zeit"><svg class="i"><use href="#i-clock"/></svg><span id="timer">00:00</span></div>
+      <div class="hud-actions">
+        <button class="hbtn" id="btnReveal" type="button" aria-label="Alle Stellen kurz anzeigen" title="Stellen zeigen"><svg class="i"><use href="#i-eye"/></svg></button>
+        <button class="hbtn" id="btnNotes" type="button" aria-label="Notizbuch öffnen" title="Notizbuch"><svg class="i"><use href="#i-book"/></svg><b class="badge" id="notesBadge" hidden></b></button>
+        <button class="hbtn hint" id="btnHint" type="button" aria-label="Tipp anzeigen" title="Tipp"><svg class="i"><use href="#i-bulb"/></svg><span class="lbl">Tipp</span></button>
+        <button class="hbtn" id="btnMenu" type="button" aria-label="Menü öffnen" title="Menü"><svg class="i"><use href="#i-menu"/></svg></button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" aria-label="Raum"></main>
+
+    <footer class="bottom" id="bottom" hidden>
+      <p class="narrator" id="narrator" aria-live="polite"></p>
+      <div class="inv" id="inv" role="toolbar" aria-label="Inventar"></div>
+    </footer>
+
+    <!-- Titelbildschirm -->
+    <section class="screen title-screen" id="titleScreen">
+      <div class="title-art" id="titleArt" aria-hidden="true"></div>
+      <div class="title-card">
+        <p class="eyebrow">Escape Room</p>
+        <h1 class="game-title">Das <span>Erfinderhaus</span></h1>
+        <p class="story">Professor Quirin Klee ist verschwunden. Du betrittst sein Haus, um nach ihm zu sehen – und hinter dir fällt die Tür ins Schloss. Drei Räume, voller Rätsel. Findest du den Weg nach draußen?</p>
+        <div class="title-actions">
+          <button class="btn primary" id="btnContinue" type="button" hidden><svg class="i"><use href="#i-play"/></svg><span id="continueLbl">Weiterspielen</span></button>
+          <button class="btn" id="btnNew" type="button"><svg class="i"><use href="#i-play"/></svg><span>Neues Spiel</span></button>
+        </div>
+        <ul class="howto">
+          <li><svg class="i"><use href="#i-hand"/></svg>Tippe Dinge im Raum an, um sie zu untersuchen.</li>
+          <li><svg class="i"><use href="#i-key"/></svg>Wähle einen Gegenstand unten aus und tippe dann auf die Stelle, wo du ihn benutzen willst.</li>
+          <li><svg class="i"><use href="#i-bulb"/></svg>Festgefahren? Der Tipp-Knopf hilft – kostet aber Sterne.</li>
+        </ul>
+        <p class="best" id="bestLine" hidden></p>
+        <a class="back-link" href="https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/"><svg class="i"><use href="#i-back"/></svg>Zur Spielesammlung</a>
+      </div>
+    </section>
+
+    <!-- Modal (Nahansicht, Notizen, Menü) -->
+    <div class="modal-wrap" id="modalWrap" hidden>
+      <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <h2 id="modalTitle">Titel</h2>
+          <button class="hbtn" id="modalClose" type="button" aria-label="Schließen"><svg class="i"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <div class="fade" id="fade" aria-hidden="true"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

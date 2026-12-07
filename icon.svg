@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2560"/><stop offset="1" stop-color="#0d0a16"/></linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#40240f"/><stop offset=".5" stop-color="#7a4a26"/><stop offset="1" stop-color="#3a200d"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c8"/><stop offset="1" stop-color="#f0b94a"/></linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset=".5" stop-color="#e9b949"/><stop offset="1" stop-color="#8a560f"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="290" r="220" fill="url(#glow)"/>
+  <path d="M150 440V180a106 106 0 0 1 212 0v260Z" fill="#1a0f08"/>
+  <path d="M166 440V184a90 90 0 0 1 180 0v256Z" fill="url(#light)"/>
+  <path d="M166 184a90 90 0 0 1 60-85v341l-60-0Z" fill="url(#door)"/>
+  <path d="M226 99v341" stroke="#24130a" stroke-width="6"/>
+  <circle cx="208" cy="300" r="12" fill="url(#brass)"/>
+  <g transform="translate(300 330)"><circle r="44" fill="url(#brass)" stroke="#6b3d08" stroke-width="6"/><circle cx="0" cy="-8" r="12" fill="#2a1a08"/><path d="M-7 0h14l6 26h-26Z" fill="#2a1a08"/></g>
+  <rect x="120" y="436" width="272" height="16" rx="8" fill="#e9b949"/>
+</svg>
