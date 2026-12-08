@@ -302,6 +302,8 @@ body.using .hs { cursor: crosshair; }
 .pz-status.tipline { color: var(--brass-1); }
 /* Tipps im Rätsel */
 .pz-help { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+.pz-btns { display: flex; gap: var(--s2); justify-content: center; flex-wrap: wrap; }
+.pz:has(.pz-main) > .pz-help .pz-btns { justify-content: flex-start; }
 .pz-tip { color: var(--brass-1); border-color: rgb(240 185 74 / 0.5); }
 .pz-tip .i { color: var(--brass-2); }
 .pz-hint {

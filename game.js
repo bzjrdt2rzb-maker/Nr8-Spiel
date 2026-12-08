@@ -1959,7 +1959,7 @@
     var rot = S.p.pipes || (S.p.pipes = PIPE_START.slice());
     var html = '<div class="pz"><p>Das Öl soll vom Tank (links) zum Motor (rechts) fließen. Tippe ein Rohrstück an, um es zu drehen.</p>' +
       '<div class="pipes"><span class="pipe-in" aria-hidden="true">Tank</span><div class="pipe-grid"></div><span class="pipe-out" aria-hidden="true">Motor</span></div>' +
-      pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
+      pzHelpHtml(true) + '<div class="pz-status" aria-live="polite"></div></div>';
     function paint(b, focusK) {
       var fl = pipeFlow(rot), g = $('.pipe-grid', b), h = '';
       for (var k = 0; k < 12; k++) h += '<button type="button" class="pipe" data-p="' + k + '" aria-label="Rohr ' + (k + 1) + (fl.seen[k] ? ', Öl fließt' : '') + '"><span style="transform:rotate(' + (S.p.pipesA ? S.p.pipesA[k] : rot[k]) * 90 + 'deg)">' + pipeTile(PIPE_BASE[k], !!fl.seen[k]) + '</span></button>';
@@ -1972,6 +1972,7 @@
       onOpen: function (b) {
         if (!S.p.pipesA) S.p.pipesA = rot.slice();
         paint(b);
+        pzReset(b, function () { S.p.pipes = rot = PIPE_START.slice(); S.p.pipesA = rot.slice(); paint(b); renderRoom(null); });
         pzHelp(b, 'pipes', 'Das Öl fließt nur durch Rohre, die sich berühren. Fang links beim Tank an: Welches Rohr muss als Erstes nach links zeigen? Dann folge dem Weg Stück für Stück bis zum Motor rechts in der mittleren Reihe.', function () {
           for (var i = 0; i < PIPE_PATH.length; i++) {
             var P = PIPE_PATH[i], k = P[0] * 4 + P[1];
@@ -2126,7 +2127,7 @@
       '<div class="seq-lamp" aria-hidden="true"><span></span></div>' +
       '<div class="mo-row"><button class="btn small" type="button" data-test><svg class="i"><use href="#i-eye"/></svg><span>Probelauf</span></button>' +
       '<button class="btn small primary" type="button" data-fire><svg class="i"><use href="#i-bulb"/></svg><span>Leuchtfeuer zünden</span></button></div>' +
-      pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
+      pzHelpHtml(true) + '<div class="pz-status" aria-live="polite"></div></div>';
     var busy = false;
     function paint(b) { $$('.seq-sw', b).forEach(function (n, i) { n.innerHTML = '<span class="' + (seq[i] ? 'mo-dash' : 'mo-dot') + '"></span><small>' + (seq[i] ? 'lang' : 'kurz') + '</small>'; n.classList.toggle('long', !!seq[i]); n.setAttribute('aria-label', 'Schalter ' + (i + 1) + ': ' + (seq[i] ? 'lang' : 'kurz')); }); }
     function blink(b, then) {
@@ -2142,6 +2143,7 @@
     openModal('Schaltpult', html, {
       onOpen: function (b) {
         paint(b);
+        pzReset(b, function () { if (busy) return; S.p.seq = seq = [0, 0, 0, 0]; paint(b); syncPult(); });
         pzHelp(b, 'seq', 'Jeder Leuchtturm blinkt in seinem eigenen Muster – das nennt man Kennung. So erkennen Schiffe, welcher Leuchtturm es ist. Frida hat die Kennung vom Möwenfels aufgeschrieben: Schau dir den gelben Zettel an der Linse an.', function () {
           for (var i = 0; i < 4; i++) if (seq[i] !== KENNUNG[i]) return { node: $('[data-q="' + i + '"]', b), text: 'Schalter ' + (i + 1) + ' muss auf ' + (KENNUNG[i] ? 'lang' : 'kurz') + '.' };
           if (!S.f.mantle) return { text: 'Das Muster stimmt! Aber in der Lampe fehlt noch der Glühstrumpf.' };
@@ -2405,9 +2407,18 @@
   /* ---------- Tipps direkt im Rätsel ----------
      Stufe 1: Erklärung / wo der Hinweis steckt. Stufe 2: nächster Zug wird markiert.
      Jede neue Stufe zählt als Tipp (kostet Sterne), weitere Züge zeigen ist dann frei. */
-  function pzHelpHtml() {
-    return '<div class="pz-help"><div class="pz-hint" hidden></div>' +
-      '<button class="btn small pz-tip" type="button" data-pztip><svg class="i"><use href="#i-bulb"/></svg><span>Tipp</span></button></div>';
+  function pzHelpHtml(reset, noTip) {
+    return '<div class="pz-help"><div class="pz-hint" hidden></div><div class="pz-btns">' +
+      (reset ? '<button class="btn small pz-reset" type="button" data-reset><svg class="i"><use href="#i-restart"/></svg><span>Von vorn</span></button>' : '') +
+      (noTip ? '' : '<button class="btn small pz-tip" type="button" data-pztip><svg class="i"><use href="#i-bulb"/></svg><span>Tipp</span></button>') + '</div></div>';
+  }
+  /* Rätsel auf den Anfang zurücksetzen (Knopf „Von vorn“) */
+  function pzReset(b, fn) {
+    b.addEventListener('click', function (e) {
+      var r = e.target.closest('[data-reset]'); if (!r || r.disabled) return;
+      $$('.pz-glow', b).forEach(function (n) { n.classList.remove('pz-glow'); });
+      fn(); save(); sfx.click(); status('Alles wieder wie am Anfang.');
+    });
   }
   function pzHelp(b, key, idea, move) {
     var ph = S.p.ph || (S.p.ph = {}), box = $('.pz-hint', b), btn = $('[data-pztip]', b), lbl = $('span', btn);
@@ -2491,9 +2502,14 @@
         '<div class="wheel-face' + (o.symbols ? ' sym' : '') + '" id="wf' + i + '" role="img" aria-label="Rad ' + (i + 1) + ': ' + LB(i, pos[i]) + '">' + R(i, pos[i]) + '</div>' +
         '<button class="pz-btn" type="button" data-w="' + i + '" data-d="-1" aria-label="Rad ' + (i + 1) + ' zurückdrehen"><svg class="i"><use href="#i-down"/></svg></button></div>';
     }
-    html += '</div>' + (o.idea ? pzHelpHtml() : '') + '<div class="pz-status" aria-live="polite"></div></div>';
+    html += '</div>' + pzHelpHtml(true, !o.idea) + '<div class="pz-status" aria-live="polite"></div></div>';
     openModal(o.title, html, {
       onOpen: function (b) {
+        var start0 = o.start ? o.start.slice() : new Array(o.count).fill(0);
+        pzReset(b, function () {
+          for (var i = 0; i < o.count; i++) { pos[i] = start0[i]; var f = $('#wf' + i, b); f.innerHTML = R(i, pos[i]); f.setAttribute('aria-label', 'Rad ' + (i + 1) + ': ' + LB(i, pos[i])); }
+          if (o.onTurn) o.onTurn();
+        });
         if (o.idea) pzHelp(b, o.key, o.idea, function () {
           for (var i = 0; i < o.count; i++) if (pos[i] !== o.solution[i]) {
             var fw = (o.solution[i] - pos[i] + o.n) % o.n, up = fw <= o.n - fw;
@@ -2556,18 +2572,17 @@
     var L = S.p.lights || (S.p.lights = [0, 1, 1, 1, 0, 1, 1, 1, 0]);
     var html = '<div class="pz"><p>Neun Lämpchen auf der Schranktür. Tippst du eines an, wechseln es und seine direkten Nachbarn zwischen an und aus. Bring alle zum Leuchten.</p>' +
       '<div class="lights">' + L.map(function (v, i) { return '<button type="button" class="light' + (v ? ' on' : '') + '" data-l="' + i + '" aria-pressed="' + !!v + '" aria-label="Lämpchen ' + (i + 1) + (v ? ', an' : ', aus') + '"' + (i === 0 ? ' data-focus' : '') + '><svg viewBox="0 0 24 24" class="i"><circle cx="12" cy="12" r="5"/></svg></button>'; }).join('') + '</div>' +
-      '<button class="btn small" type="button" data-reset><svg class="i"><use href="#i-restart"/></svg><span>Zurücksetzen</span></button>' +
-      pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
+      pzHelpHtml(true) + '<div class="pz-status" aria-live="polite"></div></div>';
     function paint(b) { $$('.light', b).forEach(function (n, i) { n.classList.toggle('on', !!L[i]); n.setAttribute('aria-pressed', String(!!L[i])); n.setAttribute('aria-label', 'Lämpchen ' + (i + 1) + (L[i] ? ', an' : ', aus')); }); }
     openModal('Lichterfeld', html, {
       onOpen: function (b) {
+        pzReset(b, function () { S.p.lights = L = [0, 1, 1, 1, 0, 1, 1, 1, 0]; paint(b); });
         pzHelp(b, 'lights', 'Jedes Lämpchen schaltet sich selbst und seine Nachbarn oben, unten, links und rechts um – nicht die schrägen. Tipp: Probier es mal mit den Lämpchen, die gerade aus sind. Und jedes Lämpchen muss man höchstens einmal antippen.', function () {
           var plan = lightsPlan(L);
           if (!plan.length) return null;
           return { node: $('[data-l="' + plan[0] + '"]', b), text: 'Tippe dieses Lämpchen an. Danach noch ' + (plan.length - 1) + (plan.length - 1 === 1 ? ' weiteres.' : ' weitere.') };
         });
         b.addEventListener('click', function (e) {
-          if (e.target.closest('[data-reset]')) { S.p.lights = L = [0, 1, 1, 1, 0, 1, 1, 1, 0]; paint(b); sfx.click(); status(''); save(); return; }
           var n = e.target.closest('[data-l]'); if (!n || n.disabled) return;
           var i = +n.getAttribute('data-l'), r = Math.floor(i / 3), c = i % 3;
           [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var rr = r + d[0], cc = c + d[1]; if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) L[rr * 3 + cc] ^= 1; });
@@ -2585,10 +2600,11 @@
     var seq = [];
     var html = '<div class="pz"><p>Fünf Klangstäbe – jeder mit einer anderen Anzahl Punkte. Spiel eine Melodie.</p>' +
       '<div class="glock">' + BARS.map(function (b, i) { return '<button type="button" class="bar" data-b="' + (i + 1) + '" style="height:' + (190 - i * 22) + 'px;background:linear-gradient(90deg,' + b.c + ',#fff8 45%,' + b.c + ' 55%)" aria-label="Klangstab ' + b.n + ', ' + (i + 1) + ' Punkt' + (i ? 'e' : '') + '"' + (i === 0 ? ' data-focus' : '') + '><span class="dots">' + new Array(i + 2).join('<i></i>') + '</span></button>'; }).join('') + '</div>' +
-      '<div class="seq" aria-hidden="true"></div>' + pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
+      '<div class="seq" aria-hidden="true"></div>' + pzHelpHtml(true) + '<div class="pz-status" aria-live="polite"></div></div>';
     openModal('Glockenspiel', html, {
       onOpen: function (b) {
         var seqEl = $('.seq', b);
+        pzReset(b, function () { seq = []; seqEl.innerHTML = ''; });
         pzHelp(b, 'glock', 'Im Raum liegt ein Notenblatt mit bunten Noten. Unter jeder Note stehen Punkte – und jeder Klangstab hat auch Punkte. Spiel die Stäbe in der Reihenfolge der Noten.', function () {
           var k = 0; // wie viel der Melodie schon richtig am Ende steht
           for (var len = Math.min(seq.length, MELODY.length - 1); len > 0; len--) { if (seq.slice(-len).join() === MELODY.slice(0, len).join()) { k = len; break; } }
@@ -2947,7 +2963,7 @@
   function slidePuzzle() {
     var sl = S.p.slide || (S.p.slide = SLIDE_START.slice());
     var html = '<div class="pz"><p>Ein Holzbild aus neun Feldern – eins fehlt. Tippe ein Teil neben der Lücke an, um es zu verschieben. Die kleinen Zahlen zeigen, wo jedes Teil hingehört.</p>' +
-      '<div class="slide"></div>' + pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
+      '<div class="slide"></div>' + pzHelpHtml(true) + '<div class="pz-status" aria-live="polite"></div></div>';
     function paint(b, focusPos) {
       var g = $('.slide', b), h = '';
       for (var k = 0; k < 9; k++) {
@@ -2962,6 +2978,7 @@
     openModal('Holzbild', html, {
       onOpen: function (b) {
         paint(b);
+        pzReset(b, function () { if (b.dataset.done) return; S.p.slide = sl = SLIDE_START.slice(); paint(b); syncSlide(); });
         pzHelp(b, 'slide', 'Die kleinen Zahlen zeigen, wo jedes Teil hingehört: 1 2 3 in der oberen Reihe, 4 5 6 in der Mitte, 7 8 unten – die Lücke kommt nach unten rechts. Bring zuerst die obere Reihe in Ordnung, dann die linke Spalte, und schieb den Rest zuletzt im Kreis.', function () {
           var k = slideNext(sl);
           if (k < 0) return null;
