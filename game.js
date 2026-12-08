@@ -1616,6 +1616,82 @@
     el.modal.classList.remove('shake'); void el.modal.offsetWidth; el.modal.classList.add('shake');
   }
 
+  /* ---------- Tipps direkt im Rätsel ----------
+     Stufe 1: Erklärung / wo der Hinweis steckt. Stufe 2: nächster Zug wird markiert.
+     Jede neue Stufe zählt als Tipp (kostet Sterne), weitere Züge zeigen ist dann frei. */
+  function pzHelpHtml() {
+    return '<div class="pz-help"><div class="pz-hint" hidden></div>' +
+      '<button class="btn small pz-tip" type="button" data-pztip><svg class="i"><use href="#i-bulb"/></svg><span>Tipp</span></button></div>';
+  }
+  function pzHelp(b, key, idea, move) {
+    var ph = S.p.ph || (S.p.ph = {}), box = $('.pz-hint', b), btn = $('[data-pztip]', b), lbl = $('span', btn);
+    // Rätsel-Teile in einen Block fassen (Handy quer: links Rätsel, rechts Text und Tipp)
+    var pz = $('.pz', b);
+    if (pz && !$('.pz-main', pz)) {
+      var main = document.createElement('div'); main.className = 'pz-main';
+      Array.prototype.slice.call(pz.children).forEach(function (c) { if (!c.matches('p, .pz-help, .pz-status')) main.appendChild(c); });
+      pz.insertBefore(main, $('.pz-help', pz));
+    }
+    function showIdea() { box.hidden = false; box.innerHTML = '<svg class="i"><use href="#i-bulb"/></svg><span>' + (typeof idea === 'function' ? idea() : idea) + '</span>'; }
+    function label() { lbl.textContent = (ph[key] || 0) >= 1 ? 'Nächsten Zug zeigen' : 'Tipp'; }
+    function clearGlow() { $$('.pz-glow', b).forEach(function (n) { n.classList.remove('pz-glow'); }); }
+    if (ph[key] >= 1) showIdea();
+    label();
+    b.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-pztip]')) { if (!e.target.closest('.pz-help')) clearGlow(); return; }
+      sfx.look();
+      var st = ph[key] || 0;
+      if (st === 0) { ph[key] = 1; S.h++; showIdea(); label(); save(); return; }
+      if (st === 1) { ph[key] = 2; S.h++; save(); }
+      clearGlow();
+      var m = move();
+      if (m && m.node) {
+        void m.node.offsetWidth; m.node.classList.add('pz-glow');
+        if (m.text) status(m.text, 'tipline');
+        if (m.node.focus) m.node.focus({ preventScroll: true });
+        if (m.node.scrollIntoView) m.node.scrollIntoView({ block: 'nearest', behavior: opts.calm ? 'auto' : 'smooth' });
+      } else status(m && m.text ? m.text : 'Hier gibt es gerade nichts zu tun.', 'tipline');
+    }, true);
+  }
+  /* Lichterfeld lösen: kleinste Menge an Lämpchen, die man antippen muss */
+  function lightsPlan(L) {
+    var best = null;
+    for (var m = 0; m < 512; m++) {
+      var x = L.slice(), cnt = 0;
+      for (var i = 0; i < 9; i++) if (m >> i & 1) {
+        cnt++; var r = Math.floor(i / 3), c = i % 3;
+        [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var rr = r + d[0], cc = c + d[1]; if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) x[rr * 3 + cc] ^= 1; });
+      }
+      if (x.every(function (v) { return v; }) && (!best || cnt < best.cnt)) best = { m: m, cnt: cnt };
+    }
+    if (!best) return [];
+    var out = []; for (var k = 0; k < 9; k++) if (best.m >> k & 1) out.push(k);
+    return out;
+  }
+  /* Schiebepuzzle lösen (IDA* mit Manhattan-Abstand) – liefert das Feld, das als Nächstes geschoben wird */
+  function slideNext(sl) {
+    var s = sl.slice(), path = [];
+    function h() { var d = 0; for (var k = 0; k < 9; k++) { var t = s[k]; if (t !== 8) d += Math.abs(Math.floor(k / 3) - Math.floor(t / 3)) + Math.abs(k % 3 - t % 3); } return d; }
+    function nbs(e) { var r = Math.floor(e / 3), c = e % 3, o = []; if (r > 0) o.push(e - 3); if (r < 2) o.push(e + 3); if (c > 0) o.push(e - 1); if (c < 2) o.push(e + 1); return o; }
+    function dfs(g, bound, e, prev) {
+      var f = g + h(); if (f > bound) return f; if (f === g) return -1; // h()==0 -> gelöst
+      var min = Infinity, n = nbs(e);
+      for (var i = 0; i < n.length; i++) {
+        var k = n[i]; if (k === prev) continue;
+        s[e] = s[k]; s[k] = 8; path.push(k);
+        var t = dfs(g + 1, bound, k, e);
+        if (t === -1) return -1;
+        if (t < min) min = t;
+        path.pop(); s[k] = s[e]; s[e] = 8;
+      }
+      return min;
+    }
+    var e0 = s.indexOf(8), bound = h();
+    if (bound === 0) return -1;
+    for (var it = 0; it < 40; it++) { var t = dfs(0, bound, e0, -1); if (t === -1) return path[0]; bound = t; }
+    return -1;
+  }
+
   /* ---------- Rätsel: Räder (Zahlen oder Symbole) ---------- */
   function wheels(o) {
     // o: {key, count, n, render(v), label(v), solution[], title, intro, done()}
@@ -1629,9 +1705,16 @@
         '<div class="wheel-face' + (o.symbols ? ' sym' : '') + '" id="wf' + i + '" role="img" aria-label="Rad ' + (i + 1) + ': ' + LB(i, pos[i]) + '">' + R(i, pos[i]) + '</div>' +
         '<button class="pz-btn" type="button" data-w="' + i + '" data-d="-1" aria-label="Rad ' + (i + 1) + ' zurückdrehen"><svg class="i"><use href="#i-down"/></svg></button></div>';
     }
-    html += '</div><div class="pz-status" aria-live="polite"></div></div>';
+    html += '</div>' + (o.idea ? pzHelpHtml() : '') + '<div class="pz-status" aria-live="polite"></div></div>';
     openModal(o.title, html, {
       onOpen: function (b) {
+        if (o.idea) pzHelp(b, o.key, o.idea, function () {
+          for (var i = 0; i < o.count; i++) if (pos[i] !== o.solution[i]) {
+            var fw = (o.solution[i] - pos[i] + o.n) % o.n, up = fw <= o.n - fw;
+            return { node: $('[data-w="' + i + '"][data-d="' + (up ? 1 : -1) + '"]', b), text: 'Dreh Rad ' + (i + 1) + ' ' + (up ? 'nach oben' : 'nach unten') + ' – noch ' + Math.min(fw, o.n - fw) + '-mal.' };
+          }
+          return null;
+        });
         b.addEventListener('click', function (e) {
           var btn = e.target.closest('[data-w]'); if (!btn || btn.disabled) return;
           var i = +btn.getAttribute('data-w'), d = +btn.getAttribute('data-d');
@@ -1653,7 +1736,7 @@
     var html = '<div class="pz"><p>Ein Tastenfeld mit vier Stellen. Die Tür bleibt zu, bis der richtige Code eingegeben ist.</p>' +
       '<div class="kp-display" aria-live="polite"><span></span><span></span><span></span><span></span></div>' +
       '<div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, 'OK'].map(function (k, i) { return '<button class="pz-btn" type="button" data-k="' + k + '"' + (i === 0 ? ' data-focus' : '') + ' aria-label="' + (k === 'C' ? 'Löschen' : k === 'OK' ? 'Bestätigen' : k) + '">' + k + '</button>'; }).join('') + '</div>' +
-      '<div class="pz-status" aria-live="polite"></div></div>';
+      pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
     function show(b) { $$('.kp-display span', b).forEach(function (s, i) { s.textContent = entry[i] || ''; }); }
     function check(b) {
       if (entry === '2815') { solved('Piep! Das Schloss klickt.', function () { openDoor('door1'); }); }
@@ -1661,6 +1744,13 @@
     }
     openModal('Tastenfeld', html, {
       onOpen: function (b) {
+        pzHelp(b, 'keypad', 'Der Code steht irgendwo im Zimmer – aber unsichtbar. Unsichtbare Schrift wird mit violettem UV-Licht sichtbar, und zwar nur, wenn es dunkel ist.', function () {
+          if (!S.f.uvRevealed) return { text: S.f.lightOff ? 'Leuchte mit der geladenen UV-Lampe auf die Wand über dem Schreibtisch.' : has('uvlampe2') ? 'Mach zuerst mit dem Schalter neben der Tür das Licht aus.' : 'Du brauchst zuerst eine funktionierende UV-Lampe.' };
+          var code = '2815', ok = code.indexOf(entry) === 0;
+          if (!ok) return { node: $('[data-k="C"]', b), text: 'Lösch die Eingabe zuerst.' };
+          if (entry.length >= 4) return null;
+          return { node: $('[data-k="' + code[entry.length] + '"]', b), text: 'Diese Taste als Nächstes.' };
+        });
         b.addEventListener('click', function (e) {
           var k = e.target.closest('[data-k]'); if (!k || k.disabled) return;
           var v = k.getAttribute('data-k');
@@ -1681,10 +1771,15 @@
     var html = '<div class="pz"><p>Neun Lämpchen auf der Schranktür. Tippst du eines an, wechseln es und seine direkten Nachbarn zwischen an und aus. Bring alle zum Leuchten.</p>' +
       '<div class="lights">' + L.map(function (v, i) { return '<button type="button" class="light' + (v ? ' on' : '') + '" data-l="' + i + '" aria-pressed="' + !!v + '" aria-label="Lämpchen ' + (i + 1) + (v ? ', an' : ', aus') + '"' + (i === 0 ? ' data-focus' : '') + '><svg viewBox="0 0 24 24" class="i"><circle cx="12" cy="12" r="5"/></svg></button>'; }).join('') + '</div>' +
       '<button class="btn small" type="button" data-reset><svg class="i"><use href="#i-restart"/></svg><span>Zurücksetzen</span></button>' +
-      '<div class="pz-status" aria-live="polite"></div></div>';
+      pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
     function paint(b) { $$('.light', b).forEach(function (n, i) { n.classList.toggle('on', !!L[i]); n.setAttribute('aria-pressed', String(!!L[i])); n.setAttribute('aria-label', 'Lämpchen ' + (i + 1) + (L[i] ? ', an' : ', aus')); }); }
     openModal('Lichterfeld', html, {
       onOpen: function (b) {
+        pzHelp(b, 'lights', 'Jedes Lämpchen schaltet sich selbst und seine Nachbarn oben, unten, links und rechts um – nicht die schrägen. Tipp: Probier es mal mit den Lämpchen, die gerade aus sind. Und jedes Lämpchen muss man höchstens einmal antippen.', function () {
+          var plan = lightsPlan(L);
+          if (!plan.length) return null;
+          return { node: $('[data-l="' + plan[0] + '"]', b), text: 'Tippe dieses Lämpchen an. Danach noch ' + (plan.length - 1) + (plan.length - 1 === 1 ? ' weiteres.' : ' weitere.') };
+        });
         b.addEventListener('click', function (e) {
           if (e.target.closest('[data-reset]')) { S.p.lights = L = [0, 1, 1, 1, 0, 1, 1, 1, 0]; paint(b); sfx.click(); status(''); save(); return; }
           var n = e.target.closest('[data-l]'); if (!n || n.disabled) return;
@@ -1704,10 +1799,16 @@
     var seq = [];
     var html = '<div class="pz"><p>Fünf Klangstäbe – jeder mit einer anderen Anzahl Punkte. Spiel eine Melodie.</p>' +
       '<div class="glock">' + BARS.map(function (b, i) { return '<button type="button" class="bar" data-b="' + (i + 1) + '" style="height:' + (190 - i * 22) + 'px;background:linear-gradient(90deg,' + b.c + ',#fff8 45%,' + b.c + ' 55%)" aria-label="Klangstab ' + b.n + ', ' + (i + 1) + ' Punkt' + (i ? 'e' : '') + '"' + (i === 0 ? ' data-focus' : '') + '><span class="dots">' + new Array(i + 2).join('<i></i>') + '</span></button>'; }).join('') + '</div>' +
-      '<div class="seq" aria-hidden="true"></div><div class="pz-status" aria-live="polite"></div></div>';
+      '<div class="seq" aria-hidden="true"></div>' + pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
     openModal('Glockenspiel', html, {
       onOpen: function (b) {
         var seqEl = $('.seq', b);
+        pzHelp(b, 'glock', 'Im Raum liegt ein Notenblatt mit bunten Noten. Unter jeder Note stehen Punkte – und jeder Klangstab hat auch Punkte. Spiel die Stäbe in der Reihenfolge der Noten.', function () {
+          var k = 0; // wie viel der Melodie schon richtig am Ende steht
+          for (var len = Math.min(seq.length, MELODY.length - 1); len > 0; len--) { if (seq.slice(-len).join() === MELODY.slice(0, len).join()) { k = len; break; } }
+          var v = MELODY[k];
+          return { node: $('[data-b="' + v + '"]', b), text: 'Ton ' + (k + 1) + ' von ' + MELODY.length + ': dieser Stab (' + v + ' Punkt' + (v > 1 ? 'e' : '') + ').' };
+        });
         b.addEventListener('click', function (e) {
           var n = e.target.closest('[data-b]'); if (!n || n.disabled) return;
           var v = +n.getAttribute('data-b');
@@ -1870,6 +1971,7 @@
           intro: 'Ein Messingschloss mit drei Zahlenrädern.',
           render: function (v) { return String(v); }, label: function (v) { return String(v); },
           solution: [7, 3, 9], okMsg: 'Klick! Die Schublade gleitet auf.',
+          idea: function () { return f.painting ? 'Der Zettel hinter dem Gemälde nennt drei Farben: Rot, Blau, Grün. Im Bücherregal stehen drei Bücher in genau diesen Farben – auf ihnen stehen winzige Zahlen. Mit der Lupe vom Schreibtisch kannst du sie lesen.' : 'Irgendwo im Zimmer ist ein Zettel versteckt, der dir die Reihenfolge verrät. Ein Bild hängt verdächtig schief …'; },
           done: function () { f.drawer = true; save(); update(); give('uvlampe'); say('In der Schublade liegt eine Taschenlampe mit violettem Glas – eine UV-Lampe. Leider ohne Batterie.'); }
         });
         return;
@@ -1966,6 +2068,7 @@
           intro: 'Drei Drehscheiben mit Symbolen. Das Zahnrad wartet darauf, loszulaufen.',
           render: function (v) { return symSvg(DIAL_SYMS[v], '#2b1806'); }, label: function (v) { return SYM_NAME[DIAL_SYMS[v]]; },
           solution: [3, 1, 0], okMsg: 'Das Zahnrad beginnt sich zu drehen!',
+          idea: 'Die Tafel im Labor zeigt drei Glaskolben in einer Reihenfolge. Auf jeden Kolben ist ein Symbol geätzt. Die Symbole in der Reihenfolge der Tafel ergeben die Lösung.',
           onTurn: function () { syncDials(); },
           done: function () { openDoor('door2'); }
         });
@@ -2031,6 +2134,7 @@
           intro: 'Vier Ringe mit Himmelssymbolen. Oben fängt es an, dann geht es im Uhrzeigersinn weiter.',
           render: function (v) { return symSvg(HATCH_SYMS[v], '#2b1806'); }, label: function (v) { return SYM_NAME[HATCH_SYMS[v]]; },
           solution: [3, 4, 1, 2], okMsg: 'Die Ringe rasten ein. Die Luke entriegelt sich!',
+          idea: 'Schau durchs Fernrohr: Am Himmel gibt es eine Bahn aus vier Himmelskörpern, die nummeriert sind. Ring 1 ist oben, dann geht es im Uhrzeigersinn weiter.',
           onTurn: function () { syncHatch(); },
           done: function () { openDoor('door3'); }
         });
@@ -2041,7 +2145,7 @@
   function slidePuzzle() {
     var sl = S.p.slide || (S.p.slide = SLIDE_START.slice());
     var html = '<div class="pz"><p>Ein Holzbild aus neun Feldern – eins fehlt. Tippe ein Teil neben der Lücke an, um es zu verschieben. Die kleinen Zahlen zeigen, wo jedes Teil hingehört.</p>' +
-      '<div class="slide"></div><div class="pz-status" aria-live="polite"></div></div>';
+      '<div class="slide"></div>' + pzHelpHtml() + '<div class="pz-status" aria-live="polite"></div></div>';
     function paint(b, focusPos) {
       var g = $('.slide', b), h = '';
       for (var k = 0; k < 9; k++) {
@@ -2056,6 +2160,11 @@
     openModal('Holzbild', html, {
       onOpen: function (b) {
         paint(b);
+        pzHelp(b, 'slide', 'Die kleinen Zahlen zeigen, wo jedes Teil hingehört: 1 2 3 in der oberen Reihe, 4 5 6 in der Mitte, 7 8 unten – die Lücke kommt nach unten rechts. Bring zuerst die obere Reihe in Ordnung, dann die linke Spalte, und schieb den Rest zuletzt im Kreis.', function () {
+          var k = slideNext(sl);
+          if (k < 0) return null;
+          return { node: $('[data-s="' + k + '"]', b), text: 'Schieb dieses Teil in die Lücke.' };
+        });
         setTimeout(function () { var a = $('.tile:not(.empty)', b); if (a) a.focus(); }, 60);
         b.addEventListener('click', function (e) {
           var n = e.target.closest('[data-s]'); if (!n || n.disabled || b.dataset.done) return;
@@ -2124,6 +2233,7 @@
           intro: 'Der Kühlschrank ist mit einem Schloss aus vier Buchstabenrädern gesichert.',
           render: function (v) { return LETTERS[v]; }, label: function (v) { return LETTERS[v]; },
           solution: [3, 0, 4, 8], okMsg: 'K-A-L-T – das Schloss springt auf!',
+          idea: 'Sieh dir das Gewürzregal an: Auf vier Gläsern stehen kleine Zahlen auf dem Deckel. Lies die Buchstaben dieser Gläser in der Reihenfolge der Zahlen – das ist ein Wort, das gut zu einem Kühlschrank passt.',
           onTurn: syncFridge,
           done: function () { f.fridge = true; save(); update(); sfx.open(); give('eisblock'); say('Eisige Luft! Im Gefrierfach liegt ein Eisblock – und darin ist ein Schlüssel eingefroren.'); }
         });
