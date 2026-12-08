@@ -93,12 +93,12 @@
         '<g data-if="!spind"><rect x="532" y="350" width="30" height="60" rx="6" fill="#1a222c"/><g fill="#5ef0ff">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<rect x="' + (536 + (i % 2) * 12) + '" y="' + (356 + Math.floor(i / 2) * 16) + '" width="8" height="10" rx="2"/>'; }).join('') + '</g></g>' +
         '<g data-if="spind&!anzug"><path d="M440 190h90v40l-10 260h-70l-10-260Z" fill="#f4f4f0" stroke="#9a9a90" stroke-width="3"/><circle cx="485" cy="210" r="26" fill="#d8f4ff" opacity=".7" stroke="#9a9a90" stroke-width="3"/><path d="M460 250h50" stroke="#f2c230" stroke-width="10"/></g>') +
       hs('spind-2', 'Spind 3', locker(2, 600) + '<rect x="750" y="380" width="10" height="50" rx="4" fill="#d8e0e8"/>') +
-      hs('zettelL', 'Gelber Klebezettel an Spind 2', '<g transform="rotate(4 450 300)"><rect x="410" y="270" width="96" height="88" fill="#ffe36a" stroke="#c8a830" stroke-width="2"/><g fill="#1a1a1a" font-family="Nunito, sans-serif" font-weight="900" font-size="14"><text x="420" y="294">Code =</text></g>' +
-        '<g transform="translate(424 318)"><circle cx="0" cy="0" r="7" fill="#e84a4a"/><circle cx="22" cy="0" r="7" fill="#3ecf6e"/><circle cx="44" cy="0" r="7" fill="#3b8cff"/><circle cx="66" cy="0" r="7" fill="#ffc43d"/></g><path d="M420 340h70" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="4 4"/></g>') +
       // Bank und Jacke
       '<g pointer-events="none"><rect x="820" y="520" width="320" height="22" rx="6" fill="#c8a06a" stroke="#6a4a26" stroke-width="3"/><path d="M850 542v76M1110 542v76" stroke="url(#' + p + 'steel)" stroke-width="10"/><path d="M880 220h220" stroke="url(#' + p + 'steel)" stroke-width="8" stroke-linecap="round"/>' + [920, 1000, 1080].map(function (x) { return '<path d="M' + x + ' 220v20c0 10-14 10-14 0" stroke="#5a6674" stroke-width="5" fill="none"/>'; }).join('') + '</g>' +
       hs('jacke', 'Rote Jacke am Haken', '<path d="M990 236c-40 6-60 30-66 70l-20 180h70l6-160 6 160h70l-20-180c-6-40-26-64-46-70Z" fill="#c8402f" stroke="#6a1a12" stroke-width="4"/><path d="M996 240v240" stroke="#6a1a12" stroke-width="3"/><rect x="940" y="380" width="40" height="34" rx="6" fill="#a8301f" stroke="#6a1a12" stroke-width="3"/>' +
         '<g data-if="!ausweis"><rect x="946" y="364" width="30" height="22" rx="3" fill="#fff" stroke="#3a4654" stroke-width="2"/><rect x="950" y="368" width="10" height="12" fill="#5ab4d8"/></g>') +
+      hs('bankLade', 'Schublade unter der Bank', (f.bankLade ? '<rect x="900" y="548" width="160" height="34" fill="#2a1a0e"/><path d="M900 548h160l12 46H888Z" fill="#a8804a" stroke="#6a4a26" stroke-width="3"/><path d="M910 556h140l6 26H904Z" fill="#3a2414"/><g transform="rotate(-5 980 568)"><rect x="940" y="556" width="70" height="22" fill="#ffe36a" stroke="#c8a830" stroke-width="2"/></g>' : '') +
+        '<g transform="translate(0 ' + (f.bankLade ? 46 : 0) + ')"><rect x="900" y="548" width="160" height="40" rx="4" fill="#c8a06a" stroke="#6a4a26" stroke-width="3"/><rect x="900" y="548" width="160" height="40" rx="4" fill="url(#tex-wood)"/><rect x="960" y="562" width="40" height="10" rx="5" fill="url(#' + p + 'steel)"/></g>') +
       hs('helm', 'Fahrradhelm auf der Bank', '<path d="M880 518c0-40 30-60 60-60s60 20 60 60Z" fill="#3ecf6e" stroke="#1a6a3a" stroke-width="4"/><path d="M900 488h80M910 470h60" stroke="#1a6a3a" stroke-width="4"/>'));
   }
   function sDusche() {
@@ -138,10 +138,10 @@
         '<path d="M420 350l70-90 50 50 80-110 90 100 70-60v110Z" fill="#e8f0f8"/><path d="M420 350l70-90 50 50 80-110 90 100 70-60" stroke="#9ab0c8" stroke-width="3" fill="none"/>' +
         '<rect x="420" y="150" width="360" height="200" rx="16" fill="url(#' + p + 'glass)" stroke="#3a4654" stroke-width="6"/>' +
         '<rect x="720" y="420" width="70" height="18" rx="9" fill="#3a4654"/><text x="600" y="520" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="26" fill="#3a4654" opacity=".6">AUSSEN</text>') +
-      // Plakat mit Reagenzgläsern
-      hs('plakat', 'Plakat mit vier Reagenzgläsern',
-        '<rect x="90" y="150" width="230" height="300" rx="8" fill="#fbfdff" stroke="#9aa8b6" stroke-width="4"/><text x="205" y="188" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="18" fill="#3a4654">WOCHENPLAN</text>' +
-        TUBES.map(function (t, i) { return tube(124 + i * 54, 210, 200, t[2], t[1], 30) + '<g stroke="#9aa8b6" stroke-width="1.5">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { return '<path d="M' + (140 + i * 54) + ' ' + (410 - k * 20) + 'h6"/>'; }).join('') + '</g>'; }).join('')) +
+      // Ablage mit Reagenzglasständer
+      '<g pointer-events="none" filter="url(#' + p + 'sh)"><rect x="70" y="420" width="280" height="18" rx="4" fill="url(#' + p + 'steel)" stroke="#3a4654" stroke-width="3"/><path d="M100 438l30 40M320 438l-30 40" stroke="#5a6674" stroke-width="8"/>' +
+        '<rect x="96" y="300" width="228" height="16" rx="4" fill="#eef3f7" stroke="#5a6674" stroke-width="3"/><rect x="96" y="396" width="228" height="24" rx="4" fill="#eef3f7" stroke="#5a6674" stroke-width="3"/><path d="M104 316v80M316 316v80" stroke="#5a6674" stroke-width="5"/></g>' +
+      TUBES.map(function (t, i) { return hs('tubeR-' + i, t[0] + 'es Röhrchen im Ständer', tube(134 + i * 50, 220, 196, t[2], t[1], 30) + '<g stroke="#3a4654" stroke-width="1.5">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (k) { return '<path d="M' + (126 + i * 50) + ' ' + (416 - k * 19.6) + 'h' + (k === 5 ? 14 : 7) + '"/>'; }).join('') + '</g>'); }).join('') +
       // Feuerlöscher
       hs('loescher', 'Feuerlöscher', '<rect x="960" y="380" width="70" height="200" rx="30" fill="#d63a2f" stroke="#6a1a12" stroke-width="4"/><rect x="980" y="350" width="30" height="34" rx="6" fill="#2a2f38"/><path d="M1010 360c30 0 40 30 40 70" stroke="#2a2f38" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="972" y="430" width="46" height="60" rx="6" fill="#fff" opacity=".85"/>') +
       // Fußmatte
@@ -197,17 +197,27 @@
         if (sel) return A.useFail();
         if (f.spind) { if (!f.anzug) { f.anzug = true; A.update(); A.give('anzug'); A.say('Ein Schutzanzug mit Helm. Genau das Richtige für die Dusche!'); return; } A.say('Der Spind ist leer.'); return; }
         A.codepad({
-          key: 'spind', title: 'Tastenschloss an Spind 2', intro: 'Vier Stellen. Ein gelber Zettel klebt daneben.', code: '3715', okMsg: 'Piep! Die Spindtür springt auf.',
-          idea: function () { return A.S.notes.indexOf('roehrchen') >= 0 ? 'Der Klebezettel zeigt die Farben Rot, Grün, Blau, Gelb. Auf dem Plakat an der Außentür siehst du, wie hoch die Flüssigkeit in jedem Röhrchen steht.' : 'Der Zettel zeigt vier Farbpunkte. Irgendwo in der Schleuse gibt es etwas in genau diesen Farben – mit Zahlen.'; },
+          key: 'spind', title: 'Tastenschloss an Spind 2', intro: 'Ein Tastenschloss mit vier Stellen.', code: '3715', okMsg: 'Piep! Die Spindtür springt auf.',
+          idea: function () { return A.S.notes.indexOf('roehrchen') >= 0 ? 'Der Merkzettel zeigt die Farben Rot, Grün, Blau, Gelb. Im Röhrchenständer an der Außentür siehst du, wie hoch die Flüssigkeit in jedem Röhrchen steht.' : 'Wer sich seinen Spind-Code merken muss, schreibt ihn irgendwo auf. Schau mal bei der Bank nach.'; },
           done: function () { f.spind = true; A.save(); A.renderRoom(null); A.say('Im Spind hängt ein Schutzanzug.'); }
         });
         return;
-      case 'zettelL': if (sel) return A.useFail(); A.addNote('farbcode'); A.say('Auf dem Zettel: „Code =“ und vier Farbpunkte: Rot, Grün, Blau, Gelb.'); return;
+      case 'bankLade':
+        if (sel) return A.useFail();
+        if (!f.bankLade) { f.bankLade = true; A.save(); A.tone(220, 0.15, 'sawtooth', 0.03, 0, 160); A.renderRoom(null); A.say('Du ziehst die Schublade unter der Bank auf. Darin liegt ein gelber Merkzettel.'); return; }
+        A.inspect({
+          title: 'Merkzettel', intro: 'Ein gelber Zettel aus der Schublade. Auf beiden Seiten steht etwas.', flipLabel: 'Zettel umdrehen',
+          sides: [{ label: 'Vorderseite', svg: '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="30" y="20" width="340" height="240" fill="#ffe36a" stroke="#c8a830" stroke-width="3"/><g font-family="Fraunces, Georgia, serif" font-style="italic" fill="#3a2a08"><text x="60" y="80" font-size="24">Spind 2 – mein Code:</text><text x="60" y="130" font-size="20">so hoch wie die Röhrchen</text><text x="60" y="160" font-size="20">im Ständer an der Außentür.</text><text x="60" y="220" font-size="18">Reihenfolge: siehe Rückseite!</text></g></svg>' },
+            { label: 'Rückseite: vier Farbpunkte.', svg: '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="30" y="20" width="340" height="240" fill="#ffe36a" stroke="#c8a830" stroke-width="3"/>' + ['#e84a4a', '#3ecf6e', '#3b8cff', '#ffc43d'].map(function (c, i) { return '<circle cx="' + (95 + i * 70) + '" cy="140" r="24" fill="' + c + '" stroke="#3a2a08" stroke-width="3"/>' + (i < 3 ? '<path d="M' + (123 + i * 70) + ' 140h14" stroke="#3a2a08" stroke-width="4"/>' : ''); }).join('') + '</svg>' }],
+          onSide: function (k) { if (k === 1) A.addNote('farbcode'); }
+        });
+        return;
       case 'jacke':
         if (sel) return A.useFail();
         if (!f.ausweis) { f.ausweis = true; A.update(); A.give('ausweis'); A.say('In der Jackentasche steckt ein Ausweis: „Besucher – Forschungsstation Polarstern“.'); return; }
         A.say('Eine dicke rote Jacke.'); return;
       case 'helm': if (sel) return A.useFail(); A.say('Ein Fahrradhelm. Wer fährt denn hier oben Fahrrad?'); return;
+      case 'tubeR': if (sel) return A.useFail(); A.addNote('roehrchen'); A.sfx.look(); A.say(TUBES[n][0] + 'es Röhrchen: Die Flüssigkeit steht genau bei ' + TUBES[n][2] + '.' + (n === 3 ? '' : '')); return;
       case 'dusche':
         if (sel === 'anzug') { A.take('anzug'); f.suit = true; A.update(); A.sfx.ok(); A.say('Du schlüpfst in den Schutzanzug und stellst dich in die Dusche. Jetzt das Programm starten!'); return; }
         if (sel) return A.useFail();
@@ -219,13 +229,15 @@
         simon(); return;
       case 'regal': if (sel) return A.useFail(); A.say('Frische Handtücher. Flauschig!'); return;
       case 'aussentuer': if (sel) return A.useFail(); A.say('Draußen tobt der Schnee über die Berge. Am Himmel tanzt ein grünes Nordlicht. Da willst du jetzt nicht hin.'); return;
-      case 'plakat': if (sel) return A.useFail(); A.addNote('roehrchen'); A.say('Vier Reagenzgläser mit Strichen: Rot steht bei 3, Grün bei 7, Blau bei 1, Gelb bei 5.'); return;
       case 'loescher': if (sel) return A.useFail(); A.say('Ein Feuerlöscher. Hoffentlich brauchst du den nicht.'); return;
     }
   }
   function hintS(f, seen) {
     if (!f.suit) {
-      if (!f.spind) return seen('roehrchen') && seen('farbcode') ? ['spind2', 'Der Zettel gibt die Farbreihenfolge, das Plakat die Zahlen.', 'Rot 3, Grün 7, Blau 1, Gelb 5: Tippe 3715 in das Schloss von Spind 2.'] : ['spind', 'Spind 2 hat ein Tastenschloss mit einem Klebezettel. Sieh dich auch an der Außentür um.', 'Auf dem Plakat stehen die Röhrchen bei Rot 3, Grün 7, Blau 1, Gelb 5. Der Code ist 3715.'];
+      if (!f.spind) {
+        if (!seen('farbcode')) return f.bankLade ? ['merk2', 'In der Schublade liegt ein Merkzettel.', 'Tippe die offene Schublade an und dreh den Zettel um.'] : ['merk', 'Spind 2 hat ein Tastenschloss. Vielleicht hat sich jemand den Code notiert.', 'Unter der Bank bei den Spinden ist eine Schublade. Zieh sie auf.'];
+        return seen('roehrchen') ? ['spind2', 'Der Zettel gibt die Farbreihenfolge, die Röhrchen die Zahlen.', 'Rot 3, Grün 7, Blau 1, Gelb 5: Tippe 3715 in das Schloss von Spind 2.'] : ['spind', 'Die Röhrchen stehen im Ständer an der Außentür.', 'Tippe die Röhrchen an: Rot 3, Grün 7, Blau 1, Gelb 5. Der Code ist 3715.'];
+      }
       if (!f.anzug) return ['anzug', 'Spind 2 ist offen.', 'Tippe in den offenen Spind und nimm den Schutzanzug.'];
       return ['suit', 'Für die Dusche brauchst du Schutzkleidung.', 'Wähle den Schutzanzug und tippe auf die Dusche.'];
     }
@@ -451,8 +463,9 @@
       hs('slot', 'Einschub für eine Energiezelle',
         '<rect x="520" y="550" width="160" height="70" rx="12" fill="url(#' + p + 'steel)" stroke="#3a4654" stroke-width="4"/><rect x="560" y="566" width="80" height="38" rx="6" fill="#0a141e"/>' +
         (on ? '<rect x="566" y="570" width="68" height="30" rx="5" fill="#5ef0ff" class="glow-pulse"/>' : '') + '<circle cx="660" cy="585" r="7" fill="' + (on ? '#5ee6a8' : '#ff4a4a') + '"/>') +
-      hs('sticker', 'Wartungsaufkleber', '<g transform="rotate(3 970 270)"><rect x="878" y="190" width="184" height="150" rx="8" fill="#ffe36a" stroke="#c8a830" stroke-width="3"/><text x="970" y="218" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#3a2a08">WERKZEUGSCHRANK</text>' +
-        symG('blitz', 914, 268, 1.7, '#3a2a08') + symG('atom', 970, 268, 1.7, '#3a2a08') + symG('rad', 1026, 268, 1.7, '#3a2a08') + '<path d="M936 268h8M992 268h8" stroke="#3a2a08" stroke-width="3"/><text x="970" y="316" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#3a2a08">Reihenfolge nicht</text><text x="970" y="331" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="12" fill="#3a2a08">vergessen!</text></g>') +
+      // Rollwagen mit Klemmbrett (der Aufkleber klebt auf der Rückseite)
+      '<g pointer-events="none" filter="url(#' + p + 'sh)"><rect x="880" y="430" width="200" height="16" rx="4" fill="url(#' + p + 'steel)" stroke="#3a4654" stroke-width="3"/><rect x="880" y="560" width="200" height="14" rx="4" fill="url(#' + p + 'steel)"/><path d="M892 446v170M1068 446v170" stroke="#5a6674" stroke-width="8"/><circle cx="894" cy="624" r="10" fill="#2a323c"/><circle cx="1066" cy="624" r="10" fill="#2a323c"/></g>' +
+      hs('klemm', 'Klemmbrett auf dem Rollwagen', '<g transform="rotate(-8 980 410)"><rect x="920" y="370" width="120" height="66" rx="6" fill="#a8804a" stroke="#5a3a1e" stroke-width="3"/><rect x="930" y="378" width="100" height="52" fill="#fbfdff"/><rect x="960" y="364" width="40" height="14" rx="4" fill="url(#' + p + 'steel)"/><path d="M940 392h70M940 404h60M940 416h66" stroke="#9aa8b6" stroke-width="3"/></g>') +
       '<g pointer-events="none">' + [110, 1110].map(function (x) { return '<rect x="' + (x - 40) + '' + '" y="400" width="80" height="220" rx="10" fill="url(#' + p + 'steel)" stroke="#3a4654" stroke-width="3"/><path d="M' + x + ' 400V140" stroke="#5a6674" stroke-width="26"/>'; }).join('') + '</g>');
   }
   var BITS = [16, 8, 4, 2, 1], TARGET = 13;
@@ -465,8 +478,11 @@
         '<rect x="300" y="140" width="600" height="440" rx="20" fill="url(#' + p + 'panel)" stroke="#5a6674" stroke-width="6"/><rect x="360" y="170" width="480" height="100" rx="12" fill="url(#' + p + 'screen)"/>' +
         screenText(600, 236, [on ? (f.cool ? 'KÜHLUNG: AN' : 'KÜHLUNG: AUS') : '— KEIN STROM —'], on ? (f.cool ? '#5ee6a8' : '#ff6a6a') : '#5a6674', 34).replace('x="600"', 'x="600" text-anchor="middle"') +
         BITS.map(function (v, i) { var x = 380 + i * 110, up = sw[i]; return '<g><rect x="' + (x - 26) + '" y="310" width="52" height="170" rx="26" fill="#2a323c"/><circle cx="' + x + '" cy="' + (up ? 340 : 450) + '" r="24" fill="' + (up ? '#5ee6a8' : '#9aa4b2') + '" stroke="#1a222c" stroke-width="4"/><text x="' + x + '" y="520" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="28" fill="#3a4654">' + v + '</text></g>'; }).join('')) +
-      hs('plan', 'Notizzettel an der Wand', '<g transform="rotate(-3 1030 300)"><rect x="940" y="200" width="190" height="210" rx="4" fill="#fbfdff" stroke="#9aa8b6" stroke-width="3"/>' +
-        '<g font-family="Nunito, sans-serif" font-weight="800" font-size="16" fill="#1a2a3a"><text x="954" y="232">Notkühlung:</text><text x="954" y="258">genau 13 Einheiten!</text><text x="954" y="296">Jeder Hebel oben</text><text x="954" y="318">zählt seine Zahl.</text><text x="954" y="356">Pixel weiß</text><text x="954" y="378">den Rest. :)</text></g></g>') +
+      // Ablage mit Kaffeebecher, darunter ein Zettel
+      '<g pointer-events="none" filter="url(#' + p + 'sh)"><rect x="940" y="430" width="200" height="16" rx="4" fill="url(#' + p + 'steel)" stroke="#3a4654" stroke-width="3"/><path d="M960 446l20 30M1120 446l-20 30" stroke="#5a6674" stroke-width="7"/></g>' +
+      hs('plan', 'Zettel auf der Ablage', '<g transform="rotate(-6 1030 420)"><rect x="980" y="400" width="110" height="30" fill="#fbfdff" stroke="#9aa8b6" stroke-width="2"/><path d="M990 412h60M990 422h80" stroke="#3a4654" stroke-width="2"/></g>') +
+      hs('tasse', 'Kaffeebecher', '<g transform="translate(' + (f.tasse ? -70 : 0) + ' 0)"><path d="M1006 430c-4-36-2-60 0-70h50c2 10 4 34 0 70Z" fill="#e84a4a" stroke="#6a1a12" stroke-width="3"/><path d="M1056 376c20 0 20 30 0 30" stroke="#6a1a12" stroke-width="6" fill="none"/><ellipse cx="1031" cy="362" rx="25" ry="5" fill="#3a2414"/><text x="1031" y="408" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="12" fill="#fff">PIXEL</text>' +
+        (f.power && !f.tasse ? '<path d="M1022 350c-6-12 6-16 0-28M1040 350c-6-12 6-16 0-28" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/>' : '') + '</g>') +
       hs('kabel', 'Kabelkanal', '<path d="M80 150v470M120 150v470M160 150v470" stroke="#3a4654" stroke-width="14"/><path d="M80 150v470" stroke="#e84a4a" stroke-width="6"/><path d="M120 150v470" stroke="#3b8cff" stroke-width="6"/><path d="M160 150v470" stroke="#ffc43d" stroke-width="6"/>'));
   }
   function kAusgang() {
@@ -510,7 +526,7 @@
       onOpen: function (b) {
         var paint = function () { A.$$('[data-b]', b).forEach(function (n, i) { n.classList.toggle('on', !!sw[i]); n.setAttribute('aria-pressed', !!sw[i]); }); A.$('.bit-sum b', b).textContent = sum(); A.renderRoom(null); };
         A.pzReset(b, function () { for (var i = 0; i < 5; i++) sw[i] = 0; paint(); });
-        A.pzHelp(b, 'bits', 'Auf dem Zettel an der Wand steht, wie viele Einheiten die Kühlung braucht: 13. Such dir Hebel aus, deren Zahlen zusammen genau 13 ergeben.', function () {
+        A.pzHelp(b, 'bits', 'Auf dem Zettel unter dem Kaffeebecher steht, wie viele Einheiten die Kühlung braucht: 13. Such dir Hebel aus, deren Zahlen zusammen genau 13 ergeben.', function () {
           var sol = [0, 1, 1, 0, 1];
           for (var i = 0; i < 5; i++) if (!!sw[i] !== !!sol[i]) return { node: A.$('[data-b="' + i + '"]', b), text: sol[i] ? 'Diesen Hebel nach oben.' : 'Diesen Hebel nach unten.' };
           return { node: A.$('[data-ok]', b), text: '8 + 4 + 1 = 13. Jetzt starten!' };
@@ -535,13 +551,24 @@
         if (sel === 'zelle') { A.take('zelle'); f.power = true; A.sfx.ok(); A.tone(80, 1.4, 'sawtooth', 0.04, 0, 400); A.renderRoom(null); A.say('Klack – wuuummm! Der Energiekern erwacht. Überall gehen die Lichter an.'); return; }
         if (sel) return A.useFail();
         A.say(f.power ? 'Die Energiezelle sitzt fest.' : 'Ein leerer Einschub für eine Energiezelle.'); return;
-      case 'sticker': if (sel) return A.useFail(); A.addNote('symbole'); A.say('„Werkzeugschrank: Blitz – Atom – Zahnrad. Reihenfolge nicht vergessen!“'); return;
+      case 'klemm':
+        if (sel) return A.useFail();
+        A.inspect({
+          title: 'Klemmbrett', intro: 'Ein Wartungsprotokoll. Auf der Rückseite klebt etwas.', flipLabel: 'Klemmbrett umdrehen',
+          sides: [{ label: 'Vorderseite: Wartungsprotokoll.', svg: '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="60" y="10" width="280" height="260" rx="10" fill="#a8804a" stroke="#5a3a1e" stroke-width="4"/><rect x="60" y="10" width="280" height="260" rx="10" fill="url(#tex-wood)"/><rect x="80" y="34" width="240" height="220" fill="#fbfdff"/><rect x="160" y="16" width="80" height="26" rx="6" fill="#9aa4b2"/>' +
+            '<g font-family="Nunito, sans-serif" font-weight="800" font-size="16" fill="#1a2a3a"><text x="96" y="74">WARTUNG Energiekern</text>' + ['Kühlung prüfen', 'Kabel prüfen', 'Ersatzzelle im', 'Werkzeugschrank'].map(function (t, i) { return '<text x="120" y="' + (110 + i * 30) + '" font-weight="700">' + t + '</text>' + (i < 3 ? '<path d="M98 ' + (104 + i * 30) + 'l6 6 10-12" stroke="#3ecf6e" stroke-width="3" fill="none"/>' : ''); }).join('') + '</g></svg>' },
+            { label: 'Rückseite: ein gelber Aufkleber.', svg: '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="60" y="10" width="280" height="260" rx="10" fill="#8a6a3a" stroke="#5a3a1e" stroke-width="4"/><rect x="60" y="10" width="280" height="260" rx="10" fill="url(#tex-wood)"/><g transform="rotate(4 200 140)"><rect x="98" y="70" width="204" height="140" rx="8" fill="#ffe36a" stroke="#c8a830" stroke-width="3"/><text x="200" y="98" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="15" fill="#3a2a08">WERKZEUGSCHRANK</text>' +
+            symG('blitz', 140, 148, 1.8, '#3a2a08') + symG('atom', 200, 148, 1.8, '#3a2a08') + symG('rad', 260, 148, 1.8, '#3a2a08') + '<path d="M164 148h10M224 148h10" stroke="#3a2a08" stroke-width="3"/><text x="200" y="196" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="13" fill="#3a2a08">Reihenfolge nicht vergessen!</text></g></svg>' }],
+          onSide: function (k) { if (k === 1) A.addNote('symbole'); }
+        });
+        return;
       case 'schalt':
         if (sel) return A.useFail();
         if (!f.power) { A.sfx.err(); A.say('Die Schaltwand ist tot. Ohne Strom passiert hier gar nichts.'); return; }
         if (f.cool) { A.say('Die Kühlung läuft.'); return; }
         bits(); return;
-      case 'plan': if (sel) return A.useFail(); A.addNote('kuehlung'); A.say('„Notkühlung: genau 13 Einheiten! Jeder Hebel oben zählt seine Zahl.“'); return;
+      case 'tasse': if (sel) return A.useFail(); f.tasse = !f.tasse; A.save(); A.tone(500, 0.06, 'sine', 0.04); A.renderRoom(null); A.say(f.tasse ? 'Du schiebst den Becher zur Seite. Darunter liegt ein Zettel mit einem Kaffeering.' : 'Der Becher steht wieder auf dem Zettel.'); return;
+      case 'plan': if (sel) return A.useFail(); if (!f.tasse) { A.say('Ein Zettel – aber der Kaffeebecher steht genau darauf.'); return; } A.addNote('kuehlung'); A.say('„Notkühlung: genau 13 Einheiten! Jeder Hebel oben zählt seine Zahl.“'); return;
       case 'kabel': if (sel) return A.useFail(); A.say('Rote, blaue und gelbe Kabel. Alles ordentlich verlegt.'); return;
       case 'notaus':
         if (sel) return A.useFail();
@@ -554,7 +581,7 @@
           key: 'symK', count: 3, n: SYM_KEYS.length, symbols: true, title: 'Symbolschloss am Werkzeugschrank', intro: 'Drei Räder mit Symbolen.',
           render: function (v) { return symI(SYM_KEYS[v]); }, label: function (v) { return SYM_LBL[SYM_KEYS[v]]; },
           solution: [0, 1, 2], start: [3, 4, 3], okMsg: 'Klick! Der Schrank geht auf.',
-          idea: function () { return A.S.notes.indexOf('symbole') >= 0 ? 'Der gelbe Aufkleber am Energiekern nennt die Reihenfolge: Blitz – Atom – Zahnrad.' : 'Irgendwo im Raum klebt ein Wartungsaufkleber für den Werkzeugschrank.'; },
+          idea: function () { return A.S.notes.indexOf('symbole') >= 0 ? 'Der gelbe Aufkleber auf der Rückseite des Klemmbretts nennt die Reihenfolge: Blitz – Atom – Zahnrad.' : 'Wer den Schrank wartet, hat sich die Symbole bestimmt notiert – vielleicht auf dem Klemmbrett am Energiekern?'; },
           done: function () { f.schrankK = true; A.save(); A.renderRoom(null); A.say('Im Schrank leuchtet etwas Blaues.'); }
         });
         return;
@@ -567,16 +594,195 @@
   }
   function hintK(f, seen) {
     if (!f.power) {
-      if (!f.schrankK) return seen('symbole') ? ['sym2', 'Der Aufkleber nennt die Symbole.', 'Stelle den Werkzeugschrank auf Blitz – Atom – Zahnrad.'] : ['sym', 'Der Werkzeugschrank hat ein Symbolschloss. Am Energiekern klebt ein Aufkleber.', 'Lies den gelben Aufkleber am Energiekern. Dann: Blitz – Atom – Zahnrad.'];
+      if (!f.schrankK) return seen('symbole') ? ['sym2', 'Der Aufkleber nennt die Symbole.', 'Stelle den Werkzeugschrank auf Blitz – Atom – Zahnrad.'] : ['sym', 'Der Werkzeugschrank hat ein Symbolschloss. Am Energiekern steht ein Rollwagen mit Klemmbrett.', 'Dreh das Klemmbrett um: Auf der Rückseite steht Blitz – Atom – Zahnrad.'];
       if (!f.zelle) return ['zelle', 'Im Werkzeugschrank leuchtet etwas.', 'Nimm die Energiezelle aus dem Werkzeugschrank.'];
       return ['power', 'Der Energiekern hat einen leeren Einschub.', 'Wähle die Energiezelle und tippe auf den Einschub unter dem Energiekern.'];
     }
-    if (!f.cool) return ['cool', 'Die Notkühlung muss laufen. An der Schaltwand hängt ein Zettel.', 'Tippe die Schaltwand an und stelle die Hebel 8, 4 und 1 nach oben (8 + 4 + 1 = 13). Dann „Kühlung starten“.'];
+    if (!f.cool) return ['cool', 'Die Notkühlung muss laufen. Neben der Schaltwand steht ein Kaffeebecher auf einem Zettel.', 'Tippe die Schaltwand an und stelle die Hebel 8, 4 und 1 nach oben (8 + 4 + 1 = 13). Dann „Kühlung starten“.'];
     return ['out', 'Das Licht am Notausgang ist grün.', 'Tippe auf den Notausgang.'];
+  }
+
+  /* ================= Level 4: Die Seilbahnstation (Bergstation, vier Wände) ================= */
+  function station(p, on) { // Halle aus Holz und Stahl, große Fenster mit Bergblick
+    var r = A.rng(9), sn = '';
+    for (var i = 0; i < 40; i++) sn += '<circle cx="' + (r() * 1200).toFixed(0) + '" cy="' + (90 + r() * 200).toFixed(0) + '" r="' + (1 + r() * 2).toFixed(1) + '" fill="#fff" opacity=".7"/>';
+    return '<g class="hs bg" data-hs="wandB"><rect width="1200" height="640" fill="#3a2a1e"/>' +
+      '<rect y="80" width="1200" height="230" fill="url(#' + p + 'sky)"/>' +
+      '<path d="M0 310 140 170l90 80 150-140 170 150 120-90 160 120 140-110 230 130Z" fill="#e8f0f8"/><path d="M380 110l40 40-30-6-40 30ZM140 170l30 40-30-10-30 20Z" fill="#fff"/>' + sn +
+      [0, 200, 400, 600, 800, 1000, 1200].map(function (x) { return '<rect x="' + (x - 12) + '" y="80" width="24" height="240" fill="#2a323c"/>'; }).join('') +
+      '<rect y="300" width="1200" height="340" fill="#6a4a2e"/><rect y="300" width="1200" height="340" fill="url(#tex-woodv)"/>' +
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (k) { return '<path d="M' + k * 100 + ' 300v340" stroke="#2a1a0e" stroke-width="3" opacity=".5"/>'; }).join('') +
+      '<rect y="296" width="1200" height="14" fill="#2a323c"/></g>' +
+      '<g pointer-events="none"><rect width="1200" height="80" fill="#2a323c"/><rect width="1200" height="80" fill="url(#tex-brush)"/><path d="M0 80h1200" stroke="#14181e" stroke-width="8"/>' +
+      [150, 450, 750, 1050].map(function (x) { return '<rect x="' + (x - 40) + '" y="60" width="80" height="14" rx="4" fill="' + (on ? '#fff6d8' : '#3a4654') + '"/>' + (on ? '<ellipse cx="' + x + '" cy="110" rx="140" ry="50" fill="url(#' + p + 'warm)"/>' : ''); }).join('') +
+      '<path d="M0 640H1200V800H0Z" fill="#6a7078"/><path d="M0 640H1200V800H0Z" fill="url(#tex-stone)"/><rect y="640" width="1200" height="16" fill="#f2c230"/><path d="M0 656h1200" stroke="#14181e" stroke-width="4"/></g>' +
+      '<rect width="1200" height="640" fill="url(#' + p + 'shade)" pointer-events="none"/>' +
+      (on ? '' : '<rect width="1200" height="800" fill="#0a1830" opacity=".45" pointer-events="none"/>');
+  }
+  function stDefs(p) {
+    return '<linearGradient id="' + p + 'sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a3a"/><stop offset="1" stop-color="#4a6a9a"/></linearGradient>' +
+      '<radialGradient id="' + p + 'warm"><stop offset="0" stop-color="#ffe6a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/></radialGradient>';
+  }
+  function bGondel() {
+    var p = 'b0-', f = F(), on = f.strom, ice = 3 - Math.min(3, P().eis || 0);
+    return scene(p, 'Seilbahn – Gondel', stDefs(p),
+      station(p, on) +
+      '<g pointer-events="none"><path d="M0 150H1200" stroke="#14181e" stroke-width="8"/><path d="M600 150v90" stroke="#4a5664" stroke-width="16"/><rect x="570" y="140" width="60" height="30" rx="6" fill="#4a5664"/></g>' +
+      hs('gondel', 'Gondel mit vereister Tür',
+        '<g filter="url(#' + p + 'sh)"><path d="M360 250h480q30 0 30 30v300q0 40-40 40H370q-40 0-40-40V280q0-30 30-30Z" fill="#c8402f" stroke="#5a1410" stroke-width="5"/><path d="M360 250h480q30 0 30 30v300q0 40-40 40H370q-40 0-40-40V280q0-30 30-30Z" fill="url(#tex-brush)"/></g>' +
+        '<rect x="370" y="280" width="170" height="140" rx="12" fill="#1a2a4a" stroke="#5a1410" stroke-width="4"/><rect x="660" y="280" width="170" height="140" rx="12" fill="#1a2a4a" stroke="#5a1410" stroke-width="4"/>' +
+        '<path d="M380 290l60 120M680 290l50 100" stroke="#fff" stroke-opacity=".2" stroke-width="10"/>' +
+        '<rect x="550" y="270" width="100" height="330" rx="8" fill="#a8301f" stroke="#5a1410" stroke-width="4"/><rect x="560" y="290" width="80" height="120" rx="8" fill="#1a2a4a"/><rect x="626" y="440" width="10" height="40" rx="4" fill="#d8dee6"/>' +
+        '<text x="600" y="560" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="22" fill="#fff" opacity=".8">7</text>' +
+        (ice > 0 ? '<g opacity="' + (0.35 + ice * 0.2) + '"><path d="M546 268h108v336H546Z" fill="#dff4ff"/><path d="M556 300l30 60M600 330l20 80M570 480l40-30M620 520l20 40" stroke="#fff" stroke-width="5"/>' +
+          [0, 1, 2, 3, 4, 5].map(function (k) { return '<path d="M' + (552 + k * 18) + ' 604v' + (14 + (k % 3) * 10) + 'l4-' + (14 + (k % 3) * 10) + '" fill="#dff4ff"/>'; }).join('') + '</g>' : '')) +
+      hs('bank', 'Foto auf der Wartebank', '<rect x="890" y="560" width="250" height="20" rx="6" fill="#8a5a32" stroke="#3a2414" stroke-width="3"/><rect x="890" y="560" width="250" height="20" rx="6" fill="url(#tex-wood)"/><path d="M910 580v60M1120 580v60" stroke="#2a323c" stroke-width="10"/><path d="M1000 556c-10-30 40-30 40 0" fill="#3b8cff" stroke="#1a3a7a" stroke-width="3"/><g transform="rotate(-8 1060 552)"><rect x="1040" y="540" width="44" height="32" fill="#f4ecd8" stroke="#b8a880" stroke-width="2"/><rect x="1044" y="544" width="36" height="20" fill="#8a7a6a"/></g>') +
+      hs('schild', 'Schild über dem Bahnsteig', '<rect x="80" y="180" width="220" height="70" rx="8" fill="#1a3a6a" stroke="#0a1a3a" stroke-width="4"/><text x="190" y="224" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="24" fill="#fff">TALFAHRT</text><path d="M120 215l-14 10 14 10" stroke="#fff" stroke-width="4" fill="none"/>'));
+  }
+  function bPult() {
+    var p = 'b1-', f = F(), on = f.strom;
+    var disp = !on ? ['KEIN STROM'] : !f.schl ? ['BETRIEBSSCHLÜSSEL', 'EINSTECKEN'] : (P().eis || 0) < 3 ? ['WARNUNG:', 'TÜR GONDEL 7 VEREIST'] : ['BEREIT', 'HEBEL ZIEHEN'];
+    return scene(p, 'Seilbahn – Steuerpult', stDefs(p),
+      station(p, on) +
+      '<g filter="url(#' + p + 'sh)" pointer-events="none"><path d="M260 420h680l40 90H220Z" fill="#4a5664" stroke="#1a222c" stroke-width="5"/><path d="M260 420h680l40 90H220Z" fill="url(#tex-brush)"/><rect x="220" y="510" width="760" height="130" fill="#3a4654" stroke="#1a222c" stroke-width="5"/></g>' +
+      hs('display', 'Anzeige am Pult', '<rect x="330" y="300" width="340" height="110" rx="10" fill="url(#' + p + 'screen)" stroke="#1a222c" stroke-width="5"/>' + screenText(500, 346, disp, on ? (disp[0] === 'BEREIT' ? '#5ee6a8' : '#ffc43d') : '#3a4654', 22).replace(/x="500"/g, 'x="500" text-anchor="middle"')) +
+      hs('schalter', 'Schlüsselschalter', '<g transform="translate(330 470)"><circle r="30" fill="url(#' + p + 'steel)" stroke="#1a222c" stroke-width="4"/><circle r="16" fill="#2a323c"/>' +
+        (f.schl ? '<g transform="rotate(40)"><rect x="-6" y="-50" width="12" height="40" rx="4" fill="#ffc43d" stroke="#6b3d08" stroke-width="2"/><circle cy="-54" r="12" fill="#ffc43d" stroke="#6b3d08" stroke-width="2"/></g>' : '<rect x="-3" y="-10" width="6" height="20" rx="2" fill="#0a0e14"/>') + '</g>') +
+      '<g pointer-events="none">' + ['#5ee6a8', '#ffc43d', '#e84a4a'].map(function (c, i) { return '<circle cx="' + (440 + i * 50) + '" cy="470" r="14" fill="' + (on ? c : '#2a323c') + '" stroke="#1a222c" stroke-width="3"/>'; }).join('') + '</g>' +
+      hs('hebel', 'Fahrhebel', '<rect x="760" y="440" width="90" height="40" rx="10" fill="#2a323c"/><g transform="rotate(' + (f.doorL4 ? 30 : -30) + ' 805 460)"><path d="M805 460v-140" stroke="#9aa4b2" stroke-width="16" stroke-linecap="round"/><circle cx="805" cy="314" r="24" fill="#e84a4a" stroke="#6a1a12" stroke-width="4"/></g>') +
+      // Werkzeugkiste unter dem Pult mit zwei Schnappverschlüssen
+      hs('kiste', 'Werkzeugkiste unter dem Pult', '<g transform="translate(600 690)"><rect x="-150" y="-60" width="300" height="100" rx="10" fill="#d63a2f" stroke="#6a1a12" stroke-width="4"/><rect x="-150" y="-60" width="300" height="100" rx="10" fill="url(#tex-brush)"/>' +
+        (f.kiste ? '<path d="M-150-60l20-50h260l20 50Z" fill="#a8301f" stroke="#6a1a12" stroke-width="4"/><rect x="-140" y="-56" width="280" height="20" fill="#1a1010"/><g data-if="!fuse"><rect x="-30" y="-84" width="60" height="30" rx="8" fill="#e8e2d2" stroke="#5a5448" stroke-width="3"/><rect x="-36" y="-76" width="10" height="14" fill="#c8a030"/><rect x="26" y="-76" width="10" height="14" fill="#c8a030"/></g>' : '<path d="M-60-74h120" stroke="#2a323c" stroke-width="12" stroke-linecap="round"/>') + '</g>') +
+      [0, 1].map(function (k) { var open = (P().latch || [0, 0])[k]; return hs('latch-' + k, 'Schnappverschluss ' + (k + 1), '<g transform="translate(' + (500 + k * 200) + ' 640)"><rect x="-16" y="-14" width="32" height="40" rx="6" fill="url(#' + p + 'steel)" stroke="#1a222c" stroke-width="3" transform="rotate(' + (open ? -60 : 0) + ' 0 -14)"/></g>'); }).join('') +
+      '');
+  }
+  function bKasse() {
+    var p = 'b2-', f = F(), on = f.strom;
+    return scene(p, 'Seilbahn – Kasse', stDefs(p),
+      station(p, on) +
+      '<g filter="url(#' + p + 'sh)" pointer-events="none"><rect x="280" y="140" width="640" height="500" fill="#8a5a32" stroke="#3a2414" stroke-width="6"/><rect x="280" y="140" width="640" height="500" fill="url(#tex-woodv)"/>' +
+        '<path d="M260 140h680l-30-50H290Z" fill="#c8402f" stroke="#5a1410" stroke-width="4"/><text x="600" y="128" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="28" fill="#fff">KASSE</text>' +
+        '<rect x="340" y="190" width="520" height="210" rx="8" fill="#1a2a3a"/><rect x="340" y="190" width="520" height="210" rx="8" fill="url(#' + p + 'glass)"/><path d="M600 190v210" stroke="#3a2414" stroke-width="6"/>' +
+        '<rect x="320" y="400" width="560" height="26" fill="#c8a06a" stroke="#6a4a26" stroke-width="3"/></g>' +
+      hs('fahrplan', 'Fahrplan auf dem Tresen', '<g transform="rotate(-6 440 404)"><rect x="380" y="380" width="120" height="40" fill="#fbfdff" stroke="#9aa8b6" stroke-width="2"/><path d="M392 392h96M392 402h70M392 412h84" stroke="#3a4654" stroke-width="3"/></g>') +
+      hs('klingel', 'Tischklingel', '<ellipse cx="760" cy="398" rx="30" ry="8" fill="#5a6674"/><path d="M736 396a24 24 0 0 1 48 0Z" fill="url(#' + p + 'steel)"/><circle cx="760" cy="368" r="5" fill="#8a96a4"/>') +
+      // Kassenlade mit Zahlenschloss
+      hs('lade', 'Kassenschublade', '<g transform="translate(0 ' + (f.lade ? 40 : 0) + ')">' + (f.lade ? '<rect x="420" y="440" width="360" height="40" fill="#1e120a"/><g data-if="!bk"><g transform="translate(600 456)"><circle r="12" fill="#ffc43d" stroke="#6b3d08" stroke-width="3"/><rect x="10" y="-4" width="40" height="8" fill="#ffc43d" stroke="#6b3d08" stroke-width="2"/></g></g>' : '') +
+        '<rect x="420" y="450" width="360" height="70" rx="6" fill="#7a5230" stroke="#3a2414" stroke-width="4"/><rect x="420" y="450" width="360" height="70" rx="6" fill="url(#tex-wood)"/>' +
+        '<text x="470" y="492" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#2a1a0e" opacity=".85">Code = erste Bergfahrt</text>' +
+        (f.lade ? '' : '<rect x="690" y="466" width="76" height="38" rx="6" fill="#2a2f38"/>' + [0, 1, 2].map(function (i) { return '<rect x="' + (696 + i * 22) + '" y="472" width="18" height="26" rx="3" fill="#e8e2d2"/><text x="' + (705 + i * 22) + '" y="491" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="16" fill="#1a1a1a">' + (P().kasse || [0, 0, 0])[i] + '</text>'; }).join('')) + '</g>') +
+      hs('fund', 'Kiste mit Fundsachen', '<g transform="translate(1050 600)"><rect x="-90" y="-60" width="180" height="100" rx="6" fill="#c8a06a" stroke="#6a4a26" stroke-width="3"/><path d="M-80-60c20-30 60-30 70 0M10-60c10-20 50-24 60 0" fill="#3b8cff" stroke="#1a3a7a" stroke-width="3"/><path d="M-40-64l30-20 10 16" stroke="#e84a4a" stroke-width="10" stroke-linecap="round" fill="none"/><text y="10" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="16" fill="#3a2414">FUNDSACHEN</text></g>'));
+  }
+  function bMaschine() {
+    var p = 'b3-', f = F(), on = f.strom;
+    return scene(p, 'Seilbahn – Maschinenraum', stDefs(p),
+      station(p, on) +
+      hs('scheibe', 'Große Seilscheibe', '<g transform="translate(560 380)" filter="url(#' + p + 'sh)"><circle r="220" fill="none" stroke="#2a323c" stroke-width="40"/><circle r="220" fill="none" stroke="url(#' + p + 'steel)" stroke-width="26"/>' +
+        '<g' + (f.doorL4 ? ' class="spin-slow"' : '') + '>' + [0, 1, 2, 3, 4, 5].map(function (k) { return '<path d="M0 0L' + (Math.cos(k * Math.PI / 3) * 210).toFixed(0) + ' ' + (Math.sin(k * Math.PI / 3) * 210).toFixed(0) + '" stroke="#5a6674" stroke-width="18"/>'; }).join('') + '</g>' +
+        '<circle r="50" fill="url(#' + p + 'steel)" stroke="#1a222c" stroke-width="5"/><circle r="16" fill="#1a222c"/><path d="M-260-220H260" stroke="#14181e" stroke-width="8"/></g>') +
+      // Sicherungskasten
+      hs('kasten', 'Sicherungskasten', '<g transform="translate(980 330)"><rect x="-110" y="-150" width="220" height="300" rx="10" fill="#8a96a4" stroke="#3a4654" stroke-width="5"/><rect x="-110" y="-150" width="220" height="300" rx="10" fill="url(#tex-brush)"/>' +
+        (f.kasten ? '<rect x="-96" y="-136" width="192" height="272" rx="6" fill="#2a323c"/>' + [0, 1, 2].map(function (i) { var full = i !== 1 || f.strom; return '<rect x="' + (-70 + i * 50) + '" y="-80" width="40" height="110" rx="6" fill="#1a222c" stroke="#5a6674" stroke-width="3"/>' + (full ? '<rect x="' + (-64 + i * 50) + '" y="-70" width="28" height="90" rx="5" fill="#e8e2d2"/><rect x="' + (-60 + i * 50) + '" y="-78" width="20" height="10" fill="#c8a030"/><circle cx="' + (-50 + i * 50) + '" cy="60" r="8" fill="' + (f.strom ? '#5ee6a8' : '#5a2a2a') + '"/>' : '<circle cx="' + (-50 + i * 50) + '" cy="60" r="8" fill="#ff4a4a" class="glow-pulse"/>'); }).join('') +
+          '<path d="M-110-150l-60 20v300l60-10" fill="#6a7684" stroke="#3a4654" stroke-width="4"/>' :
+          '<path d="M-10-30l-14 30h18l-10 30 30-40h-18l12-20Z" fill="#f2c230" stroke="#1a1a1a" stroke-width="3"/><rect x="80" y="-10" width="14" height="40" rx="4" fill="#3a4654"/>') + '</g>') +
+      hs('kratzer', 'Eiskratzer am Haken', '<g data-if="!kratzer"><path d="M180 260v20" stroke="#2a2a30" stroke-width="5"/><g transform="translate(180 290)"><rect x="-6" y="0" width="12" height="90" rx="5" fill="#3b8cff" stroke="#1a3a7a" stroke-width="2"/><path d="M-30 90h60l-6 26h-48Z" fill="#9ad8ff" stroke="#1a3a7a" stroke-width="3"/></g></g><path d="M150 260h60" stroke="#2a2a30" stroke-width="8" stroke-linecap="round"/>') +
+      '<g pointer-events="none"><rect x="90" y="520" width="200" height="120" rx="8" fill="#4a5664"/><rect x="90" y="520" width="200" height="120" rx="8" fill="url(#tex-brush)"/><circle cx="140" cy="580" r="26" fill="#2a323c"/><circle cx="240" cy="580" r="26" fill="#2a323c"/></g>');
+  }
+  function photoSvg(back) {
+    if (back) return '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="10" y="10" width="380" height="260" rx="6" fill="#efe6d0" stroke="#b8a880" stroke-width="3"/><g font-family="Fraunces, Georgia, serif" font-style="italic" fill="#3a3040"><text x="200" y="90" text-anchor="middle" font-size="26">Klasse 4b – Alte Schule</text><text x="200" y="130" text-anchor="middle" font-size="20">am Uhrturm</text><text x="200" y="190" text-anchor="middle" font-size="18">„H. + K. – Erfinder für immer!“</text></g></svg>';
+    var kid = function (x, hair, shirt, h) { return '<g transform="translate(' + x + ' ' + h + ')"><rect x="-24" y="30" width="48" height="70" rx="14" fill="' + shirt + '"/><circle r="26" cy="6" fill="#f0c8a8"/><path d="M-26 0c0-30 52-30 52 0-10-12-40-12-52 0Z" fill="' + hair + '"/><circle cx="-8" cy="6" r="3" fill="#2a1a10"/><circle cx="8" cy="6" r="3" fill="#2a1a10"/><path d="M-8 18q8 6 16 0" stroke="#8a3a2a" stroke-width="3" fill="none"/></g>'; };
+    return '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="10" y="10" width="380" height="260" rx="6" fill="#f4ecd8" stroke="#b8a880" stroke-width="3"/><rect x="26" y="26" width="348" height="200" fill="#b8a888"/><rect x="26" y="26" width="348" height="200" fill="url(#tex-grain)"/>' +
+      '<rect x="40" y="40" width="320" height="70" fill="#4a5a4a"/>' + kid(80, '#6a4a2a', '#7a8aa8', 130) + kid(150, '#2a2a30', '#a85a5a', 120) + kid(220, '#c89a5a', '#5a8a6a', 124) + kid(290, '#4a3a2a', '#a8946a', 132) + kid(340, '#8a5a3a', '#6a6aa8', 128) +
+      '<circle cx="150" cy="100" r="34" fill="none" stroke="#c8402f" stroke-width="3"/><circle cx="220" cy="100" r="34" fill="none" stroke="#c8402f" stroke-width="3"/><text x="200" y="252" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="16" fill="#5a5040">Dreh das Foto um</text></svg>';
+  }
+  function actB(id, n) {
+    var f = F(), sel = A.sel;
+    switch (id) {
+      case 'wandB': if (sel) return A.useFail(); A.say('Die Bergstation der Seilbahn. Draußen schneit es leise.'); return;
+      case 'schild': if (sel) return A.useFail(); A.say('„Talfahrt“ – mit der Gondel geht es hinunter ins Tal.'); return;
+      case 'bank':
+        if (sel) return A.useFail();
+        A.inspect({ title: 'Ein altes Foto', intro: 'Auf der Wartebank liegt ein Foto. Hat die Elster es verloren?', flipLabel: 'Foto umdrehen', sides: [{ label: 'Ein Klassenfoto. Zwei Kinder sind rot eingekreist.', svg: photoSvg(false) }, { label: 'Auf der Rückseite steht etwas.', svg: photoSvg(true) }], onSide: function (k) { if (k) A.addNote('foto'); } });
+        return;
+      case 'gondel':
+        if (sel === 'kratzer') {
+          var e = (P().eis || 0) + 1; P().eis = e; A.save(); A.tone(1800 - e * 200, 0.12, 'sawtooth', 0.03); A.renderRoom(null);
+          A.say(e >= 3 ? 'Krrratz! Das Eis ist ab – die Gondeltür lässt sich jetzt bewegen.' : 'Krrratz! Ein Stück Eis bricht ab. Weiter kratzen!'); if (e >= 3) A.take('kratzer'); return;
+        }
+        if (sel) return A.useFail();
+        if ((P().eis || 0) < 3) { A.sfx.err(); A.say('Die Tür von Gondel 7 ist dick zugefroren. Mit den Händen geht da nichts.'); return; }
+        A.say(f.doorL4 ? 'Los geht’s!' : 'Die Tür geht auf. Jetzt muss die Gondel nur noch losfahren – am Steuerpult.'); return;
+      case 'display': if (sel) return A.useFail(); A.say(f.strom ? 'Die Anzeige zeigt, was noch fehlt.' : 'Die Anzeige ist dunkel. Kein Strom.'); return;
+      case 'schalter':
+        if (sel === 'bschl') { if (!f.strom) { A.sfx.err(); A.say('Der Schlüssel passt – aber ohne Strom tut sich nichts.'); return; } A.take('bschl'); f.schl = true; A.tone(600, 0.1, 'square', 0.04); A.renderRoom(null); A.say('Klick – der Schlüsselschalter steht auf BETRIEB.'); return; }
+        if (sel) return A.useFail();
+        A.say(f.schl ? 'Der Schlüssel steckt.' : 'Ein Schlüsselschalter: „Betrieb“. Hier gehört ein Betriebsschlüssel hinein.'); return;
+      case 'hebel':
+        if (sel) return A.useFail();
+        if (!f.strom || !f.schl || (P().eis || 0) < 3) { A.sfx.err(); A.tone(200, 0.3, 'square', 0.03); A.say('Der Hebel lässt sich nicht bewegen. Schau auf die Anzeige, was noch fehlt.'); return; }
+        A.openDoor('doorL4'); return;
+      case 'latch':
+        if (sel) return A.useFail();
+        var L = P().latch || (P().latch = [0, 0]); L[n] = 1; A.save(); A.tone(900, 0.05, 'square', 0.05); A.renderRoom(null);
+        A.say(L[0] && L[1] ? 'Beide Verschlüsse sind offen. Jetzt geht der Deckel auf.' : 'Schnapp! Ein Verschluss ist offen.'); return;
+      case 'kiste':
+        if (sel) return A.useFail();
+        var L2 = P().latch || [0, 0];
+        if (!f.kiste) { if (!(L2[0] && L2[1])) { A.sfx.err(); A.say('Die Kiste hat zwei Schnappverschlüsse. Beide müssen auf.'); return; } f.kiste = true; A.save(); A.tone(300, 0.2, 'sine', 0.04); A.renderRoom(null); A.say('Der Deckel klappt auf. Obenauf liegt eine Ersatzsicherung!'); return; }
+        if (!f.fuse) { f.fuse = true; A.update(); A.give('sicherung'); A.say('Eine dicke Ersatzsicherung.'); return; }
+        A.say('Nur noch Schraubenzieher und Klebeband.'); return;
+      case 'fahrplan':
+        if (sel) return A.useFail();
+        A.inspect({
+          title: 'Fahrplan', intro: 'Ein zerknitterter Fahrplan. Auf der Rückseite hat jemand etwas notiert.', flipLabel: 'Umdrehen',
+          sides: [{ label: 'Vorderseite: die Fahrzeiten.', svg: '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="10" y="10" width="380" height="260" rx="6" fill="#fbfdff" stroke="#9aa8b6" stroke-width="3"/><rect x="10" y="10" width="380" height="50" rx="6" fill="#1a3a6a"/><text x="200" y="44" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="22" fill="#fff">SEILBAHN POLARSTERN</text>' +
+            '<g font-family="Nunito, sans-serif" font-weight="800" font-size="18" fill="#1a2a3a"><text x="40" y="100">Bergfahrt</text><text x="230" y="100">Talfahrt</text>' + [['7:45', '8:15'], ['9:30', '10:00'], ['12:15', '12:45'], ['15:00', '15:30'], ['17:45', '18:15']].map(function (t, i) { return '<text x="40" y="' + (132 + i * 26) + '" font-weight="700">' + t[0] + '</text><text x="230" y="' + (132 + i * 26) + '" font-weight="700">' + t[1] + '</text>'; }).join('') + '</g></svg>' },
+            { label: 'Rückseite: Kritzeleien.', svg: '<svg viewBox="0 0 400 280" aria-hidden="true"><rect x="10" y="10" width="380" height="260" rx="6" fill="#f4f6f8" stroke="#9aa8b6" stroke-width="3"/><g font-family="Fraunces, Georgia, serif" font-style="italic" fill="#2a2440"><text x="40" y="80" font-size="20">Bin schon unten im Tal.</text><text x="40" y="120" font-size="20">Danke für den Strom!</text><text x="280" y="190" font-size="26">– E.</text></g><g transform="translate(330 70) rotate(30)"><path d="M0 0c-6-20-3-46 6-62 9 20 8 46-6 62Z" fill="#141824"/></g></svg>' }],
+          onSide: function (k) { A.addNote(k ? 'elsterB' : 'fahrplan'); }
+        });
+        return;
+      case 'klingel': if (sel) return A.useFail(); A.tone(2400, 0.4, 'sine', 0.06); A.tone(2400, 0.3, 'sine', 0.03, 0.05); A.say('Ding! Niemand kommt. Die Kasse ist um diese Zeit nicht besetzt.'); return;
+      case 'lade':
+        if (sel) return A.useFail();
+        if (f.lade) { if (!f.schl && !A.has('bschl')) { A.give('bschl'); A.say('Ein Betriebsschlüssel mit gelbem Anhänger!'); f.bk = true; A.save(); A.renderRoom(null); return; } A.say('Nur Wechselgeld.'); return; }
+        A.wheels({
+          key: 'kasse', count: 3, n: 10, title: 'Zahlenschloss der Kassenschublade', intro: 'Drei Ziffern. In das Holz ist eingebrannt: „Code = erste Bergfahrt“.',
+          render: function (v) { return String(v); }, label: function (v) { return String(v); },
+          solution: [7, 4, 5], okMsg: 'Klick! Die Schublade springt auf.',
+          idea: function () { return A.S.notes.indexOf('fahrplan') >= 0 ? 'Auf dem Fahrplan steht die erste Bergfahrt: 7:45. Also 7 – 4 – 5.' : 'Auf dem Tresen liegt ein Fahrplan. Wann fährt die erste Gondel hinauf?'; },
+          done: function () { f.lade = true; A.save(); A.renderRoom(null); A.say('In der Schublade glänzt ein Schlüssel.'); }
+        });
+        return;
+      case 'fund': if (sel) return A.useFail(); A.say('Handschuhe, ein Schal, eine einzelne Skisocke. Wie immer.'); return;
+      case 'scheibe': if (sel) return A.useFail(); A.say(f.strom ? 'Die große Seilscheibe wartet nur auf das Startsignal.' : 'Die riesige Seilscheibe steht still. Ohne Strom dreht sich hier nichts.'); return;
+      case 'kasten':
+        if (sel === 'sicherung' && f.kasten) { A.take('sicherung'); f.strom = true; A.sfx.ok(); A.tone(80, 1.2, 'sawtooth', 0.04, 0, 300); A.renderRoom(null); A.say('Klack – summmm! Der Strom ist zurück, überall gehen die Lampen an.'); return; }
+        if (sel) return A.useFail();
+        if (!f.kasten) { f.kasten = true; A.save(); A.tone(400, 0.15, 'square', 0.03); A.renderRoom(null); A.say('Der Kasten ist offen. Die mittlere Sicherung fehlt!'); return; }
+        A.say(f.strom ? 'Alle drei Sicherungen sitzen. Grünes Licht.' : 'Die mittlere Sicherung fehlt. Jemand hat sie herausgezogen!'); return;
+      case 'kratzer': if (sel) return A.useFail(); f.kratzer = true; A.update(); A.give('kratzer'); A.say('Ein Eiskratzer. Damit bekommst du vereiste Sachen frei.'); return;
+    }
+  }
+  function hintB(f, seen) {
+    if (!f.strom) {
+      if (!f.kasten) return ['kasten', 'Hier ist alles dunkel. Irgendwo muss es einen Sicherungskasten geben.', 'Dreh dich zum Maschinenraum und öffne den Sicherungskasten.'];
+      if (!f.fuse && !A.has('sicherung')) return f.kiste ? ['fuse', 'In der Kiste liegt etwas.', 'Nimm die Ersatzsicherung aus der Werkzeugkiste.'] : ['kiste', 'Eine Sicherung fehlt. Unter dem Steuerpult steht eine Werkzeugkiste.', 'Öffne beide Schnappverschlüsse an der Werkzeugkiste und dann den Deckel.'];
+      return ['strom', 'Die Sicherung gehört in den Kasten.', 'Wähle die Sicherung und tippe auf den Sicherungskasten im Maschinenraum.'];
+    }
+    if (!f.schl) {
+      if (!f.lade) return seen('fahrplan') ? ['lade2', 'Die erste Bergfahrt steht auf dem Fahrplan.', 'Stelle die Kassenschublade auf 7 – 4 – 5.'] : ['lade', 'Die Kassenschublade hat ein Zahlenschloss: „erste Bergfahrt“.', 'Sieh dir den Fahrplan auf dem Tresen an: erste Bergfahrt 7:45 → Code 745.'];
+      if (!A.has('bschl')) return ['bk', 'Die Schublade ist offen.', 'Nimm den Betriebsschlüssel aus der Kassenschublade.'];
+      return ['schl', 'Der Schlüssel gehört ins Steuerpult.', 'Wähle den Betriebsschlüssel und tippe auf den Schlüsselschalter am Pult.'];
+    }
+    if ((P().eis || 0) < 3) return f.kratzer || A.has('kratzer') ? ['eis2', 'Die Gondeltür ist vereist.', 'Wähle den Eiskratzer und tippe dreimal auf die Gondel.'] : ['eis', 'Die Anzeige warnt: Tür vereist. Im Maschinenraum hängt Werkzeug.', 'Nimm den Eiskratzer im Maschinenraum und kratze damit die Gondeltür frei.'];
+    return ['go', 'Alles bereit!', 'Zieh am roten Fahrhebel am Steuerpult.'];
   }
 
   /* ================= Gegenstände ================= */
   var items = {
+    sicherung: { name: 'Ersatzsicherung', desc: 'Eine dicke Schmelzsicherung aus Keramik.', icon: function () { return '<rect x="16" y="20" width="32" height="26" rx="6" fill="#e8e2d2" stroke="#5a5448" stroke-width="2"/><rect x="8" y="26" width="10" height="14" fill="#c8a030" stroke="#6b3d08" stroke-width="1.5"/><rect x="46" y="26" width="10" height="14" fill="#c8a030" stroke="#6b3d08" stroke-width="1.5"/>'; } },
+    bschl: { name: 'Betriebsschlüssel', desc: 'Ein Schlüssel mit gelbem Anhänger: „Seilbahn – Betrieb“.', icon: function () { return '<g transform="rotate(40 32 32)"><circle cx="16" cy="32" r="9" fill="none" stroke="#c8a030" stroke-width="6"/><rect x="24" y="29" width="30" height="6" rx="3" fill="#c8a030"/><path d="M48 35v8h5v-8M40 35v5h5v-5" fill="#c8a030"/></g><rect x="4" y="44" width="18" height="12" rx="3" fill="#ffe36a" stroke="#c8a830"/>'; } },
+    kratzer: { name: 'Eiskratzer', desc: 'Damit kratzt man Eis von Scheiben und Türen.', icon: function () { return '<rect x="28" y="6" width="8" height="34" rx="4" fill="#3b8cff" stroke="#1a3a7a" stroke-width="2"/><path d="M14 40h36l-4 16H18Z" fill="#9ad8ff" stroke="#1a3a7a" stroke-width="2"/>'; } },
     anzug: { name: 'Schutzanzug', desc: 'Ein weißer Anzug mit Helm. Für die Dekontamination.', icon: function () { return '<circle cx="32" cy="16" r="11" fill="#d8f4ff" stroke="#9a9a90" stroke-width="2"/><path d="M18 26h28l4 32H14Z" fill="#f4f4f0" stroke="#9a9a90" stroke-width="2"/><path d="M20 36h24" stroke="#f2c230" stroke-width="5"/>'; } },
     ausweis: { name: 'Ausweis', desc: 'Besucherausweis der Forschungsstation Polarstern.', icon: function () { return '<rect x="8" y="16" width="48" height="34" rx="5" fill="#fff" stroke="#3a4654" stroke-width="2"/><rect x="12" y="22" width="16" height="20" rx="2" fill="#5ab4d8"/><circle cx="20" cy="29" r="4" fill="#f4e0c8"/><path d="M32 26h18M32 33h14M32 40h18" stroke="#3a4654" stroke-width="3"/><rect x="8" y="16" width="48" height="6" fill="#3b8cff"/>'; } },
     probe: { name: 'Probe 7', desc: 'Ein eiskaltes Röhrchen. Noch nicht getrennt.', icon: function () { return '<rect x="24" y="6" width="16" height="52" rx="8" fill="#e8f6ff" stroke="#5a6674" stroke-width="2"/><rect x="27" y="26" width="10" height="28" rx="5" fill="#c8a0d8"/><path d="M20 12l6 4M44 12l-6 4M18 30l6 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/><text x="32" y="22" text-anchor="middle" font-size="10" font-weight="900" fill="#3a4654">7</text>'; } },
@@ -628,12 +834,12 @@
     icon: 'M9.5 3h5M10.5 3v6.2L5.6 17.6A2.2 2.2 0 0 0 7.5 21h9a2.2 2.2 0 0 0 1.9-3.4l-4.9-8.4V3M7.5 15h9',
     art: labArt, artH: 260,
     theme: { sky: ['#040a1e', '#1a3a5a'], wall: ['#c8d2dc', '#8a96a4'], trim: '#4a5664', roofC: '#5a6674', ground: '#d8e4f0', earth: ['#5a6674', '#2a323c'], tree: '#14284a', roof: 'flat' },
-    layout: [[0, 0], [1, 0], [0, 1, 2]], goal: 'top',
+    layout: [[0, 0], [1, 0], [0, 1, 2], [0, 2, 2]], goal: 'top',
     rooms: [
       {
         key: 'schleuse', name: 'Die Schleuse', icon: 'M4 21V5h16v16M9 21V9h6v12M4 5l3-2h10l3 2', act: actS, hint: hintS, turn: true,
         walls: [sInnen, sSpinde, sDusche, sAussen], wallNames: ['Innentür', 'Spinde', 'Dusche', 'Außentür'],
-        wallIntro: [null, 'Drei Spinde. An Spind 2 klebt ein gelber Zettel, daneben hängt eine Jacke.', 'Eine Dekontaminationsdusche mit Glaswand und einem Steuerpult.', 'Die Außentür. Draußen Schnee und Nordlicht. An der Wand hängt ein Plakat.'],
+        wallIntro: [null, 'Drei Spinde und eine Holzbank mit Schublade. Daneben hängt eine Jacke.', 'Eine Dekontaminationsdusche mit Glaswand und einem Steuerpult.', 'Die Außentür. Draußen Schnee und Nordlicht. Auf einer Ablage steht ein Ständer mit Röhrchen.'],
         intro: 'Die Schleuse der Forschungsstation. Die Tür ins Labor öffnet sich nur nach der Dekontamination – und mit Ausweis.'
       },
       {
@@ -646,38 +852,52 @@
       {
         key: 'kontroll', name: 'Der Kontrollraum', icon: 'M13 2 4 14h7l-2 8 9-12h-7Z', act: actK, hint: hintK, turn: true,
         walls: [kKern, kSchalt, kAusgang], wallNames: ['Energiekern', 'Schaltwand', 'Notausgang'],
-        wallIntro: [null, 'Eine Schaltwand mit fünf Hebeln. Daneben hängt ein Zettel.', 'Der Notausgang, ein roter Werkzeugschrank – und ein kleiner Roboter.'],
+        wallIntro: [null, 'Eine Schaltwand mit fünf Hebeln. Daneben steht ein Kaffeebecher.', 'Der Notausgang, ein roter Werkzeugschrank – und ein kleiner Roboter.'],
         intro: 'Der Kontrollraum liegt im roten Notlicht. Der Strom ist ausgefallen – der Energiekern ist dunkel.'
+      },
+      {
+        key: 'seilbahn', name: 'Die Seilbahnstation', icon: 'M2 5l20-2M12 4v5M6 9h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM4 14h16', act: actB, hint: hintB, turn: true,
+        walls: [bGondel, bPult, bKasse, bMaschine], wallNames: ['Gondel', 'Steuerpult', 'Kasse', 'Maschinenraum'],
+        wallIntro: [null, 'Das Steuerpult der Seilbahn. Darunter steht eine rote Werkzeugkiste.', 'Das Kassenhäuschen. Auf dem Tresen liegt ein Fahrplan.', 'Die große Seilscheibe – und ein Sicherungskasten.'],
+        intro: 'Die Bergstation der Seilbahn. Gondel 7 wartet – aber alles ist dunkel. Jemand hat den Strom abgedreht!'
       }
     ],
     items: items,
     notes: {
-      farbcode: { t: 'Klebezettel an Spind 2', x: '„Code =“ Rot · Grün · Blau · Gelb' },
-      roehrchen: { t: 'Plakat an der Außentür', x: 'Reagenzgläser: Rot 3 · Grün 7 · Blau 1 · Gelb 5' },
+      farbcode: { t: 'Merkzettel aus der Bank', x: 'Spind 2: so hoch wie die Röhrchen. Reihenfolge: Rot · Grün · Blau · Gelb' },
+      roehrchen: { t: 'Röhrchenständer an der Außentür', x: 'Rot 3 · Grün 7 · Blau 1 · Gelb 5' },
+      fahrplan: { t: 'Fahrplan der Seilbahn', x: 'Erste Bergfahrt: 7:45' },
+      foto: { t: 'Foto auf der Wartebank', x: '„Klasse 4b – Alte Schule am Uhrturm. H. + K. – Erfinder für immer!“' },
+      elsterB: { t: 'Rückseite des Fahrplans', x: '„Bin schon unten im Tal. Danke für den Strom! – E.“' },
       basen: { t: 'Plakat Basenpaare', x: 'A gehört zu T, C gehört zu G.' },
       strang: { t: 'Unter dem Mikroskop', x: 'DNA-Strang: A T T G C' },
       balance: { t: 'Schild an der Zentrifuge', x: 'Immer ausbalancieren: Röhrchen im gleichen Abstand, wie ein Dreieck.' },
-      symbole: { t: 'Wartungsaufkleber', x: 'Werkzeugschrank: Blitz – Atom – Zahnrad' },
-      kuehlung: { t: 'Zettel an der Schaltwand', x: 'Notkühlung: genau 13 Einheiten. Jeder Hebel oben zählt seine Zahl (16 · 8 · 4 · 2 · 1).' }
+      symbole: { t: 'Aufkleber hinter dem Klemmbrett', x: 'Werkzeugschrank: Blitz – Atom – Zahnrad' },
+      kuehlung: { t: 'Zettel unter dem Kaffeebecher', x: 'Notkühlung: genau 13 Einheiten. Jeder Hebel oben zählt seine Zahl (16 · 8 · 4 · 2 · 1).' }
     },
     doors: {
       doorL1: 'Grünes Licht! Die Schiebetür gleitet zur Seite.',
       doorL2: 'Analyse abgeschlossen – die Tür zum Kontrollraum fährt hoch!',
-      doorL3: 'Der Notausgang fährt hoch. Eine Leiter führt hinauf aufs Dach!'
+      doorL3: 'Der Notausgang fährt hoch. Ein verschneiter Steg führt hinüber zur Seilbahnstation!',
+      doorL4: 'Ruckel, ruckel – Gondel 7 setzt sich in Bewegung und schwebt ins Tal!'
     },
     chars: { pixel: { name: 'Pixel', art: charPixel } },
     stories: {
       intro: [
-        { bg: { art: storyBg('nacht') }, t: 'Du hast einen Wettbewerb gewonnen: einen Besuch auf der Forschungsstation Polarstern, hoch oben in den Bergen.' },
-        { bg: { art: storyBg('nacht') }, t: 'Doch kaum bist du in der Schleuse, flackert das Licht. Ein Schneesturm hat den Strom gestört – und die Station verriegelt sich!' },
-        { bg: { r: 0 }, who: 'pixel', voice: true, t: '„Piep! Hier spricht Pixel, der Laborroboter. Die Sicherheitsanlage hat alle Türen verschlossen. Ich hänge im Kontrollraum fest – ohne Strom.“' },
-        { bg: { r: 0 }, who: 'pixel', voice: true, t: '„Komm zu mir, dann bringen wir die Station gemeinsam wieder in Gang. Piep-piep!“' }
+        { bg: { art: storyBg('nacht') }, who: 'klee', t: '„Da oben ist die Forschungsstation Polarstern. Die letzte Gondel fährt gleich – ich bleibe unten beim Wagen. Pass auf dich auf!“' },
+        { bg: { art: storyBg('nacht') }, t: 'Oben an der Station ist es still. Zu still. Eine schwarz-weiße Feder liegt im Schnee vor der Tür …' },
+        { bg: { art: storyBg('nacht') }, t: 'Kaum bist du in der Schleuse, heult ein Alarm. Das Licht flackert rot – die Station verriegelt sich!' },
+        { bg: { r: 0 }, who: 'pixel', voice: true, t: '„Piep! Hier spricht Pixel. Eine Frau im Federmantel hat die Energiezelle aus unserem Kern geholt! Ohne Strom hat sich alles verriegelt – und ich hänge im Kontrollraum fest.“' },
+        { bg: { r: 0 }, who: 'pixel', voice: true, t: '„Komm zu mir. In der Station gibt es eine Ersatzzelle – wir finden sie zusammen. Piep-piep!“' }
       ],
       levels: [
         [{ bg: { r: 0 }, who: 'pixel', voice: true, t: '„Sauber! Dekontaminiert und eingecheckt. Im Genlabor wartet die nächste Sicherung.“' }],
-        [{ bg: { r: 1 }, who: 'pixel', voice: true, t: '„Probe 7 ist gesund – das war unser Forschungsprojekt: eine Pflanze, die im Eis wächst! Jetzt schnell in den Kontrollraum.“' }],
-        [{ bg: { art: storyBg('frei') }, t: 'Oben auf dem Dach geht die Sonne auf. Der Sturm ist vorbei, und unten im Tal kommt schon die Seilbahn.' },
-          { bg: { art: storyBg('frei') }, who: 'pixel', t: '„Piep! Station gerettet! Du bist ab jetzt Ehrenforscherin oder Ehrenforscher der Polarstern. Piep-piep-hurra!“' }]
+        [{ bg: { r: 1 }, who: 'pixel', voice: true, t: '„Probe 7 ist heil – unsere Pflanze, die im Eis wächst! Die Elster hat sie nicht angerührt. Sie wollte nur eins: Strom.“' },
+          { bg: { r: 1 }, who: 'pixel', voice: true, t: '„Wozu braucht eine Diebin eine Energiezelle? Rätselhaft. Schnell in den Kontrollraum!“' }],
+        [{ bg: { r: 2, wall: 2, f: { power: true, cool: true, doorL3: true } }, who: 'pixel', t: '„Piep! Station gerettet! Und schau – frische Fußspuren im Schnee, hinüber zur Seilbahnstation. Die Elster will ins Tal!“' }],
+        [{ bg: { art: storyBg('frei') }, t: 'Die Gondel schwebt durch den Morgen ins Tal. Unten wartet Klee. Du zeigst ihm das Foto von der Wartebank.' },
+          { bg: { art: storyBg('frei') }, who: 'klee', t: '„Das … das bin ja ich! Und neben mir: Henni. Henni Elster. Wir haben zusammen getüftelt, jeden Tag. Dann ist sie weggezogen …“' },
+          { bg: { art: storyBg('frei') }, who: 'klee', t: '„Die Alte Schule am Uhrturm. Dahin will sie. Komm – heute Nacht klären wir das!“' }]
       ]
     }
   });
