@@ -2517,15 +2517,15 @@
         });
         if (o.idea) pzHelp(b, o.key, o.idea, function () {
           for (var i = 0; i < o.count; i++) if (pos[i] !== o.solution[i]) {
-            var fw = (o.solution[i] - pos[i] + o.n) % o.n, up = fw <= o.n - fw;
-            return { node: $('[data-w="' + i + '"][data-d="' + (up ? 1 : -1) + '"]', b), text: 'Dreh Rad ' + (i + 1) + ' ' + (up ? 'nach oben' : 'nach unten') + ' – noch ' + Math.min(fw, o.n - fw) + '-mal.' };
+            var nn = o.ns ? o.ns[i] : o.n, fw = (o.solution[i] - pos[i] + nn) % nn, up = fw <= nn - fw;
+            return { node: $('[data-w="' + i + '"][data-d="' + (up ? 1 : -1) + '"]', b), text: 'Dreh Rad ' + (i + 1) + ' ' + (up ? 'nach oben' : 'nach unten') + ' – noch ' + Math.min(fw, nn - fw) + '-mal.' };
           }
           return null;
         });
         b.addEventListener('click', function (e) {
           var btn = e.target.closest('[data-w]'); if (!btn || btn.disabled) return;
           var i = +btn.getAttribute('data-w'), d = +btn.getAttribute('data-d');
-          pos[i] = (pos[i] + d + o.n) % o.n; save();
+          var nn = o.ns ? o.ns[i] : o.n; pos[i] = (pos[i] + d + nn) % nn; save();
           var f = $('#wf' + i, b); f.innerHTML = R(i, pos[i]); f.setAttribute('aria-label', 'Rad ' + (i + 1) + ': ' + LB(i, pos[i]));
           f.classList.remove('tick'); void f.offsetWidth; f.classList.add('tick');
           tone(900 + i * 80, 0.03, 'square', 0.04);

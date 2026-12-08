@@ -1,22 +1,20 @@
-# Das Erfinderhaus – Escape Room
+# Escape Room
 
-Ein Escape-Room-Spiel im Browser: Professor Quirin Klee ist verschwunden, und du bist in seinem Haus eingeschlossen.
-Löse die Rätsel in sechs Räumen und finde den Weg nach draußen.
+Ein Escape-Room-Spiel im Browser mit fünf Häusern voller Rätsel, Geschichten zwischen den Leveln und einer Weltkarte.
 
 Spielen: <https://bzjrdt2rzb-maker.github.io/Nr8-Spiel/>
 Teil der [Spielesammlung](https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/).
 
-## Räume
+## Häuser
 
-1. **Arbeitszimmer** – Gemälde, Bücherregal, Zahlenschloss, UV-Lampe und ein Tastenfeld
-2. **Gewächshaus-Labor** – Lichterfeld, Gießkanne, Riesenknospe und eine Maschine mit Drehscheiben
-3. **Küche** – Buchstabenschloss am Kühlschrank, Herdknöpfe nach Rezept und ein Schlüssel im Eisblock
-4. **Werkstatt** – Kabel nach Plan stecken, Spiegel finden und einen Laserstrahl zum Sensor lenken
-5. **Uhrenkammer** – Schiebepuzzle, Kuckucksuhr und eine riesige Wanduhr, deren Zeiger man stellen muss
-6. **Sternwarte** – Glockenspiel, Fernrohr und eine Luke mit Symbol-Ringen (Finale)
+1. **Das Erfinderhaus** (6 Level) – Professor Quirin Klee ist verschwunden: Arbeitszimmer, Gewächshaus-Labor, Küche, Werkstatt, Uhrenkammer, Sternwarte
+2. **Der Leuchtturm** (4 Level) – das Licht muss wieder brennen, bevor das Schiff kommt
+3. **Burg Grauwacht** (3 Level) – Kerkerzelle mit vier Wänden, ein dunkler Fluchttunnel mit Abzweigungen und die Wachstube
+4. **Das Forschungslabor** (3 Level) – Schleuse mit Dekontamination, Genlabor (Mikroskop, DNA-Schloss, Zentrifuge) und Kontrollraum mit Roboter Pixel
+5. **Die alte Schule** (3 Level) – nachts eingeschlossen: Klassenzimmer, Turnhalle und Lüftungsschacht bis in den Uhrturm, mit Lupo, dem Klassenhamster
 
-Auf dem Startbildschirm zeigt die Raum-Übersicht, welche Räume schon freigeschaltet sind.
-Freigeschaltete Räume lassen sich einzeln als Übung spielen (zählt nicht für die Bestzeit).
+Viele Räume haben mehrere Wände: Mit den Pfeilen links und rechts (oder den Pfeiltasten) drehst du dich im Raum um.
+Tunnel und Schächte bestehen aus Abschnitten, durch die du dich vorwärts bewegst.
 
 ## Bedienung
 
@@ -32,7 +30,7 @@ Fortschritt, Bestzeit und Einstellungen (Ton, Bewegung reduzieren) werden im Bro
 
 ## Technik
 
-Ohne Build-Schritt: `index.html`, `style.css`, `game.js`. Alle Grafiken sind SVG, alle Töne werden per WebAudio erzeugt.
+Ohne Build-Schritt: `index.html`, `style.css`, `game.js` und je Haus eine Datei in `houses/` (Burg, Labor, Schule), die sich über `window.ESCAPE_HOUSES` einklinkt. Alle Grafiken sind SVG, alle Töne werden per WebAudio erzeugt.
 
 ## Veröffentlichen (GitHub Pages)
 

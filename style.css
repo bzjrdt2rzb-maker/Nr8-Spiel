@@ -806,3 +806,36 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: 1ms !
 .sl-meter b { position: absolute; inset: auto 0 6px; text-align: center; font: 800 .72rem var(--f-ui); color: #e8f4ff; text-shadow: 0 1px 2px #000; }
 .sl-btns { display: flex; flex-direction: column; gap: var(--s2); }
 .pz-btn.wide { width: auto; min-width: 190px; padding: 0 18px; gap: 10px; justify-content: flex-start; font-weight: 800; }
+
+/* ---------- Forschungslabor ---------- */
+.zf-run { animation: zf-run 90ms linear infinite; }
+@keyframes zf-run { 50% { transform: translate(2px, -1px); opacity: .7; } }
+.rain-drop { animation: rain-drop .5s linear infinite; }
+@keyframes rain-drop { from { transform: translateY(-30px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(60px); opacity: 0; } }
+.slide-l, .slide-r, .slide-up { transition: transform .8s var(--ease-out); }
+.simon { display: grid; grid-template-columns: repeat(2, 84px); gap: 14px; justify-content: center; margin: 8px auto; }
+.simon-b { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #1a222c; background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .45), transparent 45%), var(--c); filter: brightness(.6) saturate(.8); cursor: pointer; transition: filter .12s, transform .12s; box-shadow: 0 6px 14px rgb(0 0 0 / .4), inset 0 -6px 10px rgb(0 0 0 / .3); }
+.simon-b.on, .simon-b:active { filter: brightness(1.25) saturate(1.2); transform: scale(1.06); box-shadow: 0 0 26px var(--c), inset 0 -6px 10px rgb(0 0 0 / .2); }
+.simon-b:focus-visible, .zf-s:focus-visible, .bit:focus-visible { outline: 3px solid var(--brass-1); outline-offset: 3px; }
+.simon-row { display: flex; gap: 12px; align-items: center; justify-content: center; margin: 10px 0 4px; }
+.simon-prog { font-weight: 800; font-variant-numeric: tabular-nums; opacity: .85; }
+.zf { position: relative; width: 220px; height: 220px; margin: 6px auto; border-radius: 50%; background: radial-gradient(circle, #5a6674 0 30%, #3a4654 31% 60%, #2a323c 61%); box-shadow: inset 0 4px 14px rgb(0 0 0 / .6), 0 8px 20px rgb(0 0 0 / .4); }
+.zf-hub { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px; border-radius: 50%; background: linear-gradient(135deg, #e4eaf0, #5a6674); pointer-events: none; }
+.zf-s { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; border: 3px solid #0a141e; background: #141c24; cursor: pointer; transform: rotate(var(--a)) translateX(78px) rotate(calc(-1 * var(--a))); transition: background .15s; }
+.zf-s.probe { background: radial-gradient(circle at 35% 30%, #fff8, transparent 50%), #c8a0d8; box-shadow: 0 0 12px #c8a0d8; }
+.zf-s.wasser { background: radial-gradient(circle at 35% 30%, #fff8, transparent 50%), #9adfff; box-shadow: 0 0 12px #9adfff; }
+.bits { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.bit { width: 58px; height: 130px; border-radius: 30px; border: 3px solid #1a222c; background: linear-gradient(#2a323c, #1a222c); position: relative; cursor: pointer; color: #fff; }
+.bit i { position: absolute; left: 50%; width: 40px; height: 40px; margin-left: -20px; top: 72px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #9aa4b2 60%); transition: top .18s var(--ease-out), background .18s; }
+.bit.on i { top: 8px; background: radial-gradient(circle at 35% 30%, #eafff4, #5ee6a8 60%); box-shadow: 0 0 14px #5ee6a8; }
+.bit b { position: absolute; bottom: -30px; left: 0; right: 0; font-size: 1.2rem; color: inherit; }
+.bits { padding-bottom: 30px; }
+.bit-sum { text-align: center; font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.bit-sum b { color: var(--brass-1); font-size: 1.4rem; }
+
+/* ---------- Schule ---------- */
+.fan-run { animation: spin .35s linear infinite; }
+.lamps { display: flex; gap: 14px; justify-content: center; margin: 6px 0 14px; }
+.lamp { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #1a1a1a; background: radial-gradient(circle at 35% 30%, #a04040, #4a1010 70%); transition: background .2s, box-shadow .2s; }
+.lamp.on { background: radial-gradient(circle at 35% 30%, #eafff4, #5ee6a8 60%); box-shadow: 0 0 16px #5ee6a8; }
+.wheel-head { font-weight: 800; font-size: .85rem; text-align: center; margin-bottom: 4px; color: var(--brass-1, #f0b94a); }
