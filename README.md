@@ -1,6 +1,6 @@
 # Escape Room
 
-Ein Escape-Room-Spiel im Browser mit fünf Häusern voller Rätsel, Geschichten zwischen den Leveln und einer Weltkarte.
+Ein Escape-Room-Spiel im Browser mit fünf Häusern voller Rätsel und einer durchgehenden Geschichte: Die Meisterdiebin „die Elster“ hat Professor Klees Sternenkompass gestohlen – die Spur führt vom Leuchtturm über Burg, Forschungslabor und Seilbahn bis hinauf in den Uhrturm der alten Schule.
 
 Spielen: <https://bzjrdt2rzb-maker.github.io/Nr8-Spiel/>
 Teil der [Spielesammlung](https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/).
@@ -9,9 +9,9 @@ Teil der [Spielesammlung](https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/
 
 1. **Das Erfinderhaus** (6 Level) – Professor Quirin Klee ist verschwunden: Arbeitszimmer, Gewächshaus-Labor, Küche, Werkstatt, Uhrenkammer, Sternwarte
 2. **Der Leuchtturm** (4 Level) – das Licht muss wieder brennen, bevor das Schiff kommt
-3. **Burg Grauwacht** (3 Level) – Kerkerzelle mit vier Wänden, ein dunkler Fluchttunnel mit Abzweigungen und die Wachstube
-4. **Das Forschungslabor** (3 Level) – Schleuse mit Dekontamination, Genlabor (Mikroskop, DNA-Schloss, Zentrifuge) und Kontrollraum mit Roboter Pixel
-5. **Die alte Schule** (3 Level) – nachts eingeschlossen: Klassenzimmer, Turnhalle und Lüftungsschacht bis in den Uhrturm, mit Lupo, dem Klassenhamster
+3. **Burg Grauwacht** (4 Level) – Kerkerzelle mit vier Wänden, ein dunkler Fluchttunnel mit Abzweigungen, die Wachstube und der Rabenturm mit Rabe Kolk
+4. **Das Forschungslabor** (4 Level) – Schleuse mit Dekontamination, Genlabor (Mikroskop, DNA-Schloss, Zentrifuge), Kontrollraum mit Roboter Pixel und die Bergstation der Seilbahn
+5. **Die alte Schule** (4 Level) – nachts eingeschlossen: Klassenzimmer, Turnhalle, Lüftungsschacht bis auf den Dachboden und das Finale im Uhrturm, mit Lupo, dem Klassenhamster
 
 Viele Räume haben mehrere Wände: Mit den Pfeilen links und rechts (oder den Pfeiltasten) drehst du dich im Raum um.
 Tunnel und Schächte bestehen aus Abschnitten, durch die du dich vorwärts bewegst.
@@ -30,7 +30,7 @@ Fortschritt, Bestzeit und Einstellungen (Ton, Bewegung reduzieren) werden im Bro
 
 ## Technik
 
-Ohne Build-Schritt: `index.html`, `style.css`, `game.js` und je Haus eine Datei in `houses/` (Burg, Labor, Schule), die sich über `window.ESCAPE_HOUSES` einklinkt. Alle Grafiken sind SVG, alle Töne werden per WebAudio erzeugt.
+Ohne Build-Schritt: `index.html`, `style.css`, `game.js` und je Haus eine Datei in `houses/` (Burg, Labor, Schule, dazu `elster.js` für die Figur der Elster), die sich über `window.ESCAPE_HOUSES` einklinkt. Hinweise liegen dort, wo man sie wirklich findet: unter Schubladen, auf der Rückseite von Klemmbrettern, unter einem Kaffeebecher. Viele Dinge lassen sich umdrehen, aufziehen oder verschieben. Wenn ein Haus neue Level bekommt, ziehen gespeicherte Sterne und Spielstände automatisch mit um. Alle Grafiken sind SVG, alle Töne werden per WebAudio erzeugt.
 
 ## Veröffentlichen (GitHub Pages)
 
