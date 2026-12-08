@@ -77,10 +77,10 @@
       <div class="title-card">
         <p class="eyebrow">Escape Room</p>
         <h1 class="game-title">Das <span>Erfinderhaus</span></h1>
-        <p class="story">Professor Quirin Klee ist verschwunden. Du betrittst sein Haus, um nach ihm zu sehen – und hinter dir fällt die Tür ins Schloss. Sechs Räume, sechs Level – jeder Raum ist ein eigenes Rätsel. Spiel sie so oft du willst und hol dir alle Sterne!</p>
+        <p class="story">Professor Quirin Klee ist verschwunden. Du betrittst sein Haus, um nach ihm zu sehen – und hinter dir fällt die Tür ins Schloss. Zwei Abenteuer warten: das Erfinderhaus mit sechs Räumen und der Leuchtturm am Meer mit vier Räumen. Jeder Raum ist ein eigenes Level – hol dir alle Sterne!</p>
         <div class="title-actions">
           <button class="btn primary" id="btnContinue" type="button" hidden><svg class="i"><use href="#i-play"/></svg><span id="continueLbl">Weiterspielen</span></button>
-          <button class="btn" id="btnMap" type="button"><svg class="i"><use href="#i-map"/></svg><span>Zur Levelkarte</span></button>
+          <button class="btn" id="btnMap" type="button"><svg class="i"><use href="#i-map"/></svg><span>Zur Weltkarte</span></button>
         </div>
         <ul class="howto">
           <li><svg class="i"><use href="#i-hand"/></svg>Tippe Dinge im Raum an, um sie zu untersuchen.</li>
@@ -97,11 +97,28 @@
     <section class="screen map-screen" id="mapScreen" hidden aria-labelledby="mapTitle">
       <header class="map-head">
         <button class="hbtn map-back" id="mapBack" type="button" aria-label="Zurück zum Titel"><svg class="i"><use href="#i-back"/></svg><span>Zurück</span></button>
-        <div class="map-title"><small>Das Erfinderhaus</small><h2 id="mapTitle">Levelkarte</h2></div>
+        <div class="map-title"><small id="mapSub">Escape Room</small><h2 id="mapTitle">Weltkarte</h2></div>
+        <button class="hbtn map-story" id="mapStory" type="button" hidden aria-label="Geschichte noch einmal ansehen"><svg class="i"><use href="#i-quill"/></svg><span>Geschichte</span></button>
         <div class="map-stars" id="mapStars" aria-live="polite"></div>
       </header>
       <div class="map-area" id="mapArea"></div>
-      <p class="map-hint" id="mapHint"><svg class="i"><use href="#i-hand"/></svg><span>Tippe auf einen Raum, um das Level zu spielen. Gelöste Level kannst du jederzeit nochmal spielen.</span></p>
+      <p class="map-hint" id="mapHint"><svg class="i"><use href="#i-hand"/></svg><span id="mapHintTx">Tippe auf ein Haus, um seine Levelkarte zu öffnen.</span></p>
+    </section>
+
+    <!-- Geschichte -->
+    <section class="screen story-screen" id="storyScreen" hidden aria-label="Geschichte">
+      <div class="st-bg" id="stBg" aria-hidden="true"></div>
+      <div class="st-char" id="stChar" aria-hidden="true" hidden></div>
+      <button class="btn small st-skip" id="stSkip" type="button"><span>Überspringen</span><svg class="i"><use href="#i-right"/></svg></button>
+      <div class="st-box" id="stBox">
+        <div class="st-portrait" id="stPortrait" aria-hidden="true"></div>
+        <div class="st-main">
+          <p class="st-name" id="stName" hidden></p>
+          <p class="st-text" id="stText" aria-live="polite"></p>
+          <div class="st-foot"><div class="st-dots" id="stDots" aria-hidden="true"></div>
+            <button class="btn primary st-next" id="stNext" type="button"><span id="stNextLbl">Weiter</span><svg class="i"><use href="#i-right"/></svg></button></div>
+        </div>
+      </div>
     </section>
 
     <!-- Modal (Nahansicht, Notizen, Menü) -->
