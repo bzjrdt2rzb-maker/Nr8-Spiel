@@ -1,5 +1,5 @@
-/* Das Erfinderhaus – Escape Room
-   Sechs Räume (Arbeitszimmer, Labor, Küche, Werkstatt, Uhrenkammer, Sternwarte), Point-and-Click,
+/* Escape Room – mehrere Häuser (Erfinderhaus, Leuchtturm und weitere aus houses/*.js)
+   Point-and-Click,
    Inventar mit Kombinieren, Nahansichten mit Rätseln, Notizbuch, gestufte Tipps,
    Zeitmessung, Sterne-Wertung und Speicherstand im Browser. Kein Build-Schritt. */
 (function () {
@@ -14,6 +14,7 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privater Modus */ } },
     del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* egal */ } }
   };
+  var XSTORY = {}, XCHARS = {}, ITEM_ICON = {}, COMBOS = {}; // Erweiterungen aus den Haus-Dateien
   var opts = Object.assign({ sound: true, calm: false }, store.get(KEY_OPTS) || {});
 
   /* ================= Ton (WebAudio, synthetisch) ================= */
@@ -176,6 +177,7 @@
         '<circle cx="20" cy="18" r="3.5" fill="#6b3d08"/><circle cx="44" cy="18" r="3.5" fill="#6b3d08"/><path d="M14 14a6 6 0 0 1 6-4" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>';
     }
     s += itemIcon2(id);
+    if (ITEM_ICON[id]) s += ITEM_ICON[id]();
     return s + '</svg>';
   }
 
@@ -197,7 +199,7 @@
 
   /* ================= Spielstand ================= */
   var S = null;
-  function fresh() { return { v: 3, room: 0, view: null, inv: [], f: {}, p: {}, notes: [], t: 0, h: 0, roomStart: 0, hk: '', hl: 0, done: false }; }
+  function fresh() { return { v: 3, room: 0, view: null, wall: 0, inv: [], f: {}, p: {}, notes: [], t: 0, h: 0, roomStart: 0, hk: '', hl: 0, done: false }; }
   var KEY_UNLOCK = 'erfinderhaus-unlock-v1';
   function save() { if (S && !S.done) store.set(KEY_SAVE, S); }
   function migrate(x) {
@@ -2303,6 +2305,7 @@
       say('Klick – die Batterie passt. Die Lampe leuchtet in einem geheimnisvollen Violett.');
       S.f.uvOn = true; save(); return;
     }
+    if (COMBOS[pair]) { sel = null; renderInv(); COMBOS[pair](); return; }
     sfx.err(); sel = null; renderInv();
     say('Das lässt sich nicht miteinander kombinieren.');
   }
@@ -2331,7 +2334,9 @@
     var R = ROOMS[S.room], V = S.view && R.views ? R.views[S.view] : null;
     if (S.view && !V) S.view = null;
     var ae = document.activeElement, fid = ae && el.stage.contains(ae) && ae.getAttribute ? ae.getAttribute('data-hs') : null;
-    el.stage.innerHTML = (V ? V.svg() : R.svg()) +
+    var art = V ? V.svg() : R.svg();
+    if (!V && R.walls && R.turn) art = art.replace(/<\/svg>\s*$/, turnUi(R) + '</svg>');
+    el.stage.innerHTML = art +
       '<div class="stage-top">' + (V ? '<button class="view-back" type="button" data-back aria-label="Zurück in den Raum: ' + R.name + '"><span class="vb-ic"><svg class="i"><use href="#i-back"/></svg></span><span class="vb-tx"><small>Zurück zum</small>' + R.name + '</span></button>' : '') + '</div>' +
       '<p class="rotate-tip"><svg class="i"><use href="#i-phone"/></svg>Tipp: Handy quer halten für eine größere Ansicht</p>';
     el.narrator.classList.remove('flash');
@@ -2340,10 +2345,10 @@
     if (sc) {
       sc.classList.remove('enter');
       if (mode === true || mode === 'enter') sc.classList.add('enter');
-      else if (mode === 'view-in' || mode === 'view-out') sc.classList.add(mode);
+      else if (mode === 'view-in' || mode === 'view-out' || mode === 'turn-l' || mode === 'turn-r') sc.classList.add(mode);
     }
     el.roomNo.textContent = HOUSES[houseOf(S.room)].short + ' · Level ' + localNo(S.room) + ' / ' + HOUSES[houseOf(S.room)].count;
-    el.roomName.textContent = V ? R.name + ' › ' + V.name : R.name;
+    el.roomName.textContent = V ? R.name + ' › ' + V.name : R.walls && R.wallNames ? R.name + ' › ' + R.wallNames[S.wall || 0] : R.name;
     update();
     if (fid) { var fn = $('#stage [data-hs="' + fid + '"]'); if (fn) fn.focus({ preventScroll: true }); }
   }
@@ -2670,8 +2675,8 @@
     var R = ROOMS[i], h = houseOf(i), H = HOUSES[h], lastH = i === H.first + H.count - 1, L = levelStats(), nx = ROOMS[i + 1];
     if (lastH) sfx.win(); else sfx.ok();
     var hs = houseStats(h);
-    openModal(lastH ? (h === 0 ? 'Du bist entkommen!' : 'Das Licht brennt wieder!') : 'Level geschafft!', '<div class="result">' + STAR_DEFS +
-      (lastH ? '<p><strong>' + H.name + '</strong> ist geschafft! ' + (nx ? 'Ein neues Abenteuer wartet: <strong>' + HOUSES[h + 1].name + '</strong>.' : 'Die Seestern ist sicher im Hafen.') + '</p>'
+    openModal(lastH ? (H.doneTitle || 'Du bist entkommen!') : 'Level geschafft!', '<div class="result">' + STAR_DEFS +
+      (lastH ? '<p><strong>' + H.name + '</strong> ist geschafft! ' + (nx ? 'Ein neues Abenteuer wartet: <strong>' + HOUSES[h + 1].name + '</strong>.' : 'Du hast alle Häuser geschafft – Glückwunsch, Meister der Rätsel!') + '</p>'
         : '<p>Level ' + localNo(i) + ' – <strong>' + R.name + '</strong> – ist gelöst!</p>') +
       '<div class="stars" role="img" aria-label="' + stars + ' von 3 Sternen">' + [1, 2, 3].map(function (k) { return starSvg(k <= stars); }).join('') + '</div>' +
       '<div class="stats"><div class="stat"><small>Zeit</small><strong>' + fmt(S.t) + '</strong></div><div class="stat"><small>Tipps</small><strong>' + S.h + '</strong></div>' +
@@ -3483,6 +3488,7 @@
   /* ================= Tipps ================= */
   function hintFor() {
     var f = S.f, rk = ROOMS[S.room].key;
+    if (ROOMS[S.room].hint) return ROOMS[S.room].hint(f, function (k) { return S.notes.indexOf(k) >= 0; });
     if (rk === 'kueche' || rk === 'werk' || rk === 'uhr') return hintNew(rk);
     if (rk === 'boot' || rk === 'stube' || rk === 'masch' || rk === 'laterne') return hintTurm(rk);
     if (rk === 'arbeit') {
@@ -3539,11 +3545,48 @@
   el.stage.addEventListener('click', function (e) {
     if (Date.now() < noClickUntil) return;
     if (e.target.closest('[data-back]')) { leaveView(); return; }
+    var tn = e.target.closest('[data-turn]'); if (tn) { turnWall(+tn.getAttribute('data-turn')); return; }
     var n = e.target.closest('[data-hs]'); if (n) activate(n);
   });
   el.stage.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    var tn = e.target.closest('[data-turn]'); if (tn) { e.preventDefault(); turnWall(+tn.getAttribute('data-turn')); return; }
     var n = e.target.closest('[data-hs]'); if (n) { e.preventDefault(); activate(n); }
+  });
+  /* ================= Räume mit mehreren Wänden / Tunnel-Abschnitten ================= */
+  function turnUi(R) {
+    var n = R.walls.length, k = S.wall || 0, L = (k + n - 1) % n, Rt = (k + 1) % n;
+    var arrow = function (d, x, to) {
+      return '<g class="turn-btn" data-turn="' + d + '" role="button" tabindex="0" aria-label="Umdrehen nach ' + (d < 0 ? 'links' : 'rechts') + ': ' + R.wallNames[to] + '">' +
+        '<circle cx="' + x + '" cy="400" r="46" fill="transparent"/><circle class="tb-bg" cx="' + x + '" cy="400" r="34"/>' +
+        '<path d="' + (d < 0 ? 'M' + (x + 7) + ' 384l-16 16 16 16' : 'M' + (x - 7) + ' 384l16 16-16 16') + '" fill="none" stroke="#3a2408" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<text x="' + (d < 0 ? x - 34 : x + 34) + '" y="462" text-anchor="' + (d < 0 ? 'start' : 'end') + '" class="tb-lbl">' + R.wallNames[to] + '</text></g>';
+    };
+    var dots = '';
+    for (var i = 0; i < n; i++) dots += '<circle cx="' + (600 - (n - 1) * 11 + i * 22) + '" cy="784" r="' + (i === k ? 6 : 4) + '" fill="' + (i === k ? '#ffe3a1' : '#ffffff') + '" opacity="' + (i === k ? 1 : 0.4) + '"/>';
+    return '<g class="turn-ui">' + arrow(-1, 46, L) + arrow(1, 1154, Rt) + '<g pointer-events="none">' + dots + '</g></g>';
+  }
+  function goWall(k, dir, msg) {
+    var R = ROOMS[S.room]; if (!R.walls || viewBusy) return;
+    var n = R.walls.length; k = (k + n) % n;
+    var seenW = S.p._w || (S.p._w = [0]), first = seenW.indexOf(k) < 0;
+    if (first) seenW.push(k);
+    S.wall = k; save(); tip.hidden = true;
+    tone(dir < 0 ? 330 : 392, 0.06, 'triangle', 0.035);
+    renderRoom(dir < 0 ? 'turn-l' : 'turn-r');
+    var wi = R.wallIntro && R.wallIntro[k];
+    if (msg) say(msg); else if (first && wi) say(wi); else if (R.wallNames) say(R.wallNames[k] + '.');
+    if (lastPt == null) { var f = $('#stage [data-turn="' + (dir < 0 ? -1 : 1) + '"]'); if (f) f.focus({ preventScroll: true }); }
+  }
+  function turnWall(d) {
+    if (!playing || !el.wrap.hidden || !S || S.view) return;
+    var R = ROOMS[S.room]; if (!R.walls || !R.turn) return;
+    goWall((S.wall || 0) + d, d);
+  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && playing && el.wrap.hidden && S && !S.view && ROOMS[S.room].turn && !(e.target && e.target.closest && e.target.closest('input, textarea'))) {
+      e.preventDefault(); turnWall(e.key === 'ArrowLeft' ? -1 : 1);
+    }
   });
   /* ================= Ansichten, Ziehen, Zeiger-Hilfen ================= */
   var viewBusy = false, lastPt = null, lastSvgPt = null;
@@ -3790,6 +3833,86 @@
     });
   }
 
+  /* ================= Weitere Häuser (houses/*.js) =================
+     Jede Haus-Datei legt eine Funktion in window.ESCAPE_HOUSES ab. Sie bekommt hier die Werkzeuge
+     des Spiels (API) und meldet ihr Haus mit A.addHouse({...}) an. */
+  HOUSES[0].art = function (x, y, s, done) { return houseArt(x, y, s, done); };
+  HOUSES[0].artH = 290; HOUSES[0].doneTitle = 'Du bist entkommen!';
+  HOUSES[0].icon = 'M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6';
+  HOUSES[1].art = function (x, y, s, done, dim) { return towerArt(x, y, s * 0.95, done, dim); };
+  HOUSES[1].artH = 330; HOUSES[1].doneTitle = 'Das Licht brennt wieder!';
+  HOUSES[1].icon = 'M9 21 10.5 7h3L15 21ZM8 7h8M10 4h4v3h-4ZM12 4V2.5M4 9l4-1M20 9l-4-1';
+
+  /* Allgemeines Zahlenschloss mit Tastenfeld */
+  function codepad(o) {
+    var entry = '', len = o.code.length;
+    var html = '<div class="pz">' + (o.intro ? '<p>' + o.intro + '</p>' : '') +
+      '<div class="kp-display" aria-live="polite">' + new Array(len + 1).join('<span></span>') + '</div>' +
+      '<div class="keypad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'C', 0, 'OK'].map(function (k, i) { return '<button class="pz-btn" type="button" data-k="' + k + '"' + (i === 0 ? ' data-focus' : '') + ' aria-label="' + (k === 'C' ? 'Löschen' : k === 'OK' ? 'Bestätigen' : k) + '">' + k + '</button>'; }).join('') + '</div>' +
+      pzHelpHtml(false, !o.idea) + '<div class="pz-status" aria-live="polite"></div></div>';
+    function show(b) { $$('.kp-display span', b).forEach(function (s, i) { s.textContent = entry[i] || ''; }); }
+    function check(b) {
+      if (entry === o.code) solved(o.okMsg || 'Piep! Das Schloss klickt.', o.done);
+      else { wrong(o.badMsg || 'Falscher Code.'); entry = ''; setTimeout(function () { show(b); }, 300); }
+    }
+    openModal(o.title, html, {
+      onOpen: function (b) {
+        if (o.idea) pzHelp(b, o.key || 'code', o.idea, function () {
+          if (o.ready && !o.ready()) return { text: o.notReady || o.idea };
+          if (o.code.indexOf(entry) !== 0) return { node: $('[data-k="C"]', b), text: 'Lösch die Eingabe zuerst.' };
+          if (entry.length >= len) return null;
+          return { node: $('[data-k="' + o.code[entry.length] + '"]', b), text: 'Diese Taste als Nächstes.' };
+        });
+        b.addEventListener('click', function (e) {
+          var k = e.target.closest('[data-k]'); if (!k || k.disabled) return;
+          var v = k.getAttribute('data-k');
+          sfx.beep();
+          if (v === 'C') { entry = ''; status(''); }
+          else if (v === 'OK') { if (entry.length) check(b); }
+          else if (entry.length < len) { entry += v; status(''); if (entry.length === len) { show(b); setTimeout(function () { check(b); }, 220); return; } }
+          show(b);
+        });
+        b.addEventListener('keydown', function (e) { if (/^[0-9]$/.test(e.key)) { var k = $('[data-k="' + e.key + '"]', b); if (k) k.click(); } });
+      }
+    });
+  }
+
+  var API = {
+    $: $, $$: $$, store: store, say: say, toast: toast, give: give, take: take, swap: swap, has: has, addNote: addNote,
+    openModal: openModal, closeModal: closeModal, solved: solved, wrong: wrong, status: status,
+    pzHelpHtml: pzHelpHtml, pzHelp: pzHelp, pzReset: pzReset, wheels: wheels, codepad: codepad,
+    sfx: sfx, tone: tone, save: save, renderRoom: renderRoom, update: update, openDoor: openDoor, useFail: useFail,
+    goView: goView, leaveView: leaveView, goWall: goWall, rng: rng, gearD: gearD, filters: filters, vig: vig,
+    vOpen: vOpen, vClose: vClose, hs: hs, hsx: hsx, sym: sym, symSvg: symSvg, SYM_NAME: SYM_NAME, clamp: clamp,
+    rotTo: rotTo, rotAttr: rotAttr, DRAG: DRAG, itemIcon: itemIcon, NOTES: NOTES, ITEMS: ITEMS,
+    unsel: function () { sel = null; renderInv(); },
+    charDefs: function (p) { return charDefs(p); }, eye: function (x, y, l) { return eye(x, y, l); },
+    noClick: function (ms) { noClickUntil = Date.now() + (ms || 350); },
+    addHouse: function (d) {
+      var first = ROOMS.length;
+      d.rooms.forEach(function (R, k) {
+        if (R.walls) R.svg = function () { return R.walls[S.wall || 0](); };
+        ROOMS.push(R);
+      });
+      var fixBg = function (pages) { return pages.map(function (p) { if (p.bg && typeof p.bg === 'object' && p.bg.r !== undefined) { p.bg.room = first + p.bg.r; delete p.bg.r; } return p; }); };
+      if (d.stories) {
+        if (d.stories.intro) XSTORY[d.key + '-intro'] = fixBg(d.stories.intro);
+        (d.stories.levels || []).forEach(function (pg, k) { if (pg) XSTORY['lvl-' + (first + k)] = fixBg(pg); });
+      }
+      Object.keys(d.notes || {}).forEach(function (k) { NOTES[k] = d.notes[k]; });
+      Object.keys(d.items || {}).forEach(function (k) { ITEMS[k] = { name: d.items[k].name, desc: d.items[k].desc }; if (d.items[k].icon) ITEM_ICON[k] = d.items[k].icon; });
+      Object.keys(d.combos || {}).forEach(function (k) { COMBOS[k.split('+').sort().join('+')] = d.combos[k]; });
+      Object.keys(d.doors || {}).forEach(function (k) { DOOR_MSG[k] = d.doors[k]; });
+      Object.keys(d.chars || {}).forEach(function (k) { XCHARS[k] = d.chars[k]; });
+      HOUSES.push({ key: d.key, name: d.name, short: d.short, first: first, count: d.rooms.length, art: d.art, artH: d.artH, icon: d.icon, theme: d.theme, layout: d.layout, goal: d.goal, doneTitle: d.doneTitle });
+      return first;
+    }
+  };
+  Object.defineProperty(API, 'S', { get: function () { return S; } });
+  Object.defineProperty(API, 'sel', { get: function () { return sel; } });
+  Object.defineProperty(API, 'lastSvgPt', { get: function () { return lastSvgPt; } });
+  (window.ESCAPE_HOUSES || []).forEach(function (f) { try { f(API); } catch (err) { if (window.console) console.error('Haus konnte nicht geladen werden', err); } });
+
   /* ================= Ablauf ================= */
   function enterGame() {
     el.title.hidden = true; $('#mapScreen').hidden = true; el.hud.hidden = false; el.bottom.hidden = false; el.narrator.hidden = false;
@@ -3957,7 +4080,7 @@
     }
     s += '<g class="mpaths">' + pathS + '</g>';
     // Ziel: Flagge auf der Kuppel
-    var allDone = Object.keys(L).length >= ROOMS.length;
+    var allDone = houseStats(0).done >= HOUSES[0].count;
     s += '<g class="mgoal' + (allDone ? ' done' : '') + '" transform="translate(' + goal[0] + ' ' + goal[1] + ')"><path d="M0 26V-26" stroke="#e8dcc0" stroke-width="4" stroke-linecap="round"/><path class="sway" d="M2 -26h30l-8 10 8 10H2Z" fill="' + (allDone ? '#f0b94a' : '#6a5a86') + '"/></g>';
     // Knoten
     var ctx = { u: u, L: L, busy: busy, cur: cur, saved: saved };
@@ -3975,7 +4098,8 @@
       if (c.x0 !== undefined) g += '<rect class="mhit" x="' + (c.x0 - c.cx + 10) + '" y="' + (c.y0 - c.cy + 10) + '" width="' + (c.x1 - c.x0 - 20) + '" height="' + (c.y1 - c.y0 - 20) + '" rx="6"/>';
       else g += '<circle class="mhit" r="' + NR * 1.9 + '"/>';
       // Wasserzeichen-Symbol
-      if (c.x0 !== undefined && MAP_ICONS[i]) g += '<g transform="translate(' + ((c.x1 - c.x0) * (i % 2 ? 0.3 : -0.3)) + ' ' + (FH * 0.05) + ') scale(' + (FH / 70).toFixed(2) + ') translate(-12 -12)"><path d="' + MAP_ICONS[i] + '" fill="none" stroke="' + (state === 'locked' ? '#5a4a70' : '#ffe3a1') + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="' + (state === 'locked' ? 0.35 : 0.28) + '"/></g>';
+      var mic = MAP_ICONS[i] || ROOMS[i].icon;
+      if (c.x0 !== undefined && mic) g += '<g transform="translate(' + ((c.x1 - c.x0) * (i % 2 ? 0.3 : -0.3)) + ' ' + (FH * 0.05) + ') scale(' + (FH / 70).toFixed(2) + ') translate(-12 -12)"><path d="' + mic + '" fill="none" stroke="' + (state === 'locked' ? '#5a4a70' : '#ffe3a1') + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="' + (state === 'locked' ? 0.35 : 0.28) + '"/></g>';
       if (i === cur && open) g += '<circle class="mpulse" r="' + NR + '"/>';
       g += '<circle r="' + (NR + 5) + '" fill="#1a1228" opacity=".6"/>' +
         '<circle class="mmed" r="' + NR + '" fill="url(#mp-' + (open ? 'med' : 'lock') + ')" stroke="' + (open ? '#fff3c4' : '#6a5a86') + '" stroke-width="3"/>' +
@@ -4110,49 +4234,145 @@
     nodes.forEach(function (n) { s += mapNode(n.i, n.c, M, ctx); });
     return s + '</svg>';
   }
+  /* Weltkarte: alle Häuser auf einem Weg, der sich über die Karte schlängelt */
   function worldMapSvg() {
-    var M = mapLayout(), W = M.W, H = M.H, G = M.G, FH = M.FH, r = W / H, port = r < 0.9;
-    var u = unlocked(), h0 = houseStats(0), h1 = houseStats(1), open1 = u >= HOUSES[1].first;
-    var sc = FH / 170 * (port ? 0.78 : 1.15);
-    var A = port ? [W * 0.5, H * 0.36] : [W * 0.3, G - FH * 0.95], B = port ? [W * 0.5, H * 0.82] : [W * 0.72, G - FH * 0.8];
-    var seaY = port ? H * 0.58 : B[1] - FH * 0.05;
-    var s = '<svg class="map" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Weltkarte"><defs>' + mapCommonDefs() +
-      '<linearGradient id="mw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0819"/><stop offset=".6" stop-color="#261a44"/><stop offset="1" stop-color="#3a2a5a"/></linearGradient>' +
-      '</defs><rect width="' + W + '" height="' + H + '" fill="url(#mw-sky)"/>' + mapStarsSky(W, seaY, 80, 5) +
-      '<circle cx="' + (W * (port ? 0.8 : 0.52)) + '" cy="' + (H * 0.13) + '" r="' + FH * 0.8 + '" fill="url(#mp-moon)"/><circle cx="' + (W * (port ? 0.8 : 0.52)) + '" cy="' + (H * 0.13) + '" r="' + FH * 0.22 + '" fill="#fbf1d0"/>';
-    // Meer
-    s += mapWaves(W, seaY, '#1e3656', 7) + mapWaves(W, seaY + 26, '#152a46', 9) + mapWaves(W, seaY + 60, '#0c1c32', 10);
-    // Land mit Hügeln (links bzw. oben)
-    if (port) s += '<path d="M0 ' + (seaY - 30) + 'C' + W * 0.3 + ' ' + (seaY - 70) + ' ' + W * 0.6 + ' ' + (seaY - 10) + ' ' + W + ' ' + (seaY - 50) + 'V0H0Z" fill="none"/><path d="M0 ' + (A[1] - FH * 0.2) + 'C' + W * 0.3 + ' ' + (A[1] - FH * 0.6) + ' ' + W * 0.7 + ' ' + (A[1] - FH * 0.3) + ' ' + W + ' ' + (A[1] - FH * 0.5) + 'V' + (seaY + 10) + 'C' + W * 0.6 + ' ' + (seaY - 20) + ' ' + W * 0.3 + ' ' + (seaY + 20) + ' 0 ' + seaY + 'Z" fill="#1c1430"/>' +
-      '<path d="M' + (B[0] - FH) + ' ' + H + 'C' + (B[0] - FH * 0.9) + ' ' + (B[1] - 30) + ' ' + (B[0] + FH * 0.8) + ' ' + (B[1] - 40) + ' ' + (B[0] + FH * 1.1) + ' ' + H + 'Z" fill="#14101e"/>';
-    else s += '<path d="M0 ' + (A[1] + FH * 0.05) + 'C' + W * 0.12 + ' ' + (A[1] - FH * 0.35) + ' ' + W * 0.38 + ' ' + (A[1] - FH * 0.15) + ' ' + W * 0.47 + ' ' + (A[1] + FH * 0.3) + 'C' + W * 0.52 + ' ' + (A[1] + FH * 0.6) + ' ' + W * 0.5 + ' ' + H + ' ' + W * 0.5 + ' ' + H + 'H0Z" fill="#1c1430"/>' +
-      '<path d="M' + (B[0] - FH * 1.2) + ' ' + H + 'C' + (B[0] - FH) + ' ' + (B[1] - 20) + ' ' + (B[0] + FH * 0.6) + ' ' + (B[1] - 30) + ' ' + (B[0] + FH * 1.3) + ' ' + H + 'Z" fill="#14101e"/>';
-    // Bäume beim Haus
-    [[-1.9, 0.9], [-1.5, 0.7], [1.7, 0.8]].forEach(function (t) {
-      var tx = A[0] + t[0] * FH, k = t[1] * sc;
-      s += '<g fill="#120c20"><rect x="' + (tx - 8 * k) + '" y="' + (A[1] - 90 * k) + '" width="' + 16 * k + '" height="' + 90 * k + '"/><circle cx="' + tx + '" cy="' + (A[1] - 130 * k) + '" r="' + 62 * k + '"/><circle cx="' + (tx - 40 * k) + '" cy="' + (A[1] - 100 * k) + '" r="' + 40 * k + '"/></g>';
+    var M = mapLayout(), W = M.W, H = M.H, r = W / H, n = HOUSES.length, u = unlocked();
+    var cols = r > 1.85 ? n : r < 0.9 ? 2 : 3, rows = Math.ceil(n / cols);
+    var top = H * (r < 0.9 ? 0.06 : 0.08), cw = W / cols, ch = (H - top) / rows;
+    var F = M.F * (cols >= 5 ? 0.82 : r < 0.9 ? 0.86 : 1), NR = M.NR * (cols >= 5 ? 0.95 : 1.05);
+    var labelH = NR * 1.35 + F * 3.3;
+    var sc = Math.max(0.3, Math.min((ch - labelH - 14) / 330, cw * 0.78 / 300));
+    var P = HOUSES.map(function (Hh, i) {
+      var row = Math.floor(i / cols), c = i % cols; if (row % 2) c = cols - 1 - c;
+      if (row === rows - 1 && row % 2 === 0 && n % cols) c += (cols - n % cols) / 2;
+      if (row === rows - 1 && row % 2 === 1 && n % cols) c -= (cols - n % cols) / 2;
+      return [cw * (c + 0.5), top + ch * row + ch - labelH - 4];
     });
-    // Weg zwischen den Häusern
-    var pa = [A[0] + (port ? 0 : FH * 0.9), A[1] + (port ? FH * 0.55 : 0)], pb = [B[0] - (port ? 0 : FH * 0.6), B[1] - (port ? FH * 2.3 : FH * 0.1)];
-    var wd = mapSeg(pa, pb, 1);
-    s += '<path d="' + wd + '" class="mpath-bg"/>' + (open1 ? '<path d="' + wd + '" class="mpath' + (mapJust === HOUSES[1].first ? ' draw' : '') + '" pathLength="100"/>' : '');
-    // Häuser
-    var nodeW = function (h, P, art, st, open) {
-      var H0 = HOUSES[h], done = st.done >= H0.count, NR = M.NR * 1.15, state = done ? 'done' : open ? 'open' : 'locked';
+    var s = '<svg class="map" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Weltkarte"><defs>' + mapCommonDefs() +
+      '<linearGradient id="mw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0819"/><stop offset=".55" stop-color="#261a44"/><stop offset="1" stop-color="#3a2a5a"/></linearGradient>' +
+      '<linearGradient id="mw-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1e44"/><stop offset="1" stop-color="#140e22"/></linearGradient>' +
+      '</defs><rect width="' + W + '" height="' + H + '" fill="url(#mw-sky)"/>' + mapStarsSky(W, H * 0.9, 90, 5) +
+      '<circle cx="' + (W * 0.9) + '" cy="' + (H * 0.07) + '" r="' + M.FH * 0.6 + '" fill="url(#mp-moon)"/><circle cx="' + (W * 0.9) + '" cy="' + (H * 0.07) + '" r="' + M.FH * 0.17 + '" fill="#fbf1d0"/>';
+    // Hügel je Reihe
+    for (var row = 0; row < rows; row++) {
+      var gy = top + ch * row + ch - labelH - 4, rr = rng(row * 7 + 3), d = 'M0 ' + (gy + 6);
+      for (var x = 0; x <= W; x += W / 6) d += 'Q' + (x + W / 12) + ' ' + (gy - 10 - rr() * 26) + ' ' + (x + W / 6) + ' ' + (gy + 4);
+      s += '<path d="' + d + 'V' + (gy + labelH * 0.75) + 'Q' + W / 2 + ' ' + (gy + labelH * 0.95) + ' 0 ' + (gy + labelH * 0.75) + 'Z" fill="url(#mw-hill)" opacity=".9"/>';
+    }
+    // Weg
+    var pathS = '';
+    for (var k = 0; k < n - 1; k++) {
+      var a = [P[k][0], P[k][1] + NR * 0.3], b = [P[k + 1][0], P[k + 1][1] + NR * 0.3], wd = mapSeg(a, b, k), open = u >= HOUSES[k + 1].first;
+      pathS += '<path d="' + wd + '" class="mpath-bg"/>' + (open ? '<path d="' + wd + '" class="mpath' + (mapJust === HOUSES[k + 1].first ? ' draw' : '') + '" pathLength="100"/>' : '');
+    }
+    s += '<g class="mpaths">' + pathS + '</g>';
+    HOUSES.forEach(function (H0, h) {
+      var st = houseStats(h), open = h === 0 || u >= H0.first, done = st.done >= H0.count, state = done ? 'done' : open ? 'open' : 'locked';
+      var p = P[h], ah = (H0.artH || 300) * sc;
       var aria = H0.name + ': ' + (open ? st.done + ' von ' + H0.count + ' Level gelöst, ' + st.stars + ' von ' + H0.count * 3 + ' Sternen' : 'gesperrt – löse zuerst ' + HOUSES[h - 1].name);
       var g = '<g class="mnode mhouse ' + state + '" data-house="' + h + '"' + (open ? ' role="button" tabindex="0"' : ' role="img"') + ' aria-label="' + aria + '">' +
-        '<rect class="mhit" x="' + (P[0] - 150 * sc) + '" y="' + (P[1] - (h ? 345 : 290) * sc) + '" width="' + 300 * sc + '" height="' + ((h ? 345 : 290) * sc + NR * 1.4 + M.F * 3.4) + '" rx="18"/>' + art;
-      var my = P[1] + NR * 0.3;
-      g += '<g transform="translate(' + P[0] + ' ' + my + ')"><circle r="' + (NR + 5) + '" fill="#1a1228" opacity=".6"/><circle class="mmed" r="' + NR + '" fill="url(#mp-' + (open ? 'med' : 'lock') + ')" stroke="' + (open ? '#fff3c4' : '#6a5a86') + '" stroke-width="3"/>';
-      if (open) g += '<g transform="scale(' + (NR / 15).toFixed(2) + ') translate(-12 -12)"><path d="' + (h === 0 ? 'M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6' : 'M9 21 10.5 7h3L15 21ZM8 7h8M10 4h4v3h-4ZM12 4V2.5M4 9l4-1M20 9l-4-1') + '" fill="none" stroke="#5a3408" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
+        '<rect class="mhit" x="' + (p[0] - cw * 0.46) + '" y="' + (p[1] - ah - 6) + '" width="' + cw * 0.92 + '" height="' + (ah + labelH + 6) + '" rx="18"/>' +
+        '<g filter="url(#mp-sh)">' + H0.art(p[0], p[1], sc, done, !open) + '</g>';
+      var my = p[1] + NR * 0.3;
+      g += '<g transform="translate(' + p[0] + ' ' + my + ')"><circle r="' + (NR + 5) + '" fill="#1a1228" opacity=".6"/><circle class="mmed" r="' + NR + '" fill="url(#mp-' + (open ? 'med' : 'lock') + ')" stroke="' + (open ? '#fff3c4' : '#6a5a86') + '" stroke-width="3"/>';
+      if (open) g += '<g transform="scale(' + (NR / 15).toFixed(2) + ') translate(-12 -12)"><path d="' + H0.icon + '" fill="none" stroke="#5a3408" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
       else g += '<g transform="scale(' + (NR / 26).toFixed(2) + ') translate(-12 -12)"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#9a8fb0"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#9a8fb0" stroke-width="2.4"/></g>';
-      var F = M.F * 1.1, lbl = H0.name, tw = lbl.length * F * 0.56 + 32, ty = NR + F * 0.6 + 10;
+      var lbl = H0.name, tw = lbl.length * F * 0.56 + 32;
+      if (tw > cw * 0.96) { lbl = H0.short; tw = lbl.length * F * 0.56 + 32; }
+      var ty = NR + F * 0.6 + 8;
       g += '<g class="mlabel" transform="translate(0 ' + ty + ')"><rect x="' + (-tw / 2) + '" y="' + (-F * 0.8) + '" width="' + tw + '" height="' + F * 1.6 + '" rx="' + F * 0.8 + '"/><text text-anchor="middle" y="' + (F * 0.34) + '" style="font-size:' + F + 'px">' + lbl + '</text></g>';
-      g += '<text class="mtime' + (open && !done ? ' next' : '') + '" text-anchor="middle" y="' + (ty + F * 1.7) + '" style="font-size:' + M.F * 0.8 + 'px">' + (open ? st.stars + ' / ' + H0.count * 3 + ' Sterne · ' + st.done + ' von ' + H0.count + ' Level' : 'Löse zuerst ' + HOUSES[h - 1].name) + '</text>';
-      return g + '</g></g>';
-    };
-    s += nodeW(0, A, '<g filter="url(#mp-sh)">' + houseArt(A[0], A[1], sc, h0.done >= HOUSES[0].count) + '</g>', h0, true);
-    s += nodeW(1, B, '<g filter="url(#mp-sh)">' + towerArt(B[0], B[1], sc * 0.95, h1.done >= HOUSES[1].count, !open1) + '</g>', h1, open1);
+      g += '<text class="mtime' + (open && !done ? ' next' : '') + '" text-anchor="middle" y="' + (ty + F * 1.65) + '" style="font-size:' + F * 0.74 + 'px">' + (open ? st.stars + ' / ' + H0.count * 3 + ' Sterne · ' + st.done + '/' + H0.count + ' Level' : 'Löse zuerst ' + HOUSES[h - 1].short) + '</text>';
+      s += g + '</g></g>';
+    });
+    return s + '</svg>';
+  }
+
+  /* Levelkarte für weitere Häuser: Querschnitt durch das Gebäude (Thema und Raumlage aus der Haus-Datei) */
+  function bldMapSvg(h) {
+    var M = mapLayout(), W = M.W, Hh = M.H, X0 = M.X0, X1 = M.X1, FH = M.FH, CX = (X0 + X1) / 2;
+    var Hs = HOUSES[h], T = Hs.theme, lay = Hs.layout;
+    var hasCel = lay.some(function (l) { return l[1] < 0; }), up = 0;
+    lay.forEach(function (l) { up = Math.max(up, l[1] + 1); });
+    var G = M.G - (hasCel ? FH * 1.1 : 0);
+    if (up * FH + FH * 1.25 > G - 20) FH = (G - 20) / (up + 1.25);
+    if (hasCel && G + FH * 1.05 > Hh - 6) { G = Hh - 6 - FH * 1.05; }
+    var u = unlocked(), L = levelStats(), saved = migrate(store.get(KEY_SAVE));
+    var busy = saved && !saved.done && (saved.inv.length || Object.keys(saved.f).length || saved.t > 30000) ? saved.room : -1;
+    var cur = busy >= 0 ? busy : nextLevel(), allDone = houseStats(h).done >= Hs.count;
+    var Y = G - up * FH, ov = FH * 0.18;
+    var s = '<svg class="map" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Levelkarte: ' + Hs.name + '"><defs>' + mapCommonDefs() +
+      '<linearGradient id="mb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T.sky[0] + '"/><stop offset="1" stop-color="' + T.sky[1] + '"/></linearGradient>' +
+      '<linearGradient id="mb-wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + T.wall[1] + '"/><stop offset=".45" stop-color="' + T.wall[0] + '"/><stop offset="1" stop-color="' + T.wall[1] + '"/></linearGradient>' +
+      '<linearGradient id="mb-earth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + T.earth[0] + '"/><stop offset="1" stop-color="' + T.earth[1] + '"/></linearGradient>' +
+      '<pattern id="mb-brick" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 .5h40M0 10.5h40M20 0v10M.5 10v10" stroke="#000" stroke-opacity=".16" stroke-width="1"/></pattern>' +
+      '</defs><rect width="' + W + '" height="' + Hh + '" fill="url(#mb-sky)"/>' + mapStarsSky(W, G * 0.8, 60, h * 11);
+    // Boden + Erde
+    s += '<path d="M0 ' + (G - 16) + 'C' + W * 0.25 + ' ' + (G - 50) + ' ' + W * 0.45 + ' ' + (G - 18) + ' ' + CX + ' ' + (G - 6) + 'S' + W * 0.85 + ' ' + (G - 46) + ' ' + W + ' ' + (G - 20) + 'V' + Hh + 'H0Z" fill="' + T.ground + '"/>' +
+      '<rect x="0" y="' + G + '" width="' + W + '" height="' + (Hh - G) + '" fill="url(#mb-earth)"/>';
+    var er = rng(h * 5);
+    for (var q = 0; q < 26; q++) s += '<ellipse cx="' + (er() * W).toFixed(0) + '" cy="' + (G + 14 + er() * (Hh - G - 20)).toFixed(0) + '" rx="' + (4 + er() * 10).toFixed(0) + '" ry="' + (3 + er() * 6).toFixed(0) + '" fill="#000" opacity=".18"/>';
+    // Bäume/Deko am Rand
+    if (X0 > 160) [[X0 * 0.4, 1], [W - X0 * 0.5, 1.15]].forEach(function (t) {
+      var tx = t[0], k = t[1] * FH / 170;
+      s += '<g fill="' + T.tree + '"><rect x="' + (tx - 8 * k) + '" y="' + (G - 90 * k) + '" width="' + 16 * k + '" height="' + 90 * k + '"/><circle cx="' + tx + '" cy="' + (G - 130 * k) + '" r="' + 58 * k + '"/><circle cx="' + (tx - 38 * k) + '" cy="' + (G - 98 * k) + '" r="' + 38 * k + '"/><circle cx="' + (tx + 40 * k) + '" cy="' + (G - 102 * k) + '" r="' + 42 * k + '"/></g>';
+    });
+    // Gebäude
+    var roofTop = Y;
+    s += '<g filter="url(#mp-sh)"><rect x="' + X0 + '" y="' + Y + '" width="' + (X1 - X0) + '" height="' + (G - Y) + '" fill="url(#mb-wall)"/><rect x="' + X0 + '" y="' + Y + '" width="' + (X1 - X0) + '" height="' + (G - Y) + '" fill="url(#mb-brick)"/>';
+    if (T.roof === 'tower') { // Zinnen
+      var zw = (X1 - X0 + 2 * ov) / 9;
+      for (var z = 0; z < 9; z += 2) s += '<rect x="' + (X0 - ov + z * zw) + '" y="' + (Y - FH * 0.28) + '" width="' + zw + '" height="' + (FH * 0.3) + '" fill="' + T.wall[1] + '"/>';
+      s += '<rect x="' + (X0 - ov) + '" y="' + (Y - 6) + '" width="' + (X1 - X0 + 2 * ov) + '" height="14" fill="' + T.trim + '"/>';
+      s += '<rect x="' + (X1 - FH * 0.35) + '" y="' + (Y - FH * 0.9) + '" width="' + FH * 0.42 + '" height="' + FH * 0.9 + '" fill="' + T.wall[1] + '"/><path d="M' + (X1 - FH * 0.42) + ' ' + (Y - FH * 0.9) + 'l' + FH * 0.28 + ' ' + (-FH * 0.4) + 'l' + FH * 0.28 + ' ' + FH * 0.4 + 'Z" fill="' + T.roofC + '"/>';
+      roofTop = Y - FH * 0.3;
+    } else if (T.roof === 'flat') { // Flachdach mit Antenne und Schüssel
+      s += '<rect x="' + (X0 - ov * 0.4) + '" y="' + (Y - 14) + '" width="' + (X1 - X0 + ov * 0.8) + '" height="18" rx="4" fill="' + T.trim + '"/>' +
+        '<path d="M' + (X0 + (X1 - X0) * 0.2) + ' ' + (Y - 14) + 'v' + (-FH * 0.7) + 'M' + (X0 + (X1 - X0) * 0.2 - 16) + ' ' + (Y - 14 - FH * 0.5) + 'h32" stroke="' + T.trim + '" stroke-width="5"/><circle cx="' + (X0 + (X1 - X0) * 0.2) + '" cy="' + (Y - 14 - FH * 0.7) + '" r="6" fill="#ff5a5a" class="glow-pulse"/>' +
+        '<path d="M' + (X1 - (X1 - X0) * 0.3) + ' ' + (Y - 14) + 'v-14" stroke="' + T.trim + '" stroke-width="6"/><path d="M' + (X1 - (X1 - X0) * 0.3 - FH * 0.3) + ' ' + (Y - 28 - FH * 0.1) + 'a' + FH * 0.3 + ' ' + FH * 0.22 + ' 0 0 0 ' + FH * 0.6 + ' 0Z" fill="' + T.wall[0] + '" stroke="' + T.trim + '" stroke-width="4"/>';
+      roofTop = Y - 14 - FH * 0.7;
+    } else { // Satteldach, bei der Schule mit Uhrtürmchen
+      var AP = Y - FH * 0.95;
+      s += '<path d="M' + (X0 - ov) + ' ' + (Y + 4) + 'L' + CX + ' ' + AP + 'L' + (X1 + ov) + ' ' + (Y + 4) + 'Z" fill="' + T.roofC + '"/><path d="M' + (X0 - ov) + ' ' + (Y + 4) + 'L' + CX + ' ' + AP + 'L' + (X1 + ov) + ' ' + (Y + 4) + '" fill="none" stroke="' + T.trim + '" stroke-width="10" stroke-linejoin="round"/>';
+      if (T.roof === 'clock') {
+        var cr = FH * 0.2, cy = Y - FH * 0.42;
+        s += '<circle cx="' + CX + '" cy="' + cy + '" r="' + (cr + 6) + '" fill="' + T.trim + '"/><circle cx="' + CX + '" cy="' + cy + '" r="' + cr + '" fill="#fbf3df"/><path d="M' + CX + ' ' + cy + 'v' + (-cr * 0.7) + 'M' + CX + ' ' + cy + 'l' + cr * 0.5 + ' ' + cr * 0.2 + '" stroke="#2a1e3d" stroke-width="4" stroke-linecap="round"/>' +
+          '<rect x="' + (CX - FH * 0.14) + '" y="' + (AP - FH * 0.4) + '" width="' + FH * 0.28 + '" height="' + FH * 0.42 + '" fill="' + T.wall[1] + '"/><path d="M' + (CX - FH * 0.2) + ' ' + (AP - FH * 0.4) + 'L' + CX + ' ' + (AP - FH * 0.7) + 'L' + (CX + FH * 0.2) + ' ' + (AP - FH * 0.4) + 'Z" fill="' + T.roofC + '"/>';
+        AP -= FH * 0.7;
+      }
+      roofTop = AP;
+    }
+    s += '</g>';
+    // Räume
+    var cells = lay.map(function (l) {
+      var span = l[2] === 2, x0 = span || l[0] === 0 ? X0 : CX, x1 = span || l[0] === 1 ? X1 : CX, y0, y1;
+      if (l[1] >= 0) { y1 = G - l[1] * FH; y0 = y1 - FH; } else { y0 = G + 12; y1 = G + 12 + FH * 0.92; if (span) { x0 = X0 - FH * 0.6; x1 = X1 + FH * 0.6; } }
+      return { x0: x0, y0: y0, x1: x1, y1: y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 - FH * 0.04, cel: l[1] < 0 };
+    });
+    cells.forEach(function (c, k) {
+      var i = Hs.first + k, open = i <= u, st = L[i], state = st ? 'done' : open ? 'open' : 'locked', pad = 10;
+      var rx = c.cel ? FH * 0.35 : 6, rect = function (fill) { return '<rect x="' + (c.x0 + pad) + '" y="' + (c.y0 + pad) + '" width="' + (c.x1 - c.x0 - 2 * pad) + '" height="' + (c.y1 - c.y0 - 2 * pad) + '" rx="' + rx + '" fill="' + fill + '"/>'; };
+      s += '<g class="mroom ' + state + '">' + rect('#1a1228') + rect('url(#mb-brick)') + (state !== 'locked' ? rect('url(#mp-' + (state === 'done' ? 'lit' : 'open') + ')') : '') +
+        (c.cel ? '' : '<rect x="' + (c.x0 + pad) + '" y="' + (c.y1 - pad - 8) + '" width="' + (c.x1 - c.x0 - 2 * pad) + '" height="8" fill="#000" opacity=".3"/>') + '</g>';
+    });
+    // Geschossdecken
+    for (var f = 1; f < up; f++) s += '<path d="M' + X0 + ' ' + (G - f * FH) + 'H' + X1 + '" stroke="' + T.trim + '" stroke-width="8"/>';
+    for (var f2 = 0; f2 < up; f2++) {
+      var both = lay.some(function (l) { return l[1] === f2 && l[2] !== 2; });
+      if (both) s += '<path d="M' + CX + ' ' + (G - f2 * FH) + 'V' + (G - (f2 + 1) * FH) + '" stroke="' + T.trim + '" stroke-width="8"/>';
+    }
+    s += '<rect x="' + (X0 - 6) + '" y="' + (Y - 2) + '" width="' + (X1 - X0 + 12) + '" height="' + (G - Y + 4) + '" fill="none" stroke="' + T.trim + '" stroke-width="10" rx="4"/>';
+    // Pfad
+    var pts = cells.map(function (c) { return [c.cx, c.cy]; }), goal = Hs.goal === 'out' ? [X1 + Math.min(FH * 1.2, (W - X1) * 0.6), G - FH * 0.35] : [CX, roofTop - 40];
+    pts.push(goal);
+    var pathS = '';
+    for (var k2 = 0; k2 < pts.length - 1; k2++) {
+      var dd = mapSeg(pts[k2], pts[k2 + 1], k2), dn = !!L[Hs.first + k2];
+      pathS += '<path d="' + dd + '" class="mpath-bg"/>' + (dn ? '<path d="' + dd + '" class="mpath' + (mapJust === Hs.first + k2 + 1 ? ' draw' : '') + '" pathLength="100"/>' : '');
+    }
+    s += '<g class="mpaths">' + pathS + '</g>';
+    s += '<g class="mgoal' + (allDone ? ' done' : '') + '" transform="translate(' + goal[0] + ' ' + goal[1] + ')"><path d="M0 26V-26" stroke="#e8dcc0" stroke-width="4" stroke-linecap="round"/><path class="sway" d="M2 -26h30l-8 10 8 10H2Z" fill="' + (allDone ? '#f0b94a' : '#6a5a86') + '"/></g>';
+    var ctx = { u: u, L: L, busy: busy, cur: cur, saved: saved };
+    cells.forEach(function (c, k) { s += mapNode(Hs.first + k, c, M, ctx); });
     return s + '</svg>';
   }
   function renderMap() {
@@ -4166,9 +4386,10 @@
       $('#mapBack').setAttribute('aria-label', 'Zurück zum Titel'); $('#mapStory').hidden = true;
     } else {
       var H = HOUSES[mapMode], hs = houseStats(mapMode);
-      $('#mapArea').innerHTML = mapMode === 0 ? mapSvg() : towerMapSvg();
+      $('#mapArea').innerHTML = mapMode === 0 ? mapSvg() : mapMode === 1 ? towerMapSvg() : bldMapSvg(mapMode);
       $('#mapArea').style.background = mapMode === 0 ? 'linear-gradient(180deg, #0b0819 0%, #261a44 70%, #3c2450 ' + (gy - 4) + '%, #1c1430 ' + (gy - 2) + '%, #140e22 ' + gy + '%)'
-        : 'linear-gradient(180deg, #070b18 0%, #1a2a48 60%, #1e3656 ' + (gy - 6) + '%, #0c1c32 100%)';
+        : mapMode === 1 ? 'linear-gradient(180deg, #070b18 0%, #1a2a48 60%, #1e3656 ' + (gy - 6) + '%, #0c1c32 100%)'
+        : 'linear-gradient(180deg, ' + H.theme.sky[0] + ' 0%, ' + H.theme.sky[1] + ' 70%, ' + H.theme.ground + ' 100%)';
       total = hs.stars; done = hs.done; max = H.count * 3; n = H.count;
       $('#mapSub').textContent = H.name; $('#mapTitle').textContent = 'Levelkarte';
       $('#mapHintTx').textContent = 'Tippe auf einen Raum, um das Level zu spielen. Gelöste Level kannst du jederzeit nochmal spielen.';
@@ -4453,6 +4674,7 @@
       { bg: 'licht', t: 'Ende – fürs Erste. Wer weiß, wohin dich das nächste Abenteuer führt …' }
     ]
   };
+  Object.assign(STORY, XSTORY); Object.assign(CHARS, XCHARS);
   var KEY_STORY = 'erfinderhaus-story-v1';
   function storySeen(k) { return !!(store.get(KEY_STORY) || {})[k]; }
   function markStory(k) { var o = store.get(KEY_STORY) || {}; o[k] = 1; store.set(KEY_STORY, o); }
@@ -4460,10 +4682,11 @@
   /* Abspielen */
   var story = null;
   function bgHtml(bg) {
+    if (bg && typeof bg === 'object' && bg.art) return bg.art;
     if (bg && typeof bg === 'object') {
       // Raum als Hintergrund (Anfangszustand, unscharf)
-      var keep = S, tmp = fresh(); tmp.room = bg.room; tmp.done = true;
-      if (keep && keep.room === bg.room) tmp = keep;
+      var keep = S, tmp = fresh(); tmp.room = bg.room; tmp.done = true; tmp.wall = bg.wall || 0; if (bg.f) tmp.f = bg.f;
+      if (keep && keep.room === bg.room && !bg.wall && !bg.f) tmp = keep;
       S = tmp; var h = ''; try { h = ROOMS[bg.room].svg(); } catch (x) { h = stBg(''); } S = keep;
       return '<div class="st-room" inert>' + h.replace(/ id="/g, ' id="st-').replace(/url\(#/g, 'url(#st-').replace(/ tabindex="0"/g, '') + '</div>';
     }

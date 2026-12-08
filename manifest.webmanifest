@@ -1,6 +1,6 @@
 {
-  "name": "Das Erfinderhaus – Escape Room",
-  "short_name": "Erfinderhaus",
+  "name": "Escape Room",
+  "short_name": "Escape Room",
   "start_url": "./",
   "display": "standalone",
   "orientation": "landscape",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Das Erfinderhaus – Escape Room</title>
+  <title>Escape Room</title>
   <meta name="description" content="Ein Escape-Room-Spiel in sechs Leveln: Entkomme aus sechs Räumen im Haus eines verschwundenen Erfinders. Rätsel lösen, Gegenstände kombinieren, Codes knacken.">
   <meta name="theme-color" content="#151021">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -75,9 +75,9 @@
     <section class="screen title-screen" id="titleScreen">
       <div class="title-art" id="titleArt" aria-hidden="true"></div>
       <div class="title-card">
-        <p class="eyebrow">Escape Room</p>
-        <h1 class="game-title">Das <span>Erfinderhaus</span></h1>
-        <p class="story">Professor Quirin Klee ist verschwunden. Du betrittst sein Haus, um nach ihm zu sehen – und hinter dir fällt die Tür ins Schloss. Zwei Abenteuer warten: das Erfinderhaus mit sechs Räumen und der Leuchtturm am Meer mit vier Räumen. Jeder Raum ist ein eigenes Level – hol dir alle Sterne!</p>
+        <p class="eyebrow">Fünf Häuser voller Rätsel</p>
+        <h1 class="game-title">Escape <span>Room</span></h1>
+        <p class="story">Fünf Abenteuer warten auf dich: das Haus eines verrückten Erfinders, ein Leuchtturm im Sturm, das Gefängnis einer alten Burg, ein geheimes Forschungslabor und eine Schule bei Nacht. Manche Räume haben vier Wände zum Umdrehen, andere führen durch dunkle Tunnel. Jeder Raum ist ein eigenes Level – hol dir alle Sterne!</p>
         <div class="title-actions">
           <button class="btn primary" id="btnContinue" type="button" hidden><svg class="i"><use href="#i-play"/></svg><span id="continueLbl">Weiterspielen</span></button>
           <button class="btn" id="btnMap" type="button"><svg class="i"><use href="#i-map"/></svg><span>Zur Weltkarte</span></button>
@@ -136,6 +136,9 @@
     <div class="fade" id="fade" aria-hidden="true"></div>
   </div>
 
+  <script src="houses/gefaengnis.js"></script>
+  <script src="houses/labor.js"></script>
+  <script src="houses/schule.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

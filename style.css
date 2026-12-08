@@ -782,3 +782,27 @@ body.calm *, body.calm *::before, body.calm *::after { animation-duration: 1ms !
   .st-text { font-size: 1rem; min-height: 0; }
   .st-portrait { width: 48px; height: 48px; }
 }
+
+/* ---------- Räume mit mehreren Wänden: Umdrehen ---------- */
+.turn-btn { cursor: pointer; outline: none; }
+.turn-btn .tb-bg { fill: #f0b94a; stroke: #fff3c4; stroke-width: 3; filter: drop-shadow(0 4px 0 #7a4a0e) drop-shadow(0 8px 14px rgb(0 0 0 / .55)); transition: transform var(--t-fast) var(--ease-out); transform-box: fill-box; transform-origin: center; }
+.turn-btn:hover .tb-bg, .turn-btn:focus-visible .tb-bg { fill: #ffd27a; transform: scale(1.08); }
+.turn-btn:focus-visible .tb-bg { stroke: #fff; stroke-width: 5; }
+.turn-btn:active .tb-bg { transform: scale(.94); }
+.turn-btn .tb-lbl { font: 900 19px var(--f-ui); fill: #fff3c4; paint-order: stroke; stroke: #140e22; stroke-width: 6px; stroke-linejoin: round; }
+.scene.turn-l { animation: turn-l 420ms var(--ease-out); }
+.scene.turn-r { animation: turn-r 420ms var(--ease-out); }
+@keyframes turn-l { from { opacity: 0; transform: perspective(1400px) translateX(-9%) rotateY(-14deg); } }
+@keyframes turn-r { from { opacity: 0; transform: perspective(1400px) translateX(9%) rotateY(14deg); } }
+@media (max-width: 720px) { .turn-btn .tb-lbl { display: none; } }
+
+/* Symbol über einem Zahlenrad */
+.wheel-head { display: grid; place-items: center; height: 40px; color: var(--brass-1); }
+.wheel-head svg { width: 34px; height: 34px; }
+/* Schleusenrad: Wasserstand */
+.sl-wrap { display: flex; gap: var(--s4, 24px); align-items: center; justify-content: center; flex-wrap: wrap; }
+.sl-meter { position: relative; width: 64px; height: 180px; border-radius: 14px; background: #0e1a24; border: 3px solid #3a4a5a; overflow: hidden; box-shadow: inset 0 0 14px rgb(0 0 0 / .7); }
+.sl-meter i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #5aa8d8, #1d4a6e); transition: height 400ms var(--ease-out); }
+.sl-meter b { position: absolute; inset: auto 0 6px; text-align: center; font: 800 .72rem var(--f-ui); color: #e8f4ff; text-shadow: 0 1px 2px #000; }
+.sl-btns { display: flex; flex-direction: column; gap: var(--s2); }
+.pz-btn.wide { width: auto; min-width: 190px; padding: 0 18px; gap: 10px; justify-content: flex-start; font-weight: 800; }
