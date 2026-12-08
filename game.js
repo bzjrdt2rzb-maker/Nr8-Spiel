@@ -2411,7 +2411,8 @@
       else if (mode === 'view-in' || mode === 'view-out' || mode === 'turn-l' || mode === 'turn-r') sc.classList.add(mode);
     }
     el.roomNo.textContent = HOUSES[houseOf(S.room)].short + ' · Level ' + localNo(S.room) + ' / ' + HOUSES[houseOf(S.room)].count;
-    el.roomName.textContent = V ? R.name + ' › ' + V.name : R.walls && R.wallNames ? R.name + ' › ' + R.wallNames[S.wall || 0] : R.name;
+    var AR = R.walls ? areaOf(R, S.wall || 0) : null;
+    el.roomName.textContent = V ? R.name + ' › ' + V.name : AR ? AR.name + (AR.walls.length > 1 ? ' › ' + R.wallNames[S.wall || 0] : '') : R.walls && R.wallNames ? R.name + ' › ' + R.wallNames[S.wall || 0] : R.name;
     update();
     if (fid) { var fn = $('#stage [data-hs="' + fid + '"]'); if (fn) fn.focus({ preventScroll: true }); }
   }
@@ -2721,11 +2722,11 @@
   }
   function fmt(ms) { var s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function starSvg(on) { return '<svg viewBox="0 0 24 24" class="' + (on ? 'on' : '') + '"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9Z" fill="' + (on ? 'url(#st-g)' : '#3a2f4d') + '" stroke="' + (on ? '#8a560f' : '#5a4a70') + '" stroke-width="1.2" stroke-linejoin="round"/>' + (on ? '<path d="M9 8.6 12 4.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>' : '') + '</svg>'; }
-  function starsFor(ms, hints) { var m = ms / 60000; if (m <= 6 && hints === 0) return 3; if (m <= 12 && hints <= 2) return 2; return 1; }
+  function starsFor(ms, hints, R) { var m = ms / 60000, par = R && R.areas ? 3 + R.areas.length * 2 : 6; if (m <= par && hints === 0) return 3; if (m <= par * 2 && hints <= 2) return 2; return 1; }
   var STAR_DEFS = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="st-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f0b94a"/><stop offset="1" stop-color="#c47a12"/></linearGradient></defs></svg>';
   function roomDone() {
     playing = false; sel = null; renderInv();
-    var i = S.room, R = ROOMS[i], h = houseOf(i), H = HOUSES[h], lastH = i === H.first + H.count - 1, stars = starsFor(S.t, S.h);
+    var i = S.room, R = ROOMS[i], h = houseOf(i), H = HOUSES[h], lastH = i === H.first + H.count - 1, stars = starsFor(S.t, S.h, R);
     var L = levelStats(), prev = L[i], isBest = !prev || S.t < prev.t;
     L[i] = { s: Math.max(stars, prev ? prev.s : 0), t: isBest ? S.t : prev.t, n: (prev ? prev.n || 1 : 0) + 1 };
     store.set(KEY_LEVELS, L); unlock(i + 1);
@@ -3617,8 +3618,24 @@
     var n = e.target.closest('[data-hs]'); if (n) { e.preventDefault(); activate(n); }
   });
   /* ================= Räume mit mehreren Wänden / Tunnel-Abschnitten ================= */
+  /* Level mit mehreren Räumen: R.areas = [{ name, walls: [Wandnummern] }] – gedreht wird nur innerhalb eines Raums */
+  function areaOf(R, k) { if (!R.areas) return null; for (var i = 0; i < R.areas.length; i++) if (R.areas[i].walls.indexOf(k) >= 0) return R.areas[i]; return null; }
   function turnUi(R) {
-    var n = R.walls.length, k = S.wall || 0, L = (k + n - 1) % n, Rt = (k + 1) % n;
+    var k = S.wall || 0, ar = areaOf(R, k);
+    if (ar) {
+      var W = ar.walls, m = W.length, j = W.indexOf(k);
+      if (m < 2) return '';
+      var arrowA = function (d, x, to) {
+        return '<g class="turn-btn" data-turn="' + d + '" role="button" tabindex="0" aria-label="Umdrehen nach ' + (d < 0 ? 'links' : 'rechts') + ': ' + R.wallNames[to] + '">' +
+          '<circle cx="' + x + '" cy="400" r="46" fill="transparent"/><circle class="tb-bg" cx="' + x + '" cy="400" r="34"/>' +
+          '<path d="' + (d < 0 ? 'M' + (x + 7) + ' 384l-16 16 16 16' : 'M' + (x - 7) + ' 384l16 16-16 16') + '" fill="none" stroke="#3a2408" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="' + (d < 0 ? x - 34 : x + 34) + '" y="462" text-anchor="' + (d < 0 ? 'start' : 'end') + '" class="tb-lbl">' + R.wallNames[to] + '</text></g>';
+      };
+      var dts = '';
+      for (var q = 0; q < m; q++) dts += '<circle cx="' + (600 - (m - 1) * 11 + q * 22) + '" cy="784" r="' + (q === j ? 6 : 4) + '" fill="' + (q === j ? '#ffe3a1' : '#ffffff') + '" opacity="' + (q === j ? 1 : 0.4) + '"/>';
+      return '<g class="turn-ui">' + (m === 2 ? arrowA(1, 1154, W[(j + 1) % m]) : arrowA(-1, 46, W[(j + m - 1) % m]) + arrowA(1, 1154, W[(j + 1) % m])) + '<g pointer-events="none">' + dts + '</g></g>';
+    }
+    var n = R.walls.length, L = (k + n - 1) % n, Rt = (k + 1) % n;
     var arrow = function (d, x, to) {
       return '<g class="turn-btn" data-turn="' + d + '" role="button" tabindex="0" aria-label="Umdrehen nach ' + (d < 0 ? 'links' : 'rechts') + ': ' + R.wallNames[to] + '">' +
         '<circle cx="' + x + '" cy="400" r="46" fill="transparent"/><circle class="tb-bg" cx="' + x + '" cy="400" r="34"/>' +
@@ -3644,6 +3661,8 @@
   function turnWall(d) {
     if (!playing || !el.wrap.hidden || !S || S.view) return;
     var R = ROOMS[S.room]; if (!R.walls || !R.turn) return;
+    var ar = areaOf(R, S.wall || 0);
+    if (ar) { var W = ar.walls, m = W.length; if (m < 2) return; goWall(W[(W.indexOf(S.wall || 0) + d + m) % m], d); return; }
     goWall((S.wall || 0) + d, d);
   }
   document.addEventListener('keydown', function (e) {
@@ -3929,6 +3948,26 @@
       onClose: o.onClose
     });
   }
+  /* Buch / Heft zum Durchblättern */
+  function book(o) {
+    var k = 0, n = o.pages.length;
+    var html = '<div class="insp book">' + (o.intro ? '<p>' + o.intro + '</p>' : '') + '<div class="book-page" aria-live="polite"></div>' +
+      '<div class="simon-row"><button class="btn small" type="button" data-pg="-1"><svg class="i" style="transform:scaleX(-1)"><use href="#i-play"/></svg><span>Zurück</span></button>' +
+      '<span class="book-no"></span><button class="btn small" type="button" data-pg="1" data-focus><span>Weiterblättern</span><svg class="i"><use href="#i-play"/></svg></button></div></div>';
+    openModal(o.title, html, {
+      onOpen: function (b) {
+        var show = function (dir) {
+          var pg = $('.book-page', b); pg.innerHTML = o.pages[k].svg; pg.classList.remove('turn-l', 'turn-r'); void pg.offsetWidth; if (dir) pg.classList.add(dir > 0 ? 'turn-r' : 'turn-l');
+          $('.book-no', b).textContent = 'Seite ' + (k + 1) + ' von ' + n;
+          $('[data-pg="-1"]', b).disabled = k === 0; $('[data-pg="1"]', b).disabled = k === n - 1;
+          if (o.onPage) o.onPage(k);
+        };
+        show(0);
+        b.addEventListener('click', function (e) { var t = e.target.closest('[data-pg]'); if (!t || t.disabled) return; k = Math.max(0, Math.min(n - 1, k + +t.getAttribute('data-pg'))); tone(1400, 0.04, 'triangle', 0.02); show(+t.getAttribute('data-pg')); });
+      },
+      onClose: o.onClose
+    });
+  }
   function codepad(o) {
     var entry = '', len = o.code.length;
     var html = '<div class="pz">' + (o.intro ? '<p>' + o.intro + '</p>' : '') +
@@ -3965,7 +4004,7 @@
   var API = {
     $: $, $$: $$, store: store, say: say, toast: toast, give: give, take: take, swap: swap, has: has, addNote: addNote,
     openModal: openModal, closeModal: closeModal, solved: solved, wrong: wrong, status: status,
-    pzHelpHtml: pzHelpHtml, pzHelp: pzHelp, pzReset: pzReset, wheels: wheels, codepad: codepad, inspect: inspect,
+    pzHelpHtml: pzHelpHtml, pzHelp: pzHelp, pzReset: pzReset, wheels: wheels, codepad: codepad, inspect: inspect, book: book, areaOf: function (k) { return areaOf(ROOMS[S.room], k == null ? S.wall || 0 : k); },
     addChar: function (k, c) { XCHARS[k] = c; }, addStory: function (k, pages) { XSTORY[k] = pages; },
     sfx: sfx, tone: tone, save: save, renderRoom: renderRoom, update: update, openDoor: openDoor, useFail: useFail,
     goView: goView, leaveView: leaveView, goWall: goWall, rng: rng, gearD: gearD, filters: filters, vig: vig,
@@ -3990,7 +4029,7 @@
       Object.keys(d.combos || {}).forEach(function (k) { COMBOS[k.split('+').sort().join('+')] = d.combos[k]; });
       Object.keys(d.doors || {}).forEach(function (k) { DOOR_MSG[k] = d.doors[k]; });
       Object.keys(d.chars || {}).forEach(function (k) { XCHARS[k] = d.chars[k]; });
-      HOUSES.push({ key: d.key, name: d.name, short: d.short, first: first, count: d.rooms.length, art: d.art, artH: d.artH, icon: d.icon, theme: d.theme, layout: d.layout, goal: d.goal, doneTitle: d.doneTitle });
+      HOUSES.push({ key: d.key, name: d.name, short: d.short, first: first, count: d.rooms.length, art: d.art, artH: d.artH, icon: d.icon, theme: d.theme, layout: d.layout, goal: d.goal, doneTitle: d.doneTitle, oldMap: d.oldMap });
       return first;
     }
   };
@@ -4007,7 +4046,7 @@
     var same = HOUSES.every(function (H) { return old[H.key] === H.count; });
     if (!same) {
       var map = {}, oi = 0;
-      HOUSES.forEach(function (H) { var c = old[H.key] || 0; for (var j = 0; j < c; j++) map[oi + j] = j < H.count ? H.first + j : null; oi += c; });
+      HOUSES.forEach(function (H) { var c = old[H.key] || 0, om = H.oldMap && H.oldMap[c]; for (var j = 0; j < c; j++) map[oi + j] = om ? (om[j] == null ? null : H.first + om[j]) : j < H.count ? H.first + j : null; oi += c; }); // oldMap: wenn ein Level eingeschoben wurde
       var conv = function (i) { i = +i; return map.hasOwnProperty(i) ? map[i] : i; };
       var L = store.get(KEY_LEVELS);
       if (L) { var N = {}; Object.keys(L).forEach(function (k) { var n = conv(k); if (n != null) N[n] = L[k]; }); store.set(KEY_LEVELS, N); }

@@ -9,11 +9,11 @@ Teil der [Spielesammlung](https://bzjrdt2rzb-maker.github.io/Nr5-spielesammlung/
 
 1. **Das Erfinderhaus** (6 Level) – Professor Quirin Klee ist verschwunden: Arbeitszimmer, Gewächshaus-Labor, Küche, Werkstatt, Uhrenkammer, Sternwarte
 2. **Der Leuchtturm** (4 Level) – das Licht muss wieder brennen, bevor das Schiff kommt
-3. **Burg Grauwacht** (4 Level) – Kerkerzelle mit vier Wänden, ein dunkler Fluchttunnel mit Abzweigungen, die Wachstube und der Rabenturm mit Rabe Kolk
+3. **Burg Grauwacht** (5 Level, jedes mit 5–6 Räumen) – Zellentrakt mit Nachbarzelle, Wärterkammer und Vorratskammer; Fluchttunnel mit Fledermaushöhle und Schmugglerlager; Wachstube mit Küche, Schlafsaal, Waffenkammer und Torwinde; der nächtliche Burghof mit Brunnen, Stall, Schmiede und Kapelle; der Rabenturm mit Archiv, Schreibstube, Taubenschlag und Wehrgang
 4. **Das Forschungslabor** (4 Level) – Schleuse mit Dekontamination, Genlabor (Mikroskop, DNA-Schloss, Zentrifuge), Kontrollraum mit Roboter Pixel und die Bergstation der Seilbahn
 5. **Die alte Schule** (4 Level) – nachts eingeschlossen: Klassenzimmer, Turnhalle, Lüftungsschacht bis auf den Dachboden und das Finale im Uhrturm, mit Lupo, dem Klassenhamster
 
-Viele Räume haben mehrere Wände: Mit den Pfeilen links und rechts (oder den Pfeiltasten) drehst du dich im Raum um.
+Viele Räume haben mehrere Wände: Mit den Pfeilen links und rechts (oder den Pfeiltasten) drehst du dich im Raum um. In der Burg besteht jedes Level aus mehreren Räumen mit Tiefe; Schilder an Türen und Durchgängen führen von Raum zu Raum. Codes stehen nicht an der Wand: Sie verstecken sich in Tagebüchern, Logbüchern, Gebetbüchern und Chroniken zum Durchblättern, unter Schubladen und im Licht eines Kirchenfensters.
 Tunnel und Schächte bestehen aus Abschnitten, durch die du dich vorwärts bewegst.
 
 ## Bedienung
