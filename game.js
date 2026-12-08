@@ -2254,6 +2254,68 @@
     toast: $('#toast'), fade: $('#fade'), notesBadge: $('#notesBadge')
   };
   document.body.insertAdjacentHTML('afterbegin', ITEM_DEFS);
+  /* Material-Texturen: Rauschen, Holz, Stein, gebürstetes Metall, Putz – einmal erzeugt, überall als url(#tex-…) nutzbar */
+  (function makeTex() {
+    var out = {};
+    function cv(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); if (!x) return null; fn(x, w, h); return c.toDataURL('image/png'); }
+    function R(a, b) { return a + Math.random() * (b - a); }
+    try {
+      out.grain = cv(220, 220, function (x, w, h) {
+        var d = x.createImageData(w, h);
+        for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() < 0.5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = Math.random() * 26; }
+        x.putImageData(d, 0, 0);
+      });
+      var woodFn = function (x, w, h) {
+        for (var i = 0; i < 120; i++) {
+          var y0 = R(0, h), a = R(0.04, 0.16), amp = R(1, 6), ph = R(0, 6.28), k = Math.round(R(1, 3));
+          x.strokeStyle = Math.random() < 0.7 ? 'rgba(40,20,5,' + a + ')' : 'rgba(255,235,200,' + a * 0.8 + ')';
+          x.lineWidth = R(0.6, 2.6); x.beginPath();
+          for (var X = 0; X <= w; X += 8) { var y = y0 + Math.sin(X / w * Math.PI * 2 * k + ph) * amp; if (X) x.lineTo(X, y); else x.moveTo(X, y); }
+          x.stroke();
+        }
+        for (var n = 0; n < 2; n++) {
+          var cx = R(40, w - 40), cy = R(20, h - 20);
+          for (var r = 2; r < 16; r += 2.2) { x.strokeStyle = 'rgba(50,25,5,' + (0.28 - r / 80) + ')'; x.lineWidth = 1.4; x.beginPath(); x.ellipse(cx, cy, r * 2.6, r, 0, 0, 7); x.stroke(); }
+        }
+      };
+      out.wood = cv(480, 140, woodFn);
+      out.stone = cv(260, 260, function (x, w, h) {
+        for (var i = 0; i < 260; i++) {
+          var cx = R(0, w), cy = R(0, h), r = R(4, 30), dark = Math.random() < 0.55;
+          for (var ox = -w; ox <= w; ox += w) for (var oy = -h; oy <= h; oy += h) {
+            var gr = x.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, r);
+            gr.addColorStop(0, dark ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+            x.fillStyle = gr; x.fillRect(cx + ox - r, cy + oy - r, r * 2, r * 2);
+          }
+        }
+        var d = x.getImageData(0, 0, w, h);
+        for (var j = 0; j < d.data.length; j += 4) if (Math.random() < 0.18) { d.data[j + 3] = Math.max(d.data[j + 3], R(10, 50)); }
+        x.putImageData(d, 0, 0);
+      });
+      out.brush = cv(300, 120, function (x, w, h) {
+        for (var i = 0; i < 260; i++) { var y = R(0, h); x.strokeStyle = Math.random() < 0.5 ? 'rgba(255,255,255,' + R(0.04, 0.14) + ')' : 'rgba(0,0,0,' + R(0.03, 0.1) + ')'; x.lineWidth = R(0.4, 1.4); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y + R(-1, 1)); x.stroke(); }
+      });
+      out.plaster = cv(300, 300, function (x, w, h) {
+        for (var i = 0; i < 140; i++) {
+          var cx = R(0, w), cy = R(0, h), r = R(20, 70);
+          for (var ox = -w; ox <= w; ox += w) for (var oy = -h; oy <= h; oy += h) {
+            var gr = x.createRadialGradient(cx + ox, cy + oy, 0, cx + ox, cy + oy, r);
+            gr.addColorStop(0, Math.random() < 0.5 ? 'rgba(80,60,30,.05)' : 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+            x.fillStyle = gr; x.fillRect(cx + ox - r, cy + oy - r, r * 2, r * 2);
+          }
+        }
+      });
+      out.fabric = cv(80, 80, function (x, w, h) {
+        for (var y = 0; y < h; y += 4) { x.fillStyle = 'rgba(0,0,0,.07)'; x.fillRect(0, y, w, 1.5); }
+        for (var X = 0; X < w; X += 4) { x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(X, 0, 1.5, h); }
+      });
+    } catch (err) { out = {}; }
+    var pat = function (id, url, w, h, extra) { return url ? '<pattern id="tex-' + id + '" patternUnits="userSpaceOnUse" width="' + w + '" height="' + h + '"' + (extra || '') + '><image href="' + url + '" width="' + w + '" height="' + h + '"/></pattern>' : '<pattern id="tex-' + id + '" width="1" height="1"/>'; };
+    document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+      pat('grain', out.grain, 220, 220) + pat('wood', out.wood, 480, 140) + pat('woodv', out.wood, 480, 140, ' patternTransform="rotate(90)"') +
+      pat('stone', out.stone, 260, 260) + pat('brush', out.brush, 300, 120) + pat('plaster', out.plaster, 300, 300) + pat('fabric', out.fabric, 80, 80) + '</defs></svg>');
+  })();
+  var GRAIN = '<rect class="tex-grain" width="1200" height="800" fill="url(#tex-grain)" pointer-events="none"/>';
   $('#titleArt').innerHTML = titleArt();
 
   /* ---------- Ausgabe ---------- */
@@ -2335,6 +2397,7 @@
     if (S.view && !V) S.view = null;
     var ae = document.activeElement, fid = ae && el.stage.contains(ae) && ae.getAttribute ? ae.getAttribute('data-hs') : null;
     var art = V ? V.svg() : R.svg();
+    art = art.replace(/<\/svg>\s*$/, GRAIN + '</svg>');
     if (!V && R.walls && R.turn) art = art.replace(/<\/svg>\s*$/, turnUi(R) + '</svg>');
     el.stage.innerHTML = art +
       '<div class="stage-top">' + (V ? '<button class="view-back" type="button" data-back aria-label="Zurück in den Raum: ' + R.name + '"><span class="vb-ic"><svg class="i"><use href="#i-back"/></svg></span><span class="vb-tx"><small>Zurück zum</small>' + R.name + '</span></button>' : '') + '</div>' +
@@ -3844,6 +3907,28 @@
   HOUSES[1].icon = 'M9 21 10.5 7h3L15 21ZM8 7h8M10 4h4v3h-4ZM12 4V2.5M4 9l4-1M20 9l-4-1';
 
   /* Allgemeines Zahlenschloss mit Tastenfeld */
+  /* Gegenstand von beiden Seiten ansehen (Karte, Foto, Schublade von unten …) */
+  function inspect(o) {
+    var k = o.start || 0, seen = {};
+    var html = '<div class="insp">' + (o.intro ? '<p>' + o.intro + '</p>' : '') +
+      '<div class="insp-card" data-flip role="button" tabindex="0" aria-label="Umdrehen"><div class="insp-in">' +
+      o.sides.map(function (s, i) { return '<div class="insp-side s' + i + '">' + s.svg + '</div>'; }).join('') + '</div></div>' +
+      '<div class="simon-row"><button class="btn small" type="button" data-flip data-focus><svg class="i"><use href="#i-restart"/></svg><span>' + (o.flipLabel || 'Umdrehen') + '</span></button></div>' +
+      '<p class="insp-lbl" aria-live="polite"></p></div>';
+    openModal(o.title, html, {
+      onOpen: function (b) {
+        var show = function () {
+          $('.insp-in', b).classList.toggle('flipped', k === 1);
+          $('.insp-lbl', b).textContent = o.sides[k].label || '';
+          if (!seen[k]) { seen[k] = 1; if (o.onSide) o.onSide(k); }
+        };
+        show();
+        b.addEventListener('click', function (e) { if (e.target.closest('[data-flip]')) { k = 1 - k; sfx.look(); show(); } });
+        b.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.insp-card')) { e.preventDefault(); k = 1 - k; show(); } });
+      },
+      onClose: o.onClose
+    });
+  }
   function codepad(o) {
     var entry = '', len = o.code.length;
     var html = '<div class="pz">' + (o.intro ? '<p>' + o.intro + '</p>' : '') +
@@ -3880,7 +3965,8 @@
   var API = {
     $: $, $$: $$, store: store, say: say, toast: toast, give: give, take: take, swap: swap, has: has, addNote: addNote,
     openModal: openModal, closeModal: closeModal, solved: solved, wrong: wrong, status: status,
-    pzHelpHtml: pzHelpHtml, pzHelp: pzHelp, pzReset: pzReset, wheels: wheels, codepad: codepad,
+    pzHelpHtml: pzHelpHtml, pzHelp: pzHelp, pzReset: pzReset, wheels: wheels, codepad: codepad, inspect: inspect,
+    addChar: function (k, c) { XCHARS[k] = c; }, addStory: function (k, pages) { XSTORY[k] = pages; },
     sfx: sfx, tone: tone, save: save, renderRoom: renderRoom, update: update, openDoor: openDoor, useFail: useFail,
     goView: goView, leaveView: leaveView, goWall: goWall, rng: rng, gearD: gearD, filters: filters, vig: vig,
     vOpen: vOpen, vClose: vClose, hs: hs, hsx: hsx, sym: sym, symSvg: symSvg, SYM_NAME: SYM_NAME, clamp: clamp,
@@ -3912,6 +3998,28 @@
   Object.defineProperty(API, 'sel', { get: function () { return sel; } });
   Object.defineProperty(API, 'lastSvgPt', { get: function () { return lastSvgPt; } });
   (window.ESCAPE_HOUSES || []).forEach(function (f) { try { f(API); } catch (err) { if (window.console) console.error('Haus konnte nicht geladen werden', err); } });
+  (function layoutMigrate() {
+    // Level werden über ihre Nummer gespeichert. Bekommt ein Haus neue Level, rutschen die folgenden Häuser nach hinten:
+    // gespeicherte Sterne, Freischaltung, Spielstand und gesehene Geschichten ziehen mit um.
+    var KEY_LAYOUT = 'escape-layout-v1', KS = 'erfinderhaus-story-v1';
+    var now = {}; HOUSES.forEach(function (H) { now[H.key] = H.count; });
+    var old = store.get(KEY_LAYOUT) || { haus: 6, turm: 4, burg: 3, labor: 3, schule: 3 };
+    var same = HOUSES.every(function (H) { return old[H.key] === H.count; });
+    if (!same) {
+      var map = {}, oi = 0;
+      HOUSES.forEach(function (H) { var c = old[H.key] || 0; for (var j = 0; j < c; j++) map[oi + j] = j < H.count ? H.first + j : null; oi += c; });
+      var conv = function (i) { i = +i; return map.hasOwnProperty(i) ? map[i] : i; };
+      var L = store.get(KEY_LEVELS);
+      if (L) { var N = {}; Object.keys(L).forEach(function (k) { var n = conv(k); if (n != null) N[n] = L[k]; }); store.set(KEY_LEVELS, N); }
+      var u = store.get(KEY_UNLOCK);
+      if (u != null) { var nu = conv(u); store.set(KEY_UNLOCK, nu == null ? 0 : nu); }
+      var sv = store.get(KEY_SAVE);
+      if (sv && sv.room != null) { var nr = conv(sv.room); if (nr == null) store.del(KEY_SAVE); else { sv.room = nr; store.set(KEY_SAVE, sv); } }
+      var st = store.get(KS);
+      if (st) { var ns = {}; Object.keys(st).forEach(function (k) { var m = /^lvl-(\d+)$/.exec(k); if (m) { var n = conv(m[1]); if (n != null) ns['lvl-' + n] = 1; } else ns[k] = st[k]; }); store.set(KS, ns); }
+    }
+    store.set(KEY_LAYOUT, now);
+  })();
 
   /* ================= Ablauf ================= */
   function enterGame() {
@@ -4643,6 +4751,7 @@
     'lvl-5': [
       { bg: 'dach', t: 'Die Luke öffnet sich auf ein Dach im Morgenrot. Und dort, an einem kleinen Tisch, sitzt …' },
       { bg: 'dach', who: 'klee', t: '„Na endlich! Ich wollte nur testen, ob jemand mein Haus knacken kann. Tee?“' },
+      { bg: 'dach', who: 'klee', t: '„Weißt du, heute ist ein besonderer Tag. Mit dem Schiff Seestern kommt mein Sternenkompass zurück – das allererste Ding, das ich je gebaut habe. Damals, als ich so alt war wie du.“' },
       { bg: 'dach', who: 'klee', t: '„Du bist genau die richtige Person für ein neues Abenteuer. Heute Morgen kam nämlich dieser Brief …“' },
       { bg: 'brief', who: 'frida', t: '„Lieber Quirin! Das Licht meines Leuchtturms ist ausgegangen, und der Sturm hat alles verriegelt. Heute Nacht kommt die Seestern zurück in den Hafen – bitte hilf mir! Deine Frida“' },
       { bg: 'dach', who: 'klee', t: '„Ich bin zu alt für Leuchtturmtreppen. Aber du schaffst das! Der Leuchtturm steht auf dem Möwenfels, gleich am Meer.“' }
@@ -4670,8 +4779,11 @@
       { bg: 'licht', t: 'Das Leuchtfeuer flammt auf und wandert über das Meer: lang, kurz, kurz, lang.' },
       { bg: 'licht', who: 'ole', t: '„Seestern an Möwenfels: Wir sehen euch! Kurs auf den Hafen!“' },
       { bg: 'licht', who: 'frida', t: '„Geschafft! Du hast heute ein ganzes Schiff nach Hause gebracht.“' },
-      { bg: 'licht', who: 'frida', t: '„Komm rein, ich koche uns einen heißen Kakao. Und Mia darf auf deinen Schoß.“' },
-      { bg: 'licht', t: 'Ende – fürs Erste. Wer weiß, wohin dich das nächste Abenteuer führt …' }
+      { bg: 'insel', t: 'Am Morgen legt die Seestern im Hafen an. Professor Klee ist schon da – er hüpft vor Freude von einem Bein aufs andere.' },
+      { bg: 'insel', who: 'ole', t: '„Quirin … es tut mir leid. Im Sturm ist jemand an Bord geschlichen. Deine Kiste ist aufgebrochen – und leer.“' },
+      { bg: 'insel', who: 'ole', t: '„Drin lag nur das hier: eine schwarz-weiße Feder und ein Zettel. „Der Kompass gehört mir. Wer ihn will, muss schlauer sein als ich. – E.““' },
+      { bg: 'insel', who: 'klee', t: '„Eine Elsterfeder! Und auf dem Zettel ist ein Stempel … Burg Grauwacht. Die Diebin hat eine Spur gelegt – sie will, dass wir ihr folgen.“' },
+      { bg: 'insel', who: 'frida', t: '„Dann los, ihr zwei! Mia und ich halten hier die Stellung. Bringt den Kompass zurück!“' }
     ]
   };
   Object.assign(STORY, XSTORY); Object.assign(CHARS, XCHARS);
@@ -4688,7 +4800,7 @@
       var keep = S, tmp = fresh(); tmp.room = bg.room; tmp.done = true; tmp.wall = bg.wall || 0; if (bg.f) tmp.f = bg.f;
       if (keep && keep.room === bg.room && !bg.wall && !bg.f) tmp = keep;
       S = tmp; var h = ''; try { h = ROOMS[bg.room].svg(); } catch (x) { h = stBg(''); } S = keep;
-      return '<div class="st-room" inert>' + h.replace(/ id="/g, ' id="st-').replace(/url\(#/g, 'url(#st-').replace(/ tabindex="0"/g, '') + '</div>';
+      return '<div class="st-room" inert>' + h.replace(/ id="/g, ' id="st-').replace(/url\(#(?!tex-)/g, 'url(#st-').replace(/ tabindex="0"/g, '') + '</div>';
     }
     return stBg(bg || '');
   }

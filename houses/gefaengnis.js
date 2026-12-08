@@ -1,7 +1,8 @@
 /* Haus 3: Burg Grauwacht – das alte Burggefängnis
    Level 1: Die Zelle (vier Wände zum Umdrehen)
    Level 2: Der Fluchttunnel (Abschnitte, durch die man vorwärts geht)
-   Level 3: Die Wachstube (runder Turmraum, vier Wände) */
+   Level 3: Die Wachstube (runder Turmraum, vier Wände)
+   Level 4: Der Rabenturm (Archiv ganz oben – hier versteckt sich die Elster) */
 (window.ESCAPE_HOUSES = window.ESCAPE_HOUSES || []).push(function (A) {
   'use strict';
   var hs = A.hs, hsx = A.hsx, $ = A.$;
@@ -656,6 +657,196 @@
     return ['tor', 'Du hast den Torschlüssel.', 'Wähle den Kronenschlüssel und tippe auf das Schloss am Burgtor.'];
   }
 
+  /* ================= Level 4: Der Rabenturm (Archiv ganz oben, vier Wände) ================= */
+  var RWALL = [92, 90, 100];
+  var SIEGEL = [ // Reihenfolge der Wachssiegel unter der Schublade
+    { k: 'gruen', n: 'Grün', c: '#3f8a4a', d: '#1f4a24' },
+    { k: 'rot', n: 'Rot', c: '#b8352c', d: '#5a1410' },
+    { k: 'gelb', n: 'Gelb', c: '#e0b23a', d: '#7a5a10' },
+    { k: 'blau', n: 'Blau', c: '#3a62b0', d: '#16285a' }
+  ];
+  var SCOL = [SIEGEL[1], SIEGEL[0], SIEGEL[3], SIEGEL[2], { k: 'weiss', n: 'Weiß', c: '#e8e2d2', d: '#8a8474' }]; // Farben auf den Rädern
+  function seal(x, y, s, c) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0-30c12 2 18-6 26 4s4 16 6 24-6 14-4 24-10 10-20 8-14 6-24 0-14-4-20-12 0-16-4-24 4-14 14-18 14-8 26-6Z" fill="' + c.c + '" stroke="' + c.d + '" stroke-width="3"/>' +
+      '<circle r="17" fill="none" stroke="' + c.d + '" stroke-width="3" opacity=".7"/><path d="M-8 6c4-12 12-16 18-12-4 0-6 4-4 8-6-2-10 0-14 4Z" fill="' + c.d + '" opacity=".75"/><ellipse cx="-8" cy="-12" rx="7" ry="4" fill="#fff" opacity=".35"/></g>';
+  }
+  function tower(p, seed) { // Turmzimmer: Bruchstein, Deckenbalken, Dielenboden
+    return '<g class="hs bg" data-hs="wandR">' + stones(p + 'c', 0, 0, 1200, 640, seed, RWALL, 22, '#262228') + '<rect width="1200" height="640" fill="url(#tex-stone)" opacity=".9"/></g>' +
+      '<g pointer-events="none"><rect width="1200" height="70" fill="#1e140c"/><rect width="1200" height="70" fill="url(#tex-wood)"/>' +
+      [80, 400, 760, 1080].map(function (x) { return '<path d="M' + x + ' 70l-16 40h70l-16-40Z" fill="#2a1a0e"/>'; }).join('') + '<path d="M0 70h1200" stroke="#0e0804" stroke-width="8"/></g>' +
+      '<g pointer-events="none"><path d="M0 640H1200V800H0Z" fill="#4a3020"/>' +
+      [0, 1, 2, 3, 4, 5].map(function (k) { var y = 640 + k * k * 6 + k * 14; return '<path d="M0 ' + y + 'H1200" stroke="#1e120a" stroke-width="' + (2 + k) + '"/>'; }).join('') +
+      '<path d="M0 640H1200V800H0Z" fill="url(#tex-wood)"/><path d="M0 640H1200" stroke="#000" stroke-opacity=".5" stroke-width="10"/></g>' +
+      '<rect width="1200" height="640" fill="url(#' + p + 'shade)" pointer-events="none"/>' +
+      '<defs><radialGradient id="cglow"><stop offset="0" stop-color="#ffc06a" stop-opacity=".45"/><stop offset=".4" stop-color="#ff9a3a" stop-opacity=".12"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient></defs>';
+  }
+  function candle(x, y, lit) {
+    return '<g pointer-events="none">' + (lit ? '<circle cx="' + x + '" cy="' + (y - 34) + '" r="150" fill="url(#cglow)" class="flicker"/>' : '') +
+      '<rect x="' + (x - 9) + '" y="' + (y - 30) + '" width="18" height="34" rx="3" fill="#efe4c8" stroke="#b8a880" stroke-width="2"/><path d="M' + (x - 9) + ' ' + (y - 26) + 'q4 10 0 16" stroke="#d8ccaa" stroke-width="3" fill="none"/>' +
+      '<ellipse cx="' + x + '" cy="' + (y + 6) + '" rx="22" ry="6" fill="#6a5a3a" stroke="#3a2a14" stroke-width="2"/>' +
+      (lit ? '<g class="flicker"><path d="M' + x + ' ' + (y - 32) + 'c-8-8-5-18 0-26 5 8 8 18 0 26Z" fill="#ff9a3a"/><path d="M' + x + ' ' + (y - 33) + 'c-3-4-2-9 0-13 2 4 3 9 0 13Z" fill="#fff2b0"/></g>' : '') + '</g>';
+  }
+  function rTuer() {
+    var p = 'r0-', f = F();
+    return scene(p, 'Rabenturm – Turmtür', '',
+      tower(p, 211) +
+      '<path d="M410 640V250q0-120 190-130q190 10 190 130v390Z" fill="#100a08" stroke="#2e2420" stroke-width="22"/>' +
+      '<g data-if="doorR"><path d="M424 640V254q0-106 176-118q176 12 176 118v386Z" fill="#1a2a4a"/><circle cx="690" cy="260" r="26" fill="#fbf1d0"/><path d="M424 600h352v40H424Z" fill="#4a4450"/><path d="M424 600l60-40h232l60 40" fill="#5a5460"/></g>' +
+      hs('ttuer', 'Schwere Eichentür',
+        '<g' + (f.doorR ? ' class="door-open"' : '') + '><path d="M424 640V254q0-106 176-118q176 12 176 118v386Z" fill="url(#' + p + 'wood)" stroke="#1a0e06" stroke-width="5"/><path d="M424 640V254q0-106 176-118q176 12 176 118v386Z" fill="url(#tex-woodv)"/>' +
+        '<g stroke="#2a1a0e" stroke-width="4" opacity=".55"><path d="M482 170v470M541 146v494M600 138v502M659 146v494M718 170v470"/></g>' +
+        '<g fill="url(#' + p + 'iron)" stroke="#1b2028" stroke-width="2"><path d="M424 300h300l20 14-20 14H424Z"/><path d="M424 540h300l20 14-20 14H424Z"/></g>' +
+        '<g fill="#22272e">' + [450, 520, 600, 680].map(function (x) { return '<circle cx="' + x + '" cy="314" r="6"/><circle cx="' + x + '" cy="554" r="6"/>'; }).join('') + '</g></g>', ' data-if="!doorR"') +
+      hs('tschloss', 'Türschloss', '<g transform="translate(720 430)"><rect x="-34" y="-46" width="68" height="92" rx="8" fill="url(#' + p + 'iron)" stroke="#1b2028" stroke-width="3"/><rect x="-34" y="-46" width="68" height="92" rx="8" fill="url(#tex-brush)"/><circle cy="-6" r="9" fill="#0e0a08"/><path d="M-4-2h8l3 24h-14Z" fill="#0e0a08"/><path d="M-22-36l44 0" stroke="#fff" stroke-opacity=".25" stroke-width="3"/></g>', ' data-if="!doorR"') +
+      hs('feder', 'Feder im Türspalt', '<g data-if="!feder" transform="translate(790 300) rotate(24)"><path d="M0 0c-8-26-4-60 8-82 12 26 10 60-8 82Z" fill="#141824" stroke="#3a5a8a" stroke-width="2"/><path d="M0 0c4-28 5-56 8-82" stroke="#5ab4c8" stroke-width="2"/><path d="M-3-50c6 3 9 7 12 12" stroke="#f4f4f0" stroke-width="5"/></g>') +
+      candle(250, 420, true) + '<path d="M210 424h80l-10 18h-60Z" fill="url(#' + p + 'iron)" pointer-events="none"/>' +
+      hs('mantel', 'Haken mit altem Umhang', '<path d="M980 220h40" stroke="#2a2a30" stroke-width="10" stroke-linecap="round"/><path d="M990 222c-40 40-60 200-40 380h120c14-180 0-340-60-380Z" fill="#4a2a3a" stroke="#1e0e14" stroke-width="4"/><path d="M990 222c-40 40-60 200-40 380h120c14-180 0-340-60-380Z" fill="url(#tex-fabric)"/><path d="M970 320c10 100 6 200 0 270" stroke="#1e0e14" stroke-width="3" opacity=".5" fill="none"/>'));
+  }
+  function rPult() {
+    var p = 'r1-', f = F(), open = f.lade;
+    var dy = open ? 70 : 0;
+    return scene(p, 'Rabenturm – Schreibpult', '',
+      tower(p, 223) +
+      // Landkarte an der Wand
+      hs('karte', 'Alte Landkarte', '<g transform="rotate(-2 600 230)"><rect x="380" y="130" width="440" height="230" fill="#e8d8b0" stroke="#7a5a30" stroke-width="4"/><rect x="380" y="130" width="440" height="230" fill="url(#tex-plaster)"/>' +
+        '<path d="M400 300c60-40 100 10 160-30s120 0 180-50 60 20 60 20" stroke="#5a8ab0" stroke-width="5" fill="none"/><path d="M440 200l30-40 30 40ZM700 180l30-44 30 44ZM740 220l22-30 22 30Z" fill="#8a7a5a"/>' +
+        '<g transform="translate(500 250)"><rect x="-10" y="-20" width="20" height="20" fill="#5a4a4a"/><path d="M-12-20h24l-12-12Z" fill="#7a3a3a"/></g><circle cx="730" cy="160" r="6" fill="#c8402f"/><path d="M500 240c80-30 160-60 226-76" stroke="#3a2a1a" stroke-width="2" stroke-dasharray="6 6" fill="none"/></g>') +
+      // Pult
+      '<g filter="url(#' + p + 'sh)" pointer-events="none"><path d="M300 470h600l-20-40H320Z" fill="#6a4426" stroke="#2a1a0e" stroke-width="4"/><path d="M300 470h600l-20-40H320Z" fill="url(#tex-wood)"/>' +
+        '<rect x="310" y="470" width="580" height="130" fill="#5a3a1e" stroke="#2a1a0e" stroke-width="4"/><rect x="310" y="470" width="580" height="130" fill="url(#tex-wood)"/>' +
+        '<path d="M330 600v100M870 600v100" stroke="#3a2414" stroke-width="26"/></g>' +
+      // Schublade (zieht sich heraus)
+      hs('lade', 'Schublade im Pult', (open ? '<rect x="440" y="500" width="320" height="80" fill="#140a04"/><path d="M440 500h320l14 ' + dy + 'H426Z" fill="#4a2e16" stroke="#2a1a0e" stroke-width="3"/><path d="M456 508h288l8 ' + (dy - 12) + 'H448Z" fill="#1e120a"/>' +
+        '<g transform="rotate(-4 560 540)"><path d="M500 520h110l6 40H496Z" fill="#efe4c8"/><path d="M512 534h80M510 546h70" stroke="#8a7a5a" stroke-width="2"/></g><path d="M640 556l70-34" stroke="#e8e2d2" stroke-width="5" stroke-linecap="round"/>' : '') + '<g transform="translate(0 ' + dy + ')">' +
+        '<rect x="440" y="500" width="320" height="80" rx="4" fill="#6a4426" stroke="#2a1a0e" stroke-width="4"/><rect x="440" y="500" width="320" height="80" rx="4" fill="url(#tex-wood)"/>' +
+        '<g transform="translate(600 540)"><rect x="-30" y="-8" width="60" height="16" rx="8" fill="url(#' + p + 'brass)" stroke="#6b3d08" stroke-width="2"/></g></g>') +
+      // Auf dem Pult
+      hs('tinte', 'Tintenfass mit Feder', '<path d="M380 440c-6 0-8-24 0-30h40c8 6 6 30 0 30Z" fill="#1a2030" stroke="#000" stroke-width="2"/><path d="M402 410c10-30 30-60 44-70-4 20-24 50-38 72" fill="#e8e2d2" stroke="#8a8474" stroke-width="2"/>') +
+      hs('buchR', 'Aufgeschlagenes Archivbuch', '<path d="M520 436l80-10 80 10-4-30-76-8-76 8Z" fill="#efe4c8" stroke="#7a5a30" stroke-width="3"/><path d="M600 426v-28" stroke="#7a5a30" stroke-width="2"/><g stroke="#8a7a5a" stroke-width="2"><path d="M532 416h50M534 408h44M612 408h50M614 416h44"/></g>') +
+      candle(800, 432, true));
+  }
+  function rFenster() {
+    var p = 'r2-', f = F(), r = A.rng(5), st = '';
+    for (var i = 0; i < 26; i++) st += '<circle cx="' + (440 + r() * 320).toFixed(0) + '" cy="' + (140 + r() * 200).toFixed(0) + '" r="' + (0.8 + r() * 1.6).toFixed(1) + '" fill="#fff" opacity="' + (0.4 + r() * 0.5).toFixed(2) + '"/>';
+    return scene(p, 'Rabenturm – Fenster mit Rabe', '',
+      tower(p, 239) +
+      '<path d="M430 520V250q0-110 170-120q170 10 170 120v270Z" fill="#141a34" stroke="#2e2420" stroke-width="24"/>' +
+      '<g pointer-events="none"><path d="M442 512V252q0-100 158-110q158 10 158 110v260Z" fill="#1a2448"/>' + st + '<circle cx="680" cy="220" r="30" fill="#fbf1d0"/>' +
+        '<path d="M442 470c80-60 160-90 230-110s70 20 86 30v122H442Z" fill="#0e1428"/><path d="M640 366l12-14 12 14v20h-24Z" fill="#0e1428"/><circle cx="652" cy="372" r="4" fill="#ffd27a" class="twinkle"/>' +
+        '<path d="M520 470L652 372" stroke="#3a4468" stroke-width="2" stroke-dasharray="4 6"/></g>' +
+      '<path d="M600 130v390M442 330h316" stroke="#2e2420" stroke-width="10" pointer-events="none"/>' +
+      '<path d="M410 520h380v30H410Z" fill="#5a5460" stroke="#2a2428" stroke-width="4" pointer-events="none"/><path d="M410 520h380v30H410Z" fill="url(#tex-stone)" pointer-events="none"/>' +
+      // Mondlicht auf dem Boden
+      '<path d="M442 552L330 800h560L758 552Z" fill="url(#' + p + 'moon)" pointer-events="none"/>' +
+      // Fernrohr
+      hs('fernrohr', 'Fernrohr auf Dreibein', '<path d="M300 700l60-180 60 180M360 520v180" stroke="#4a2e16" stroke-width="10" stroke-linecap="round" fill="none"/><g transform="rotate(-24 360 510)"><rect x="280" y="494" width="180" height="32" rx="10" fill="url(#' + p + 'brass)" stroke="#6b3d08" stroke-width="3"/><rect x="260" y="500" width="30" height="20" rx="6" fill="#6b3d08"/><ellipse cx="460" cy="510" rx="8" ry="18" fill="#2a3458" stroke="#6b3d08" stroke-width="3"/></g>') +
+      // Rabe Kolk auf der Stange
+      '<path d="M820 460h220" stroke="#4a2e16" stroke-width="14" stroke-linecap="round" pointer-events="none"/><path d="M1020 460v200M840 460v200" stroke="#3a2414" stroke-width="10" pointer-events="none"/>' +
+      hs('rabe', 'Kolk, der Rabe', '<g transform="translate(930 450)"><path d="M-60-30c-20-40 10-90 60-90 40 0 60 30 60 60 0 30-20 60-50 70l-40 4c-20 0-24-20-30-44Z" fill="#141620"/>' +
+        '<path d="M-58-24c-30 10-60 30-80 30 20-14 40-40 70-54Z" fill="#141620"/><path d="M-30-60c20-14 50-10 64 16" stroke="#3a4468" stroke-width="5" fill="none" opacity=".7"/>' +
+        '<path d="M50-96l46 10-46 10Z" fill="#2a2a30"/><circle cx="36" cy="-92" r="7" fill="#e8c870"/><circle cx="38" cy="-94" r="3" fill="#000"/><path d="M-10 10v20M20 10v20" stroke="#2a2a30" stroke-width="6"/>' +
+        (f.rabe ? '<g transform="translate(98 -88) rotate(12)"><circle r="12" fill="#d8dee6" stroke="#5a6472" stroke-width="2"/><circle r="6" fill="none" stroke="#5a6472" stroke-width="2"/></g>' :
+          '<g transform="translate(92 -84) rotate(70)"><circle r="10" fill="none" stroke="#9aa4b2" stroke-width="5"/><rect x="8" y="-3" width="40" height="6" fill="#9aa4b2"/><path d="M40 3v9h5V3M32 3v6h5V3" fill="#9aa4b2"/></g>') + '</g>') +
+      // heruntergefallener Schlüssel
+      hs('rkey', 'Schlüssel am Boden', '<g data-if="rabe" ><g data-if="!rkey"><g transform="translate(940 720) rotate(-12)"><circle r="14" fill="none" stroke="#1b2028" stroke-width="10"/><circle r="14" fill="none" stroke="#c8d0da" stroke-width="5"/><rect x="12" y="-4" width="50" height="8" fill="#c8d0da" stroke="#1b2028" stroke-width="2"/><path d="M52 4v11h6V4M42 4v8h6V4" fill="#c8d0da" stroke="#1b2028" stroke-width="2"/></g></g></g>'));
+  }
+  function rRegal() {
+    var p = 'r3-', f = F(), r = A.rng(17), sc = '';
+    [190, 300, 410].forEach(function (y) {
+      for (var x = 220; x < 980; x += 30 + r() * 20) {
+        var h = 40 + r() * 34;
+        sc += r() < 0.5 ? '<g transform="translate(' + x.toFixed(0) + ' ' + (y - 10) + ')"><ellipse cx="0" cy="0" rx="14" ry="14" fill="#e8d8b0" stroke="#8a7a5a" stroke-width="2"/><circle r="5" fill="none" stroke="#8a7a5a" stroke-width="2"/></g>'
+          : '<rect x="' + x.toFixed(0) + '" y="' + (y - h).toFixed(0) + '" width="22" height="' + h.toFixed(0) + '" fill="' + ['#5b3a29', '#3f4a3a', '#6b2f2f', '#4a3a5c'][Math.floor(r() * 4)] + '" stroke="#1e120a" stroke-width="2"/>';
+      }
+    });
+    return scene(p, 'Rabenturm – Archivregal', '',
+      tower(p, 251) +
+      '<g pointer-events="none" filter="url(#' + p + 'sh)"><rect x="200" y="100" width="800" height="440" fill="#3a2414" stroke="#1e120a" stroke-width="6"/><rect x="200" y="100" width="800" height="440" fill="url(#tex-woodv)"/>' +
+        [190, 300, 410, 520].map(function (y) { return '<rect x="200" y="' + y + '" width="800" height="16" fill="#5a3a1e"/>'; }).join('') + sc + '</g>' +
+      hs('rollen', 'Durchwühlte Schriftrollen', '<g transform="translate(300 690)"><ellipse rx="70" ry="18" fill="#e8d8b0" stroke="#8a7a5a" stroke-width="3" transform="rotate(-10)"/><ellipse cx="90" cy="20" rx="60" ry="14" fill="#e8d8b0" stroke="#8a7a5a" stroke-width="3" transform="rotate(14 90 20)"/><path d="M-40 30c40-10 120 10 200 0" stroke="#e8d8b0" stroke-width="10" stroke-linecap="round"/></g>') +
+      // Kästchen mit Farbrädern
+      hs('kiste', 'Eisenbeschlagenes Kästchen', '<g transform="translate(600 640)" filter="url(#' + p + 'sh)">' +
+        (f.kiste ? '<path d="M-130-50l-10-80h280l-10 80Z" fill="#4a2e16" stroke="#1e120a" stroke-width="4"/>' : '') +
+        '<rect x="-130" y="-50" width="260" height="110" rx="8" fill="#5a3a1e" stroke="#1e120a" stroke-width="4"/><rect x="-130" y="-50" width="260" height="110" rx="8" fill="url(#tex-wood)"/>' +
+        '<path d="M-130-30h260M-130 40h260" stroke="url(#' + p + 'iron)" stroke-width="10"/>' +
+        (f.kiste ? '<g data-if="!taler"><ellipse cx="0" cy="-48" rx="90" ry="10" fill="#1e120a"/><circle cx="0" cy="-56" r="20" fill="#d8dee6" stroke="#5a6472" stroke-width="3"/><circle cx="-6" cy="-62" r="5" fill="#fff" opacity=".6"/></g>' :
+          '<rect x="-92" y="-14" width="184" height="46" rx="6" fill="#2a2a30"/>' + [0, 1, 2, 3].map(function (i) { var c = SCOL[(P().kiste || [0, 0, 0, 0])[i]]; return '<circle cx="' + (-69 + i * 46) + '" cy="9" r="15" fill="' + c.c + '" stroke="' + c.d + '" stroke-width="3"/>'; }).join('')) + '</g>'));
+  }
+  function wheelSeal(v) { return '<svg viewBox="-40 -40 80 80" width="64" height="64" aria-hidden="true">' + seal(0, 0, 1.05, SCOL[v]) + '</svg>'; }
+  function drawerSides() {
+    var top = '<svg viewBox="0 0 400 260" aria-hidden="true"><rect x="10" y="10" width="380" height="240" rx="8" fill="#5a3a1e" stroke="#2a1a0e" stroke-width="6"/><rect x="10" y="10" width="380" height="240" rx="8" fill="url(#tex-wood)"/><rect x="26" y="26" width="348" height="208" fill="#2a1a0e"/>' +
+      '<g transform="rotate(-6 170 120)"><rect x="70" y="60" width="200" height="120" fill="#efe4c8" stroke="#8a7a5a" stroke-width="2"/><text x="170" y="104" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="20" fill="#2a2440">Zu langsam!</text><text x="170" y="134" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="16" fill="#2a2440">Der Schlüssel gehört jetzt Kolk.</text><text x="240" y="164" font-family="Fraunces, Georgia, serif" font-size="18" fill="#2a2440">– E.</text></g>' +
+      '<path d="M300 200l60-60" stroke="#e8e2d2" stroke-width="6" stroke-linecap="round"/><circle cx="330" cy="70" r="12" fill="#c8402f" stroke="#5a1410" stroke-width="2"/></svg>';
+    var under = '<svg viewBox="0 0 400 260" aria-hidden="true"><rect x="10" y="10" width="380" height="240" rx="8" fill="#6a4a2e" stroke="#2a1a0e" stroke-width="6"/><rect x="10" y="10" width="380" height="240" rx="8" fill="url(#tex-wood)"/>' +
+      '<path d="M40 60h320" stroke="#3a2414" stroke-width="2" opacity=".5"/><text x="200" y="52" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="15" fill="#2a1a0e" opacity=".8">Für das Kästchen, damit ich es nicht vergesse:</text>' +
+      SIEGEL.map(function (c, i) { return seal(80 + i * 80, 140, 0.95, c) + '<path d="M' + (112 + i * 80) + ' 140h16" stroke="#2a1a0e" stroke-width="3"' + (i === 3 ? ' opacity="0"' : '') + '/>'; }).join('') +
+      '<text x="200" y="222" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="16" fill="#2a1a0e" opacity=".75">– der alte Archivar</text></svg>';
+    return [{ label: 'Oben: in der Schublade liegt ein Zettel.', svg: top }, { label: 'Unten: vier Wachssiegel, mit Pfeilen verbunden.', svg: under }];
+  }
+  function actR(id, n) {
+    var f = F(), sel = A.sel;
+    switch (id) {
+      case 'wandR': if (sel) return A.useFail(); A.say('Kalte Bruchsteine. Der Wind pfeift durch die Fugen.'); return;
+      case 'ttuer': if (sel === 'rschl') return actR('tschloss'); if (sel) return A.useFail(); A.sfx.err(); A.say('Die Tür ist von außen verriegelt. Dahinter geht es auf den Wehrgang – dort ist die Elster entkommen!'); return;
+      case 'tschloss':
+        if (sel === 'rschl') { A.take('rschl'); A.openDoor('doorR'); return; }
+        if (sel) return A.useFail();
+        A.say('Ein großes Eisenschloss. Der Schlüssel dazu muss irgendwo im Turm sein.'); return;
+      case 'feder':
+        if (sel) return A.useFail();
+        f.feder = true; A.update(); A.addNote('federR'); A.sfx.look(); A.say('Eine schwarz-weiße Elsterfeder, schillernd blau. Die Elster war gerade noch hier!'); return;
+      case 'mantel': if (sel) return A.useFail(); A.tone(300, 0.1, 'sine', 0.03); A.say('Ein muffiger Umhang. In den Taschen: nur Staub und ein Knopf.'); return;
+      case 'karte': if (sel) return A.useFail(); A.say('Eine alte Karte der Gegend. Ein roter Punkt auf dem Berg ist mit „Polarstern“ beschriftet.'); return;
+      case 'tinte': if (sel) return A.useFail(); A.say('Die Tinte ist noch feucht. Hier hat eben noch jemand geschrieben.'); return;
+      case 'buchR': if (sel) return A.useFail(); A.addNote('archiv'); A.say('Im Archivbuch steht: „Das Kästchen öffnet nur, wer die Siegel kennt. Ich trage sie immer bei mir – im Pult, wo sonst?“'); return;
+      case 'lade':
+        if (sel) return A.useFail();
+        if (!f.lade) {
+          if (!P().ruck) { P().ruck = 1; A.save(); A.tone(140, 0.12, 'sawtooth', 0.04); A.say('Die Schublade klemmt. Noch einmal kräftig ziehen!'); return; }
+          f.lade = true; A.save(); A.tone(200, 0.18, 'sawtooth', 0.04, 0, 120); A.renderRoom(null); A.say('Ruck! Die Schublade ist offen. Tippe sie nochmal an, um sie dir genau anzusehen.'); return;
+        }
+        A.inspect({
+          title: 'Schublade', intro: 'Du ziehst die Schublade ganz heraus. Dreh sie um – vielleicht ist unten etwas?', sides: drawerSides(), flipLabel: 'Schublade umdrehen',
+          onSide: function (k) { if (k === 1) { f.siegel = true; A.addNote('siegel'); A.save(); } }
+        });
+        return;
+      case 'fernrohr': if (sel) return A.useFail(); A.sfx.look(); A.say('Durchs Fernrohr siehst du auf dem Berg gegenüber ein Licht: die Seilbahnstation am Forschungslabor Polarstern.'); return;
+      case 'rabe':
+        if (sel === 'taler') { A.take('taler'); f.rabe = true; A.save(); A.tone(700, 0.1, 'square', 0.05); A.tone(520, 0.12, 'square', 0.05, 0.12); A.renderRoom(null); A.say('Kolk lässt den Schlüssel fallen und schnappt sich den glänzenden Taler. „Krah!“ Klirr – der Schlüssel liegt am Boden.'); return; }
+        if (sel) { A.sfx.err(); A.say('Kolk legt den Kopf schief. Das glänzt ihm nicht genug.'); return; }
+        A.tone(520, 0.12, 'square', 0.05); A.tone(420, 0.14, 'square', 0.05, 0.14);
+        A.say(f.rabe ? 'Kolk spielt mit seinem Taler und ist sehr zufrieden.' : '„Krah!“ Kolk, der Turmrabe, hält einen Schlüssel im Schnabel. Raben lieben alles, was glänzt – vielleicht tauscht er?'); return;
+      case 'rkey': if (sel) return A.useFail(); f.rkey = true; A.update(); A.give('rschl'); A.say('Der Turmschlüssel! Jetzt schnell zur Tür.'); return;
+      case 'rollen': if (sel) return A.useFail(); A.say('Jemand hat hier alles durchwühlt. Die Elster hat etwas gesucht.'); return;
+      case 'kiste':
+        if (sel) return A.useFail();
+        if (f.kiste) {
+          if (!f.taler) { f.taler = true; A.update(); A.give('taler'); A.say('Ein glänzender Silbertaler!'); return; }
+          A.say('Das Kästchen ist leer.'); return;
+        }
+        A.wheels({
+          key: 'kiste', count: 4, n: SCOL.length, title: 'Kästchen mit Farbrädern', intro: 'Vier Räder mit farbigen Wachssiegeln. Welche Reihenfolge öffnet das Kästchen?',
+          render: wheelSeal, label: function (v) { return SCOL[v].n; },
+          solution: SIEGEL.map(function (c) { return SCOL.indexOf(c); }), okMsg: 'Klack! Der Deckel springt auf.',
+          idea: function () { return f.siegel ? 'Unter der Schublade im Pult sind die Siegel in der richtigen Reihenfolge: Grün, Rot, Gelb, Blau.' : 'Der Archivar hatte die Reihenfolge immer im Pult. Zieh die Schublade heraus und dreh sie um.'; },
+          done: function () { f.kiste = true; A.save(); A.renderRoom(null); A.say('Im Kästchen glänzt etwas.'); }
+        });
+        return;
+    }
+  }
+  function hintR(f, seen) {
+    if (!f.taler && !A.has('taler') && !f.rabe) {
+      if (!f.kiste) {
+        if (!f.siegel) return f.lade ? ['inspect', 'Sieh dir die offene Schublade genau an.', 'Tippe die offene Schublade an und dreh sie mit „Schublade umdrehen“ um.'] : ['lade', 'Im Schreibpult ist eine Schublade.', 'Dreh dich zum Schreibpult und zieh zweimal an der Schublade.'];
+        return ['kiste', 'Die Siegel unter der Schublade öffnen etwas im Regal.', 'Stelle das Kästchen am Archivregal auf Grün – Rot – Gelb – Blau.'];
+      }
+      return ['taler', 'Im offenen Kästchen liegt etwas.', 'Nimm den Silbertaler aus dem Kästchen.'];
+    }
+    if (!f.rabe) return ['rabe', 'Kolk hält den Schlüssel im Schnabel – und mag Glänzendes.', 'Wähle den Taler und tippe auf Kolk am Fenster.'];
+    if (!f.rkey && !A.has('rschl')) return ['rkey', 'Kolk hat etwas fallen lassen.', 'Heb den Schlüssel unter der Stange auf.'];
+    return ['door', 'Jetzt hast du den Turmschlüssel.', 'Wähle den Schlüssel und tippe auf das Schloss der Turmtür.'];
+  }
+
   /* ================= Gegenstände ================= */
   var items = {
     loeffel: { name: 'Löffel', desc: 'Ein verbogener Blechlöffel. Zum Essen zu schade – zum Kratzen gerade richtig.', icon: function () { return '<g transform="rotate(-40 32 32)"><rect x="29" y="22" width="6" height="38" rx="3" fill="url(#it-metal)" stroke="#2a313b" stroke-width="1.5"/><ellipse cx="32" cy="14" rx="10" ry="13" fill="url(#it-metal)" stroke="#2a313b" stroke-width="2"/><ellipse cx="29" cy="11" rx="3" ry="6" fill="#fff" opacity=".6"/></g>'; } },
@@ -669,6 +860,8 @@
     schaufel: { name: 'Schaufel', desc: 'Rostig, aber stabil. Zum Graben.', icon: function () { return '<path d="M12 8l26 30" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/><path d="M8 12l8-8" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/><path d="M34 34l20 4 4 18-18-2Z" fill="url(#it-metal)" stroke="#2a313b" stroke-width="2"/>'; } },
     griff: { name: 'Eisengriff', desc: 'Ein Griff mit Vierkant-Loch – für ein Rad.', icon: function () { return '<rect x="12" y="34" width="40" height="12" rx="5" fill="url(#it-metal)" stroke="#2a313b" stroke-width="2"/><rect x="26" y="12" width="12" height="24" rx="4" fill="url(#it-metal)" stroke="#2a313b" stroke-width="2"/><rect x="28" y="38" width="8" height="5" fill="#1b2028"/>'; } },
     krug: { name: 'Wasserkrug', desc: 'Voller Wasser. Schwer!', icon: function () { return '<path d="M18 56c-10 0-12-34 0-38h24c12 4 10 38 0 38Z" fill="#8a9aa8" stroke="#2a3440" stroke-width="2"/><path d="M22 18v-8h20v8" fill="#8a9aa8" stroke="#2a3440" stroke-width="2"/><path d="M44 26c12 0 12 18 0 18" stroke="#2a3440" stroke-width="4" fill="none"/><ellipse cx="32" cy="12" rx="9" ry="3" fill="#5a9acb"/>'; } },
+    taler: { name: 'Silbertaler', desc: 'Eine alte, blank polierte Silbermünze. Sie glänzt im Kerzenlicht.', icon: function () { return '<circle cx="32" cy="32" r="22" fill="url(#it-metal)" stroke="#2a313b" stroke-width="2"/><circle cx="32" cy="32" r="15" fill="none" stroke="#5a6472" stroke-width="2"/><path d="M26 30l6-8 6 8-6 10Z" fill="#5a6472"/><ellipse cx="24" cy="22" rx="6" ry="3" fill="#fff" opacity=".7"/>'; } },
+    rschl: { name: 'Turmschlüssel', desc: 'Ein großer Eisenschlüssel – Kolk hat ihn fallen lassen.', icon: function () { return '<g transform="rotate(40 32 32)"><circle cx="14" cy="32" r="10" fill="none" stroke="#3b4350" stroke-width="7"/><rect x="22" y="29" width="34" height="6" rx="3" fill="#9aa4b2"/><path d="M50 35v9h5v-9M42 35v6h5v-6" fill="#9aa4b2"/></g>'; } },
     tschl: { name: 'Kronenschlüssel', desc: 'Ein goldener Schlüssel mit einer kleinen Krone als Griff.', icon: function () { return '<g transform="rotate(40 32 32)"><path d="M4 40V24l6 6 6-10 6 10 6-6v16Z" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="2" stroke-linejoin="round"/><rect x="28" y="29" width="30" height="6" rx="3" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="1.5"/><path d="M50 35v8h5v-8M42 35v5h5v-5" fill="url(#it-brass)" stroke="#6b3d08" stroke-width="1.5"/></g>'; } }
   };
   function lantern(on) {
@@ -731,7 +924,7 @@
     icon: 'M4 21V9h3v2h3V9h4v2h3V9h3v12ZM10 21v-5a2 2 0 0 1 4 0v5',
     art: burgArt, artH: 330,
     theme: { sky: ['#0b0a1c', '#2a2448'], wall: ['#8a8a9a', '#5a5a6c'], trim: '#3a3a4a', roofC: '#4a3a5a', ground: '#1c1830', earth: ['#2a2018', '#140e0a'], tree: '#100c1c', roof: 'tower' },
-    layout: [[0, 1], [0, -1, 2], [1, 0]], goal: 'out',
+    layout: [[0, 1], [0, -1, 2], [1, 0], [1, 1]], goal: 'roof',
     rooms: [
       {
         key: 'zelle', name: 'Die Zelle', icon: 'M5 3v18M10 3v18M15 3v18M20 3v18M3 9h18', act: actZ, hint: hintZ, turn: true,
@@ -752,6 +945,12 @@
         wallIntro: [null, 'Im Kamin prasselt ein Feuer. Auf dem Sims liegt ein Buch.', 'Vier Wappen mit Tieren und Sternen. Darunter ein Tisch.', 'Ein Glasschrank voller Schlüssel – mit einem Buchstabenschloss.'],
         intro: 'Du kletterst durch eine Falltür in einen runden Turmraum: die Wachstube! Das Burgtor ist verschlossen.',
         views: { brett: { name: 'Schlüsselbrett', from: 'schrank', svg: viewBrett, intro: 'Fünf Schlüssel hängen am Brett. Jeder hat einen anderen Griff.' } }
+      },
+      {
+        key: 'rabenturm', name: 'Der Rabenturm', icon: 'M7 21V8l5-5 5 5v13ZM10 12h4M10 16h4', act: actR, hint: hintR, turn: true,
+        walls: [rTuer, rPult, rFenster, rRegal], wallNames: ['Turmtür', 'Schreibpult', 'Fenster', 'Archivregal'],
+        wallIntro: [null, 'Ein altes Schreibpult mit einer Schublade. Daneben brennt eine Kerze.', 'Ein großes Bogenfenster. Auf einer Stange sitzt ein Rabe – mit etwas im Schnabel!', 'Ein hohes Regal voller Schriftrollen. Davor steht ein Kästchen mit Farbrädern.'],
+        intro: 'Ganz oben im Rabenturm: das Archiv der Burg. Kaum bist du drin, knallt hinter dir die Tür zu – und ein Riegel rastet ein.'
       }
     ],
     items: items,
@@ -766,27 +965,36 @@
       roemisch: { t: 'Querbalken im Tunnel', x: 'Eingeschnitzt: II · V · III' },
       parole: { t: 'Wachbuch', x: '„Parole für den Schlüsselschrank: die Wappentiere, nach ihren Sternen geordnet – vom kleinsten zum größten. Nimm jeweils den ersten Buchstaben.“' },
       wappen: { t: 'Wappenwand', x: 'Rabe: 3 Sterne · Taube: 1 Stern · Marder: 4 Sterne · Uhu: 2 Sterne' },
-      krone: { t: 'Schloss am Burgtor', x: 'Das Schlossblech hat die Form einer Krone.' }
+      krone: { t: 'Schloss am Burgtor', x: 'Das Schlossblech hat die Form einer Krone.' },
+      federR: { t: 'Feder an der Turmtür', x: 'Eine Elsterfeder – schwarz, weiß und schillernd blau.' },
+      archiv: { t: 'Archivbuch', x: '„Das Kästchen öffnet nur, wer die Siegel kennt. Ich trage sie immer bei mir – im Pult, wo sonst?“' },
+      siegel: { t: 'Unter der Schublade', x: 'Vier Wachssiegel, mit Pfeilen verbunden: Grün → Rot → Gelb → Blau' }
     },
     doors: {
       doorZ: 'Der Schlüssel dreht sich knirschend. Die Zellentür schwingt auf!',
       doorT: 'Das Gittertor quietscht auf. Eine Treppe führt nach oben in einen Turm!',
-      doorG: 'Das Burgtor öffnet sich knarrend. Frische Nachtluft – du bist draußen!'
+      doorG: 'Das Burgtor öffnet sich knarrend. Gegenüber im Burghof ragt der Rabenturm auf – ganz oben flackert ein Licht!',
+      doorR: 'Knarrend schwingt die Turmtür auf. Der Wind pfeift über den Wehrgang!'
     },
     chars: { balduin: { name: 'Balduin, der Burggeist', art: charBalduin } },
     stories: {
       intro: [
-        { bg: { art: storyBg('nacht') }, t: 'Nachtführung auf Burg Grauwacht! Die Gruppe schlendert durch den alten Kerker, die Taschenlampen wackeln.' },
-        { bg: { art: storyBg('nacht') }, t: 'Du bleibst kurz in einer Zelle stehen, um die Kritzeleien an der Wand anzusehen. Da – RUMMS! Die Tür fällt zu. Die Gruppe ist weg.' },
-        { bg: { r: 0 }, who: 'balduin', t: '„Huhu! Keine Angst! Ich bin Balduin, der Burggeist. Ich spuke hier seit sechshundert Jahren.“' },
-        { bg: { r: 0 }, who: 'balduin', t: '„Ich kenne jeden geheimen Weg aus dieser Burg. Aber Geisterregel Nummer eins: Ich darf nur Tipps geben. Den Rest musst du schaffen!“' }
+        { bg: { art: storyBg('nacht') }, t: 'Burg Grauwacht, kurz vor Mitternacht. Du bist der Feder auf dem Zettel gefolgt – und mitten in eine Nachtführung geraten.' },
+        { bg: { art: storyBg('nacht') }, t: 'Im Kerker huscht eine Gestalt im Federmantel an dir vorbei. Die Elster! Du rennst hinterher, in eine Zelle hinein …' },
+        { bg: { r: 0 }, who: 'elster', t: '„Hihi! Ein Spürnäschen von Klee? Viel Spaß im Kerker. Der Kompass und ich sind dann mal weg!“ – RUMMS. Die Zellentür fällt zu.' },
+        { bg: { r: 0 }, who: 'balduin', t: '„Huhu! Keine Angst! Ich bin Balduin, der Burggeist. Seit sechshundert Jahren spuke ich hier.“' },
+        { bg: { r: 0 }, who: 'balduin', t: '„Die Dame mit den Federn? Die will hinauf in den Rabenturm, ins alte Archiv. Aber Geisterregel Nummer eins: Ich gebe nur Tipps. Rauskommen musst du selbst!“' }
       ],
       levels: [
-        [{ bg: { r: 0 }, who: 'balduin', t: '„Geangelt! Sehr schlau. Und jetzt verrate ich dir was: Im Gang ist unter einer Bodenplatte ein alter Fluchttunnel.“' }],
+        [{ bg: { r: 0 }, who: 'balduin', t: '„Geangelt! Sehr schlau. Im Gang ist unter einer Bodenplatte ein alter Fluchttunnel. Die Elster nimmt bestimmt die Treppe – du nimmst die Abkürzung!“' }],
         [{ bg: { r: 1, wall: 3, f: { lamp: true, drained: true } }, t: 'Das Gittertor quietscht. Die Treppe dahinter führt hinauf in einen runden Turm.' },
-          { bg: { r: 1, wall: 3, f: { lamp: true, drained: true } }, who: 'balduin', t: '„Die Wachstube! Hier haben die Wachen früher Karten gespielt. Das Burgtor ist der letzte Ausgang.“' }],
-        [{ bg: { art: storyBg('frei') }, t: 'Das Burgtor schwingt auf. Im Burghof wartet schon die Führungsgruppe – sie hatte dich gesucht!' },
-          { bg: { art: storyBg('frei') }, who: 'balduin', t: '„Gut gemacht! Komm mal wieder vorbei. Mir ist hier oft ein bisschen langweilig … Huhuuu!“' }]
+          { bg: { r: 1, wall: 3, f: { lamp: true, drained: true } }, who: 'balduin', t: '„Die Wachstube! Durch das Burgtor kommst du in den Hof – und von dort zum Rabenturm.“' }],
+        [{ bg: { art: storyBg('nacht') }, t: 'Das Burgtor schwingt auf. Gegenüber im Hof ragt der Rabenturm auf. Ganz oben flackert eine Kerze.' },
+          { bg: { art: storyBg('nacht') }, who: 'balduin', t: '„Da oben ist sie! Die Wendeltreppe hat 213 Stufen. Ich schwebe voraus!“' }],
+        [{ bg: { art: storyBg('frei') }, t: 'Draußen auf dem Wehrgang wird es schon hell. Von der Elster keine Spur – nur ein Seil, das über die Mauer hinabhängt.' },
+          { bg: { art: storyBg('frei') }, t: 'Auf den Steinen liegt etwas Kleines: ein Ticket. „Seilbahn Polarstern – Bergstation, Forschungslabor“.' },
+          { bg: { art: storyBg('frei') }, who: 'balduin', t: '„Das Archiv hat sie durchwühlt und nichts gefunden. Was sie wohl als Nächstes sucht?“' },
+          { bg: { art: storyBg('frei') }, who: 'klee', t: '„Polarstern? Da arbeitet Pixel! Ich hole dich mit dem Wagen ab. Wenn die Elster dort einbricht, braucht Pixel Hilfe!“' }]
       ]
     }
   });
